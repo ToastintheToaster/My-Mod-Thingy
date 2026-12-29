@@ -4,7 +4,7 @@ license="MIT"
 
 [[mods]]
 modId="injury_adaptation"
-version="0.1.0"
+version="0.2.0"
 displayName="Injury Adaptation"
 description='''Switch your working hand, keep partial mining progress, and mine slower with an injured arm.'''
 

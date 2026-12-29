@@ -17,6 +17,10 @@ public final class WorkingHand {
         boolean injuryAdaptation$isSwitched();
 
         void injuryAdaptation$setSwitched(boolean switched);
+
+        boolean injuryAdaptation$isHanging();
+
+        void injuryAdaptation$setHanging(boolean hanging);
     }
 
     /** Client only: true while the hotbar draws, so it shows the real slots. */

@@ -1,9 +1,12 @@
 package com.injuryadaptation;
 
+import com.injuryadaptation.prosthetic.Prosthetics;
+import net.adinvas.prototype_pain.limbs.Limb;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.event.level.ChunkWatchEvent;
@@ -41,7 +44,34 @@ public final class CommonEvents {
     /** Survives returning from the End; resets on death. */
     @SubscribeEvent
     public static void onClone(PlayerEvent.Clone event) {
-        if (!event.isWasDeath()) WorkingHand.copy(event.getOriginal(), event.getEntity());
+        if (event.isWasDeath()) return;
+        WorkingHand.copy(event.getOriginal(), event.getEntity());
+        // The old player's data is switched off by now; turn it on briefly to read it.
+        event.getOriginal().reviveCaps();
+        Prosthetics.data(event.getOriginal()).ifPresent(old -> old.injuryAdaptation$prosthetics().forEach((limb, stack) -> {
+            if (Prosthetics.canFit(event.getEntity(), limb)) {
+                Prosthetics.fit(event.getEntity(), limb, stack.copy());
+            } else if (Prosthetics.covering(event.getEntity(), limb).isEmpty()) {
+                event.getEntity().getInventory().placeItemBackInInventory(stack.copy());
+            }
+        }));
+        event.getOriginal().invalidateCaps();
+    }
+
+    /** Puts prosthetics in the inventory just before it drops (or is kept). */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onDeath(LivingDeathEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            for (Limb limb : Prosthetics.SLOTS) Prosthetics.remove(player, limb);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase == TickEvent.Phase.END && event.player instanceof ServerPlayer player
+                && player.isAlive() && player.tickCount % 10 == 0) {
+            Prosthetics.returnLoose(player);
+        }
     }
 
     @SubscribeEvent

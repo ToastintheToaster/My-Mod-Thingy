@@ -4,5 +4,20 @@
   "gui.injury_adaptation.working_hand.left": "Working Hand: Left",
   "gui.injury_adaptation.working_hand.right": "Working Hand: Right",
   "message.injury_adaptation.hand.hotbar": "Working hand: hotbar",
-  "message.injury_adaptation.hand.offhand": "Working hand: offhand"
+  "message.injury_adaptation.hand.offhand": "Working hand: offhand",
+  "item.injury_adaptation.wooden_prosthetic": "Wooden Prosthetic",
+  "item.injury_adaptation.iron_prosthetic": "Iron Prosthetic",
+  "item.injury_adaptation.netherite_prosthetic": "Netherite Prosthetic",
+  "tooltip.injury_adaptation.prosthetic.strength": "Works at %s%% of a healthy limb",
+  "tooltip.injury_adaptation.prosthetic.use": "Fits any missing arm, hand, leg or foot",
+  "gui.injury_adaptation.limb_missing": "Missing",
+  "gui.injury_adaptation.prosthetic.fit": "Click to fit: %s",
+  "gui.injury_adaptation.prosthetic.none": "You have no prosthetic",
+  "gui.injury_adaptation.prosthetic.remove": "Right-click to remove",
+  "gui.injury_adaptation.protection": "Protection",
+  "gui.injury_adaptation.protection.head": "Head",
+  "gui.injury_adaptation.protection.chest": "Chest",
+  "gui.injury_adaptation.protection.arms": "Arms",
+  "gui.injury_adaptation.protection.legs": "Legs",
+  "gui.injury_adaptation.protection.feet": "Feet"
 }

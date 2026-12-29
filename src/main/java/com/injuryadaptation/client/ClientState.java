@@ -26,6 +26,13 @@ public final class ClientState {
         }
     }
 
+    public static void applyHanging(int entityId, boolean hanging) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null && mc.level.getEntity(entityId) instanceof Player player && player != mc.player) {
+            ((WorkingHand.Holder) player).injuryAdaptation$setHanging(hanging);
+        }
+    }
+
     public static float getProgress(BlockPos pos) {
         Entry entry = PROGRESS.get(pos);
         return entry == null ? 0.0F : entry.progress;

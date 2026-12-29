@@ -7,11 +7,18 @@
   "mixins": [
     "InventoryMixin",
     "PlayerMixin",
-    "ServerPlayerGameModeMixin"
+    "ServerPlayerGameModeMixin",
+    "pain.LimbStatisticsAccessor",
+    "pain.PlayerHealthDataMixin"
   ],
   "client": [
     "GuiMixin",
-    "MultiPlayerGameModeMixin"
+    "MultiPlayerGameModeMixin",
+    "HumanoidArmorLayerMixin",
+    "PlayerModelMixin",
+    "pain.HealthScreenAccessor"
   ],
-  "injectors": { "defaultRequire": 1 }
+  "injectors": {
+    "defaultRequire": 1
+  }
 }
