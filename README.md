@@ -2,7 +2,7 @@
 
 A separate add-on that requires Prototype: Pain (built against 2.7.2). Contains none of its code or art.
 
-Everything builds into a single file: `injury_adaptation-0.2.0.jar`.
+Everything builds into a single file: `injury_adaptation-0.3.0.jar`.
 
 ## Features
 
@@ -12,9 +12,11 @@ Everything builds into a single file: `injury_adaptation-0.2.0.jar`.
   Badly hurt limbs make you sink; tapping jump helps a little.
 - **Prosthetics:** wood, iron and netherite. Each fits any missing arm, hand, leg or foot.
   Click a missing limb in the health menu to fit one, right-click to remove it.
-- **Ledges:** hold jump in the air to grab, press jump again to climb, sneak to let go.
-  Jumping at a low obstacle vaults it. All use stamina, more with weak arms and hands.
 - **Protection panel:** how much of a solid hit armor stops for each body area.
+- **Medical recipes:** iron ingot, bundle or leather, iron nugget (top to bottom) makes an IV bag (Saline);
+  iron ingot, glass, iron nugget makes a syringe. Both start empty.
+- **Flint'N'Powder (optional, 1.0.0):** dispensers fire all its bullets, using one gunpowder from the
+  dispenser per shot. Some skeletons, strays and pillagers carry its guns and reload after every shot.
 - **Unconscious:** the health menu can be opened but not used.
 
 ## Build on GitHub (nothing to install)
@@ -49,6 +51,8 @@ Everything builds into a single file: `injury_adaptation-0.2.0.jar`.
 - `minArmMiningSpeed`: speed multiplier with a destroyed arm (default 0.15)
 - `swimmingPenalty`: 0 turns limb-based swimming off, 1 is full effect
 - `woodenProstheticStrength`, `ironProstheticStrength`, `netheriteProstheticStrength`: 45, 75, 100
+- `skeletonGunChance`, `pillagerGunChance`: 0.15 and 0.25
+- `mobGunDamage`: 0.4 of what a player's shot would do
 - `miningProgressExpiryMinutes`: 0 keeps progress until the server restarts
 
 ## License
