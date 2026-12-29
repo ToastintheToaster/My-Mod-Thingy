@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "injury_adaptation.refmap.json",
   "mixins": [
+    "AbstractSkeletonMixin",
     "InventoryMixin",
     "PillagerMixin",
     "PlayerMixin",
