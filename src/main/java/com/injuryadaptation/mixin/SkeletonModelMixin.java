@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Skeletons aim guns instead of raising their arms to punch, and lower them to reload. */
+/** Skeletons hold guns up like crossbows, and lower them to reload. */
 @Mixin(SkeletonModel.class)
 public abstract class SkeletonModelMixin<T extends Mob & RangedAttackMob> extends HumanoidModel<T> {
     private SkeletonModelMixin(ModelPart root) {
@@ -23,7 +23,7 @@ public abstract class SkeletonModelMixin<T extends Mob & RangedAttackMob> extend
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/Mob;FFFFF)V", at = @At("RETURN"))
     private void injuryAdaptation$gunPose(T mob, float swing, float swingAmount, float age, float yaw, float pitch,
             CallbackInfo ci) {
-        if (!mob.isAggressive() || MobGun.of(mob.getMainHandItem()) == null) return;
+        if (MobGun.of(mob.getMainHandItem()) == null) return;
         boolean right = mob.getMainArm() == HumanoidArm.RIGHT;
         if (mob.getOffhandItem().isEmpty()) {
             AnimationUtils.animateCrossbowHold(rightArm, leftArm, head, right);

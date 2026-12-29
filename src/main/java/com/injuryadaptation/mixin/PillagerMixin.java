@@ -16,7 +16,6 @@ public abstract class PillagerMixin {
         Pillager self = (Pillager) (Object) this;
         if (MobGun.of(self.getMainHandItem()) == null) return;
         if (!self.getOffhandItem().isEmpty()) cir.setReturnValue(AbstractIllager.IllagerArmPose.CROSSBOW_CHARGE);
-        else if (self.isAggressive()) cir.setReturnValue(AbstractIllager.IllagerArmPose.CROSSBOW_HOLD);
-        else cir.setReturnValue(AbstractIllager.IllagerArmPose.NEUTRAL);
+        else cir.setReturnValue(AbstractIllager.IllagerArmPose.CROSSBOW_HOLD);
     }
 }
