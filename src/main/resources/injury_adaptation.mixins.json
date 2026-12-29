@@ -6,6 +6,7 @@
   "refmap": "injury_adaptation.refmap.json",
   "mixins": [
     "InventoryMixin",
+    "PillagerMixin",
     "PlayerMixin",
     "ServerPlayerGameModeMixin",
     "pain.LimbStatisticsAccessor",
@@ -15,8 +16,8 @@
     "GuiMixin",
     "MultiPlayerGameModeMixin",
     "HumanoidArmorLayerMixin",
-    "PlayerModelMixin",
-    "pain.HealthScreenAccessor"
+    "pain.HealthScreenAccessor",
+    "SkeletonModelMixin"
   ],
   "injectors": {
     "defaultRequire": 1

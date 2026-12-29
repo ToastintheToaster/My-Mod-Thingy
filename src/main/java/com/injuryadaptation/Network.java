@@ -21,7 +21,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class Network {
-    private static final String VERSION = "2";
+    private static final String VERSION = "3";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(InjuryAdaptation.MOD_ID, "main"),
             () -> VERSION, VERSION::equals, VERSION::equals);
@@ -34,10 +34,6 @@ public final class Network {
 
     /** Fit the best carried prosthetic to a player's limb, or take one off yourself. */
     public record ProstheticRequest(int targetId, Limb limb, boolean remove) {}
-
-    public record LedgeRequest(boolean hanging) {}
-
-    public record HangingState(int entityId, boolean hanging) {}
 
     public static void register() {
         CHANNEL.registerMessage(0, SwitchHandRequest.class,
@@ -60,16 +56,6 @@ public final class Network {
                 buf -> new ProstheticRequest(buf.readVarInt(), buf.readEnum(Limb.class), buf.readBoolean()),
                 Network::handleProsthetic,
                 Optional.of(NetworkDirection.PLAY_TO_SERVER));
-        CHANNEL.registerMessage(4, LedgeRequest.class,
-                (msg, buf) -> buf.writeBoolean(msg.hanging),
-                buf -> new LedgeRequest(buf.readBoolean()),
-                Network::handleLedge,
-                Optional.of(NetworkDirection.PLAY_TO_SERVER));
-        CHANNEL.registerMessage(5, HangingState.class,
-                (msg, buf) -> buf.writeVarInt(msg.entityId).writeBoolean(msg.hanging),
-                buf -> new HangingState(buf.readVarInt(), buf.readBoolean()),
-                Network::handleHanging,
-                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
     private static void handleSwitchRequest(SwitchHandRequest msg, Supplier<NetworkEvent.Context> ctx) {
@@ -114,32 +100,8 @@ public final class Network {
         ctx.get().setPacketHandled(true);
     }
 
-    private static void handleLedge(LedgeRequest msg, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
-            ServerPlayer player = ctx.get().getSender();
-            if (player == null) return;
-            // Grabbing stops a fall, so make sure there really is a ledge.
-            boolean hanging = msg.hanging && player.isAlive() && !PainBridge.isUnconscious(player)
-                    && PainBridge.climbing(player) > 0 && Ledge.find(player, 0.8, 3.2).isPresent();
-            if (hanging) player.resetFallDistance();
-            ((WorkingHand.Holder) player).injuryAdaptation$setHanging(hanging);
-            CHANNEL.send(PacketDistributor.TRACKING_ENTITY.with(() -> player), new HangingState(player.getId(), hanging));
-        });
-        ctx.get().setPacketHandled(true);
-    }
-
-    private static void handleHanging(HangingState msg, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
-                () -> () -> ClientState.applyHanging(msg.entityId, msg.hanging)));
-        ctx.get().setPacketHandled(true);
-    }
-
     public static void requestProsthetic(Player target, Limb limb, boolean remove) {
         CHANNEL.sendToServer(new ProstheticRequest(target.getId(), limb, remove));
-    }
-
-    public static void sendLedge(boolean hanging) {
-        CHANNEL.sendToServer(new LedgeRequest(hanging));
     }
 
     /** Client side: ask the server to switch the working hand. */

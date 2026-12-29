@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "I",
+    "M",
+    "N"
+  ],
+  "key": {
+    "I": {
+      "tag": "forge:ingots/iron"
+    },
+    "M": [
+      {
+        "item": "minecraft:bundle"
+      },
+      {
+        "item": "minecraft:leather"
+      }
+    ],
+    "N": {
+      "tag": "forge:nuggets/iron"
+    }
+  },
+  "result": {
+    "item": "prototype_pain:saline"
+  }
+}

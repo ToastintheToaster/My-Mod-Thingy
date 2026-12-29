@@ -55,13 +55,6 @@ public final class PainBridge {
         return (condition(player, Limb.LEFT_LEG) + condition(player, Limb.RIGHT_LEG)) / 2;
     }
 
-    /** Both arms for climbing. An arm is only as good as its hand, and the other way round. */
-    public static float climbing(Player player) {
-        float left = Math.min(condition(player, Limb.LEFT_ARM), condition(player, Limb.LEFT_HAND));
-        float right = Math.min(condition(player, Limb.RIGHT_ARM), condition(player, Limb.RIGHT_HAND));
-        return (left + right) / 2;
-    }
-
     private static float muscle(PlayerHealthData health, Limb limb) {
         return health.isAmputated(limb) ? 0.0F : health.getLimbMuscleHealth(limb);
     }

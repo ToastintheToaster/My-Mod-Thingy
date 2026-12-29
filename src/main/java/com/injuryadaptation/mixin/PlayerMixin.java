@@ -28,19 +28,6 @@ public abstract class PlayerMixin implements WorkingHand.Holder {
         injuryAdaptation$switched = switched;
     }
 
-    @Unique
-    private boolean injuryAdaptation$hanging;
-
-    @Override
-    public boolean injuryAdaptation$isHanging() {
-        return injuryAdaptation$hanging;
-    }
-
-    @Override
-    public void injuryAdaptation$setHanging(boolean hanging) {
-        injuryAdaptation$hanging = hanging;
-    }
-
     // Reads and writes must be remapped together, or items could be duplicated or lost.
     @ModifyVariable(method = "getItemBySlot", at = @At("HEAD"), argsOnly = true)
     private EquipmentSlot injuryAdaptation$remapGet(EquipmentSlot slot) {

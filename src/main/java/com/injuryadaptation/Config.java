@@ -7,6 +7,9 @@ public final class Config {
     public static final ForgeConfigSpec.DoubleValue MIN_ARM_SPEED;
     public static final ForgeConfigSpec.IntValue PROGRESS_EXPIRY_MINUTES;
     public static final ForgeConfigSpec.DoubleValue SWIM_PENALTY;
+    public static final ForgeConfigSpec.DoubleValue SKELETON_GUN_CHANCE;
+    public static final ForgeConfigSpec.DoubleValue PILLAGER_GUN_CHANCE;
+    public static final ForgeConfigSpec.DoubleValue MOB_GUN_DAMAGE;
     public static final ForgeConfigSpec.IntValue WOOD_STRENGTH;
     public static final ForgeConfigSpec.IntValue IRON_STRENGTH;
     public static final ForgeConfigSpec.IntValue NETHERITE_STRENGTH;
@@ -27,6 +30,15 @@ public final class Config {
                 .defineInRange("woodenProstheticStrength", 45, 10, 100);
         IRON_STRENGTH = b.defineInRange("ironProstheticStrength", 75, 10, 100);
         NETHERITE_STRENGTH = b.defineInRange("netheriteProstheticStrength", 100, 10, 100);
+        SKELETON_GUN_CHANCE = b
+                .comment("Chance for a new skeleton or stray to carry a Flint'N'Powder gun instead of a bow. Needs that mod.")
+                .defineInRange("skeletonGunChance", 0.15, 0.0, 1.0);
+        PILLAGER_GUN_CHANCE = b
+                .comment("The same for pillagers and their crossbows.")
+                .defineInRange("pillagerGunChance", 0.25, 0.0, 1.0);
+        MOB_GUN_DAMAGE = b
+                .comment("Damage of guns fired by those mobs, compared with a player firing the same bullet.")
+                .defineInRange("mobGunDamage", 0.4, 0.05, 2.0);
         SPEC = b.build();
     }
 
