@@ -1,0 +1,8 @@
+{
+  "key.categories.injury_adaptation": "Injury Adaptation",
+  "key.injury_adaptation.switch_hand": "Switch Working Hand",
+  "gui.injury_adaptation.working_hand.left": "Working Hand: Left",
+  "gui.injury_adaptation.working_hand.right": "Working Hand: Right",
+  "message.injury_adaptation.hand.hotbar": "Working hand: hotbar",
+  "message.injury_adaptation.hand.offhand": "Working hand: offhand"
+}
