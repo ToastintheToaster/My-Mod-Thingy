@@ -2,7 +2,7 @@
 
 A separate add-on that requires Prototype: Pain (built against 2.7.2). Contains none of its code or art.
 
-Everything builds into a single file: `injury_adaptation-0.5.0.jar`.
+Everything builds into a single file: `injury_adaptation-0.6.0.jar`.
 
 ## Features
 
@@ -22,8 +22,15 @@ Everything builds into a single file: `injury_adaptation-0.5.0.jar`.
   Add blocks with the `injury_adaptation:heat_sources` block tag.
 - **Insulation:** armor made with leather, wool, fur or cloth insulates, including modded armor.
   Add items with the `injury_adaptation:insulating` item tag.
-- **Burns and frostbite:** fire burns, cold air and hypothermia cause frostbite. Red static shows how bad it is.
-  They limit how far muscle and skin can heal until treated with a bruise kit or relief cream.
+- **Burns and frostbite:** burns show as red static, frostbite as blue. They limit how far muscle and skin can heal;
+  the red or blue right end of the skin and muscle bars shows how much is locked. Frostbite only grows while the body is
+  below 32 C, and shrinks near a fire or once warm. Heat packs treat frostbite, ice packs treat burns, and
+  bruise kits and relief cream treat both.
+- **Brain damage:** below 80% brain health, the screen sometimes flashes white and turns pixelated with a cave noise
+  (replaceable in the sound menu), or shakes before you collapse.
+- **Muscle only:** only muscle health decides whether a hand can hold things, and how fast you swing and mine.
+  Prototype: Pain itself limits muscle to 50 while a limb is broken or dislocated.
+- **Falling blocks:** hit the head hard and knock you down. A helmet helps a little.
 - **Amputation:** drag a sword onto an arm, hand, leg or foot in the health menu, then move it side to side.
 - **Your own sounds:** the note button in the health menu. MP3 or OGG, kept in `config/injury_adaptation/sounds`.
 - **Ragdollified + Ragdollified Reactions (optional):** heavy hits (15 s cooldown), falls, explosions and passing out
@@ -71,6 +78,8 @@ Everything builds into a single file: `injury_adaptation-0.5.0.jar`.
 ## License
 
 MIT
+- `brainEpisodeRate`: 1.0, 0 turns the brain damage episodes off
+- `whiteFlash` (client config): turn off if bright flashes bother you
 - `burnRate`, `frostbiteRate`: 1.0 each, 0 turns that injury off
 - `ragdolls`, `ragdollDamage` (7), `ragdollCooldown` (15 seconds), `ragdollFallDamage` (3)
 
