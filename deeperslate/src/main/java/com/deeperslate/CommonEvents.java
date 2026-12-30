@@ -1,5 +1,7 @@
 package com.deeperslate;
 
+import com.deeperslate.hazard.HeavyGravelBlock;
+import com.deeperslate.hazard.SpikeBlock;
 import com.deeperslate.world.Depths;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -8,17 +10,20 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.registries.ForgeRegistries;
 import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
 
 @Mod.EventBusSubscriber(modid = Deeperslate.ID)
@@ -41,6 +46,15 @@ public final class CommonEvents {
         if (event.getLevel().isClientSide && !player.isCreative() && tooHard(player, event.getLevel().getBlockState(event.getPos()))) {
             player.displayClientMessage(Component.translatable("message.deeperslate.too_hard"), true);
         }
+    }
+
+    /** Also when another mod, such as MineCollapse, lets it fall. */
+    @SubscribeEvent
+    public static void onFall(EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide() || !(event.getEntity() instanceof FallingBlockEntity falling)) return;
+        Block block = falling.getBlockState().getBlock();
+        if (block instanceof SpikeBlock || !ForgeRegistries.BLOCKS.getKey(block).getNamespace().equals(Deeperslate.ID)) return;
+        falling.setHurtsEntities(HeavyGravelBlock.DAMAGE_PER_BLOCK, HeavyGravelBlock.MOST_DAMAGE);
     }
 
     private static boolean tooHard(Player player, BlockState state) {

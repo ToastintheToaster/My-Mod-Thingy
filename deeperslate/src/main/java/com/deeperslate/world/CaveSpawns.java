@@ -33,10 +33,11 @@ public final class CaveSpawns {
 
     private CaveSpawns() {}
 
+    // Spiders need more room than the others and often don't fit, hence their high number.
     private static List<SpawnerData> cold() {
         if (cold == null) {
             cold = new ArrayList<>(List.of(
-                    new SpawnerData(EntityType.SPIDER, 100, 2, 4),
+                    new SpawnerData(EntityType.SPIDER, 230, 2, 4),
                     new SpawnerData(EntityType.STRAY, 100, 2, 4),
                     new SpawnerData(EntityType.ZOMBIE, 95, 2, 4),
                     new SpawnerData(EntityType.ZOMBIE_VILLAGER, 5, 1, 1),
@@ -50,7 +51,7 @@ public final class CaveSpawns {
     private static List<SpawnerData> deepslate() {
         if (deepslate == null) {
             deepslate = new ArrayList<>(List.of(
-                    new SpawnerData(EntityType.SPIDER, 100, 2, 4),
+                    new SpawnerData(EntityType.SPIDER, 230, 2, 4),
                     new SpawnerData(EntityType.SKELETON, 100, 2, 4),
                     new SpawnerData(EntityType.ZOMBIE, 95, 2, 4),
                     new SpawnerData(EntityType.ZOMBIE_VILLAGER, 5, 1, 1),
@@ -63,7 +64,7 @@ public final class CaveSpawns {
 
     /** More of them than of any other single monster, without crowding everything else out. */
     private static void addCultists(List<SpawnerData> list, double share) {
-        add(list, "cultist", (int) (105 * share), 2, 4);
+        add(list, "cultist", (int) (130 * share), 2, 4);
         add(list, "berserk_cultist", (int) (30 * share), 1, 2);
         add(list, "grand_cultist", (int) (20 * share), 1, 2);
     }

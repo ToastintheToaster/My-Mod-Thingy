@@ -8,8 +8,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Gravel heavy enough to hurt whoever it lands on. */
 public class HeavyGravelBlock extends GravelBlock {
-    static final float DAMAGE_PER_BLOCK = 2.0F;
-    static final int MOST_DAMAGE = 14;
+    public static final float DAMAGE_PER_BLOCK = 2.0F;
+    public static final int MOST_DAMAGE = 14;
 
     public HeavyGravelBlock(Properties properties) {
         super(properties);
