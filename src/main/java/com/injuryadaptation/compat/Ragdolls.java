@@ -4,6 +4,7 @@ import com.injuryadaptation.Config;
 import com.injuryadaptation.PainBridge;
 import java.util.Map;
 import java.util.WeakHashMap;
+import net.adinvas.prototype_pain.limbs.Limb;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.CombatRules;
@@ -37,6 +38,16 @@ public final class Ragdolls {
 
     private static boolean available() {
         return ModList.get().isLoaded("ragdollifiedreactions") && Config.RAGDOLLS.get();
+    }
+
+    /** Lets ragdolls know which limbs are gone. Called once while the game starts. */
+    public static void register() {
+        if (ModList.get().isLoaded("ragdollified")) LimbBridge.register();
+    }
+
+    /** Drops a cut-off arm or leg on the ground, if Ragdollified is installed. */
+    public static void dropLimb(Player player, Limb limb) {
+        if (ModList.get().isLoaded("ragdollified") && Config.RAGDOLLS.get()) LimbBridge.drop(player, limb);
     }
 
     public static void forget(Player player) {
@@ -85,6 +96,11 @@ public final class Ragdolls {
             STATES.put(player, state);
         }
         boolean limp = ReactionsBridge.isRagdolled(player);
+        // Conscious and pressed the get-up key: let them.
+        if (state.ours && !limp && !unconscious) {
+            state.ours = false;
+            state.limpUntil = 0;
+        }
         boolean wanted = player.isAlive() && !player.isSpectator() && (unconscious || player.tickCount < state.limpUntil);
         if (wanted && !limp && player.tickCount >= state.nextTry && !player.isSleeping()) {
             ReactionsBridge.start(player, state.launch);

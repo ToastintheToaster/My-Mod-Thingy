@@ -1,6 +1,7 @@
 package com.injuryadaptation;
 
 import com.injuryadaptation.client.sound.SoundConfig;
+import com.injuryadaptation.compat.Ragdolls;
 import com.injuryadaptation.fnp.AmmoDispensing;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
@@ -26,5 +27,6 @@ public class InjuryAdaptation {
 
     private void commonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(AmmoDispensing::register);
+        event.enqueueWork(Ragdolls::register);
     }
 }

@@ -1,6 +1,7 @@
 package com.injuryadaptation.wounds;
 
 import com.injuryadaptation.PainBridge;
+import com.injuryadaptation.compat.Ragdolls;
 import com.injuryadaptation.prosthetic.Prosthetics;
 import java.util.Map;
 import java.util.UUID;
@@ -105,6 +106,7 @@ public final class Amputation {
 
     private static void sever(Player target, PlayerHealthData health, Limb limb) {
         health.dismember(limb);
+        Ragdolls.dropLimb(target, limb);
         Wounds.clear(health, limb);
         for (Limb stump : limb.getConnectedLimbs()) {
             // An arm also touches its hand, which just went with it.
