@@ -1,6 +1,9 @@
 package com.injuryadaptation;
 
+import com.injuryadaptation.client.sound.SoundConfig;
 import com.injuryadaptation.fnp.AmmoDispensing;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
@@ -13,6 +16,9 @@ public class InjuryAdaptation {
 
     public InjuryAdaptation() {
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+        // The spec is loaded only on the player's side.
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
+                ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, SoundConfig.SPEC));
         Registry.register(FMLJavaModLoadingContext.get().getModEventBus());
         FMLJavaModLoadingContext.get().getModEventBus().addListener(this::commonSetup);
         Network.register();

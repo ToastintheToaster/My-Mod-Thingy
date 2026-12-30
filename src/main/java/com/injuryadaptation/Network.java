@@ -2,6 +2,7 @@ package com.injuryadaptation;
 
 import com.injuryadaptation.client.ClientState;
 import com.injuryadaptation.prosthetic.Prosthetics;
+import com.injuryadaptation.wounds.Amputation;
 import java.util.Optional;
 import java.util.function.Supplier;
 import net.adinvas.prototype_pain.limbs.Limb;
@@ -10,6 +11,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
@@ -21,7 +23,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class Network {
-    private static final String VERSION = "3";
+    private static final String VERSION = "4";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(InjuryAdaptation.MOD_ID, "main"),
             () -> VERSION, VERSION::equals, VERSION::equals);
@@ -34,6 +36,9 @@ public final class Network {
 
     /** Fit the best carried prosthetic to a player's limb, or take one off yourself. */
     public record ProstheticRequest(int targetId, Limb limb, boolean remove) {}
+
+    /** How far the amputation minigame has cut through a limb, 0 to 1. */
+    public record CutProgress(int targetId, Limb limb, InteractionHand hand, float progress) {}
 
     public static void register() {
         CHANNEL.registerMessage(0, SwitchHandRequest.class,
@@ -55,6 +60,11 @@ public final class Network {
                 (msg, buf) -> buf.writeVarInt(msg.targetId).writeEnum(msg.limb).writeBoolean(msg.remove),
                 buf -> new ProstheticRequest(buf.readVarInt(), buf.readEnum(Limb.class), buf.readBoolean()),
                 Network::handleProsthetic,
+                Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(4, CutProgress.class,
+                (msg, buf) -> buf.writeVarInt(msg.targetId).writeEnum(msg.limb).writeEnum(msg.hand).writeFloat(msg.progress),
+                buf -> new CutProgress(buf.readVarInt(), buf.readEnum(Limb.class), buf.readEnum(InteractionHand.class), buf.readFloat()),
+                Network::handleCut,
                 Optional.of(NetworkDirection.PLAY_TO_SERVER));
     }
 
@@ -98,6 +108,22 @@ public final class Network {
             }
         });
         ctx.get().setPacketHandled(true);
+    }
+
+    private static void handleCut(CutProgress msg, Supplier<NetworkEvent.Context> ctx) {
+        ctx.get().enqueueWork(() -> {
+            ServerPlayer sender = ctx.get().getSender();
+            if (sender != null && sender.isAlive() && !sender.isSpectator()
+                    && sender.level().getEntity(msg.targetId) instanceof Player target
+                    && target.isAlive() && target.distanceToSqr(sender) <= 16.0) {
+                Amputation.update(sender, target, msg.limb, msg.hand, msg.progress);
+            }
+        });
+        ctx.get().setPacketHandled(true);
+    }
+
+    public static void sendCut(Player target, Limb limb, InteractionHand hand, float progress) {
+        CHANNEL.sendToServer(new CutProgress(target.getId(), limb, hand, progress));
     }
 
     public static void requestProsthetic(Player target, Limb limb, boolean remove) {

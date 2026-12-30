@@ -1,0 +1,102 @@
+package com.injuryadaptation.compat;
+
+import com.injuryadaptation.Config;
+import com.injuryadaptation.PainBridge;
+import java.util.Map;
+import java.util.WeakHashMap;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.CombatRules;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.fml.ModList;
+
+/** Decides when a player goes limp. The ragdoll itself is done by Ragdollified Reactions. */
+public final class Ragdolls {
+    private static final int HIT_WINDOW = 10;
+    private static final int SHORT = 35;
+    private static final int LONGEST = 100;
+    /** Reactions refuses to start again within half a second of the last one. */
+    private static final int RETRY = 12;
+
+    private static final class State {
+        float recentDamage;
+        int lastHit = Integer.MIN_VALUE / 2;
+        int cooldownUntil;
+        int limpUntil;
+        int nextTry;
+        boolean ours;
+        Vec3 launch = Vec3.ZERO;
+    }
+
+    private static final Map<Player, State> STATES = new WeakHashMap<>();
+
+    private Ragdolls() {}
+
+    private static boolean available() {
+        return ModList.get().isLoaded("ragdollifiedreactions") && Config.RAGDOLLS.get();
+    }
+
+    public static void forget(Player player) {
+        STATES.remove(player);
+    }
+
+    public static void onHurt(ServerPlayer player, DamageSource source, float amount) {
+        if (!available() || player.isCreative() || player.isSpectator()) return;
+        State state = STATES.computeIfAbsent(player, p -> new State());
+        int now = player.tickCount;
+
+        if (source.is(DamageTypeTags.IS_FALL)) {
+            if (amount >= Config.RAGDOLL_FALL_DAMAGE.get()) goLimp(player, state, SHORT + (int) (amount * 4), source, amount);
+            return;
+        }
+        float taken = source.is(DamageTypeTags.BYPASSES_ARMOR) ? amount : CombatRules.getDamageAfterAbsorb(amount,
+                player.getArmorValue(), (float) player.getAttributeValue(Attributes.ARMOR_TOUGHNESS));
+        if (now - state.lastHit > HIT_WINDOW) state.recentDamage = 0;
+        state.lastHit = now;
+        state.recentDamage += taken;
+        boolean blast = source.is(DamageTypeTags.IS_EXPLOSION);
+        if (state.recentDamage < Config.RAGDOLL_DAMAGE.get() || !blast && now < state.cooldownUntil) return;
+        if (!blast) state.cooldownUntil = now + Config.RAGDOLL_COOLDOWN.get() * 20;
+        goLimp(player, state, SHORT + (int) (state.recentDamage * 2), source, taken);
+        state.recentDamage = 0;
+    }
+
+    private static void goLimp(ServerPlayer player, State state, int ticks, DamageSource source, float damage) {
+        state.limpUntil = Math.max(state.limpUntil, player.tickCount + Math.min(LONGEST, ticks));
+        Vec3 push = Vec3.ZERO;
+        if (source.getSourcePosition() != null) {
+            Vec3 away = player.position().subtract(source.getSourcePosition()).multiply(1, 0, 1);
+            if (away.lengthSqr() > 1.0E-4) push = away.normalize().scale(Math.min(7, 2 + damage * 0.3)).add(0, 1.5, 0);
+        }
+        // Speeds here are per second, the player's own is per tick.
+        state.launch = player.getDeltaMovement().multiply(20, 0, 20).add(push);
+    }
+
+    public static void tick(ServerPlayer player) {
+        if (!available()) return;
+        State state = STATES.get(player);
+        boolean unconscious = player.isAlive() && !player.isCreative() && PainBridge.isUnconscious(player);
+        if (state == null) {
+            if (!unconscious) return;
+            state = new State();
+            STATES.put(player, state);
+        }
+        boolean limp = ReactionsBridge.isRagdolled(player);
+        boolean wanted = player.isAlive() && !player.isSpectator() && (unconscious || player.tickCount < state.limpUntil);
+        if (wanted && !limp && player.tickCount >= state.nextTry && !player.isSleeping()) {
+            ReactionsBridge.start(player, state.launch);
+            state.launch = Vec3.ZERO;
+            state.ours = ReactionsBridge.isRagdolled(player);
+            state.nextTry = player.tickCount + (state.ours ? RETRY : 40);
+        } else if (!wanted && limp && state.ours) {
+            ReactionsBridge.stop(player);
+            state.ours = false;
+            state.nextTry = player.tickCount + RETRY;
+        } else if (!limp) {
+            state.ours = false;
+        }
+    }
+}

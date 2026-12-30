@@ -13,6 +13,12 @@ public final class Config {
     public static final ForgeConfigSpec.BooleanValue SMOKE_BLOCKS_BREATHING;
     public static final ForgeConfigSpec.DoubleValue HEAT_STRENGTH;
     public static final ForgeConfigSpec.DoubleValue HEAT_LIMIT;
+    public static final ForgeConfigSpec.DoubleValue BURN_RATE;
+    public static final ForgeConfigSpec.DoubleValue FROSTBITE_RATE;
+    public static final ForgeConfigSpec.BooleanValue RAGDOLLS;
+    public static final ForgeConfigSpec.DoubleValue RAGDOLL_DAMAGE;
+    public static final ForgeConfigSpec.IntValue RAGDOLL_COOLDOWN;
+    public static final ForgeConfigSpec.DoubleValue RAGDOLL_FALL_DAMAGE;
     public static final ForgeConfigSpec.IntValue WOOD_STRENGTH;
     public static final ForgeConfigSpec.IntValue IRON_STRENGTH;
     public static final ForgeConfigSpec.IntValue NETHERITE_STRENGTH;
@@ -51,6 +57,22 @@ public final class Config {
         HEAT_LIMIT = b
                 .comment("Heat sources only warm the surroundings up to this temperature in Celsius. Healthy is 36.6.")
                 .defineInRange("heatSourceLimit", 38.0, 20.0, 44.0);
+        BURN_RATE = b
+                .comment("How quickly fire causes burns and cold causes frostbite. 0 turns that injury off.")
+                .defineInRange("burnRate", 1.0, 0.0, 10.0);
+        FROSTBITE_RATE = b.defineInRange("frostbiteRate", 1.0, 0.0, 10.0);
+        RAGDOLLS = b
+                .comment("Go limp from heavy hits, falls and passing out. Needs Ragdollified and Ragdollified Reactions.")
+                .define("ragdolls", true);
+        RAGDOLL_DAMAGE = b
+                .comment("Damage taken within half a second that knocks you over. 2 is one heart.")
+                .defineInRange("ragdollDamage", 7.0, 1.0, 100.0);
+        RAGDOLL_COOLDOWN = b
+                .comment("Seconds before another heavy hit can knock you over. Falls, explosions and passing out ignore this.")
+                .defineInRange("ragdollCooldown", 15, 0, 600);
+        RAGDOLL_FALL_DAMAGE = b
+                .comment("Fall damage that knocks you over.")
+                .defineInRange("ragdollFallDamage", 3.0, 0.5, 100.0);
         SPEC = b.build();
     }
 

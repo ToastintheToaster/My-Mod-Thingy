@@ -3,7 +3,10 @@ package com.injuryadaptation.mixin.pain;
 import com.injuryadaptation.burnt.BurntSmoke;
 import com.injuryadaptation.prosthetic.ProstheticItem;
 import com.injuryadaptation.prosthetic.Prosthetics;
+import com.injuryadaptation.temperature.FrozenLayer;
 import com.injuryadaptation.temperature.HeatSources;
+import com.injuryadaptation.wounds.Wounds;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.Map;
 import net.adinvas.prototype_pain.limbs.Limb;
@@ -26,12 +29,27 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** Stores fitted prosthetics and makes a fitted limb behave as a working one that can't be injured. */
 @Mixin(value = PlayerHealthData.class, remap = false)
-public abstract class PlayerHealthDataMixin implements Prosthetics.Holder {
+public abstract class PlayerHealthDataMixin implements Prosthetics.Holder, Wounds.Holder {
     @Unique
     private static final String INJURY_ADAPTATION$TAG = "InjuryAdaptationProsthetics";
 
     @Unique
     private final Map<Limb, ItemStack> injuryAdaptation$prosthetics = new EnumMap<>(Limb.class);
+
+    @Unique
+    private static final String INJURY_ADAPTATION$WOUNDS = "InjuryAdaptationWounds";
+
+    @Unique
+    private final float[] injuryAdaptation$burns = new float[Limb.values().length];
+
+    @Unique
+    private final float[] injuryAdaptation$frostbite = new float[Limb.values().length];
+
+    @Unique
+    private float injuryAdaptation$surroundings = 36.6F;
+
+    @Unique
+    private boolean injuryAdaptation$burning;
 
     @Shadow private boolean isBreathing;
     @Shadow private float temperature;
@@ -50,6 +68,21 @@ public abstract class PlayerHealthDataMixin implements Prosthetics.Holder {
     @Override
     public boolean injuryAdaptation$isMissing(Limb limb) {
         return ((LimbStatisticsAccessor) ensureLimb(limb)).injuryAdaptation$isAmputated();
+    }
+
+    @Override
+    public float[] injuryAdaptation$burns() {
+        return injuryAdaptation$burns;
+    }
+
+    @Override
+    public float[] injuryAdaptation$frostbite() {
+        return injuryAdaptation$frostbite;
+    }
+
+    @Override
+    public float injuryAdaptation$surroundings() {
+        return injuryAdaptation$surroundings;
     }
 
     @Unique
@@ -106,7 +139,41 @@ public abstract class PlayerHealthDataMixin implements Prosthetics.Holder {
 
     @Inject(method = "getAmbientTemperature", at = @At("RETURN"), cancellable = true)
     private void injuryAdaptation$heatSources(Player player, CallbackInfoReturnable<Float> cir) {
-        cir.setReturnValue(HeatSources.warm(player, cir.getReturnValue()));
+        injuryAdaptation$surroundings = HeatSources.warm(player, FrozenLayer.cool(player, cir.getReturnValue()));
+        cir.setReturnValue(injuryAdaptation$surroundings);
+    }
+
+    @Inject(method = "tickUpdate", at = @At("RETURN"))
+    private void injuryAdaptation$wounds(ServerPlayer player, CallbackInfo ci) {
+        Wounds.tick(player, (PlayerHealthData) (Object) this);
+    }
+
+    // Fire picks its limbs at random inside this method, so note the skin damage it does to each.
+    @Inject(method = "handleFireDamage", at = @At("HEAD"))
+    private void injuryAdaptation$fireStarts(float damage, Player player, CallbackInfo ci) {
+        injuryAdaptation$burning = true;
+    }
+
+    @Inject(method = "handleFireDamage", at = @At("RETURN"))
+    private void injuryAdaptation$fireEnds(float damage, Player player, CallbackInfo ci) {
+        injuryAdaptation$burning = false;
+    }
+
+    @Inject(method = "applySkinDamage", at = @At("RETURN"))
+    private void injuryAdaptation$burn(Limb limb, float damage, CallbackInfo ci) {
+        if (injuryAdaptation$burning) Wounds.addBurn((PlayerHealthData) (Object) this, limb, damage);
+    }
+
+    @Inject(method = "copyFrom", at = @At("RETURN"))
+    private void injuryAdaptation$copyWounds(PlayerHealthData other, CallbackInfo ci) {
+        System.arraycopy(((Wounds.Holder) other).injuryAdaptation$burns(), 0, injuryAdaptation$burns, 0, injuryAdaptation$burns.length);
+        System.arraycopy(((Wounds.Holder) other).injuryAdaptation$frostbite(), 0, injuryAdaptation$frostbite, 0, injuryAdaptation$frostbite.length);
+    }
+
+    @Inject(method = "resetToDefaults", at = @At("RETURN"))
+    private void injuryAdaptation$clearWounds(CallbackInfo ci) {
+        Arrays.fill(injuryAdaptation$burns, 0);
+        Arrays.fill(injuryAdaptation$frostbite, 0);
     }
 
     // Insulation slows every temperature change; without this, warm clothes would keep a freezing player cold.
@@ -123,10 +190,23 @@ public abstract class PlayerHealthDataMixin implements Prosthetics.Holder {
         CompoundTag fitted = new CompoundTag();
         injuryAdaptation$prosthetics.forEach((limb, stack) -> fitted.put(limb.name(), stack.save(new CompoundTag())));
         tag.put(INJURY_ADAPTATION$TAG, fitted);
+        CompoundTag wounds = new CompoundTag();
+        for (Limb limb : Limb.values()) {
+            if (injuryAdaptation$burns[limb.ordinal()] > 0) wounds.putFloat("Burn" + limb.name(), injuryAdaptation$burns[limb.ordinal()]);
+            if (injuryAdaptation$frostbite[limb.ordinal()] > 0) wounds.putFloat("Frost" + limb.name(), injuryAdaptation$frostbite[limb.ordinal()]);
+        }
+        tag.put(INJURY_ADAPTATION$WOUNDS, wounds);
     }
 
     @Inject(method = "deserializeNBT", at = @At("HEAD"))
     private void injuryAdaptation$load(CompoundTag tag, CallbackInfo ci) {
+        if (tag.contains(INJURY_ADAPTATION$WOUNDS)) {
+            CompoundTag wounds = tag.getCompound(INJURY_ADAPTATION$WOUNDS);
+            for (Limb limb : Limb.values()) {
+                injuryAdaptation$burns[limb.ordinal()] = wounds.getFloat("Burn" + limb.name());
+                injuryAdaptation$frostbite[limb.ordinal()] = wounds.getFloat("Frost" + limb.name());
+            }
+        }
         if (!tag.contains(INJURY_ADAPTATION$TAG)) return;
         CompoundTag fitted = tag.getCompound(INJURY_ADAPTATION$TAG);
         injuryAdaptation$prosthetics.clear();

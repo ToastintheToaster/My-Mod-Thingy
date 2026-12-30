@@ -1,17 +1,21 @@
 package com.injuryadaptation;
 
 import com.injuryadaptation.burnt.BurntSmoke;
+import com.injuryadaptation.compat.Ragdolls;
 import com.injuryadaptation.prosthetic.Prosthetics;
 import com.injuryadaptation.temperature.Insulation;
+import com.injuryadaptation.wounds.Wounds;
 import net.adinvas.prototype_pain.limbs.Limb;
 import net.adinvas.prototype_pain.limbs.ThermalArmorHandler;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.TagsUpdatedEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.event.level.ChunkWatchEvent;
@@ -21,6 +25,8 @@ import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = InjuryAdaptation.MOD_ID)
 public final class CommonEvents {
+    private static final Limb[] FREEZING_LIMBS = {Limb.LEFT_HAND, Limb.RIGHT_HAND, Limb.LEFT_FOOT, Limb.RIGHT_FOOT};
+
     // Low priority so the penalty applies on top of other mods' speed changes.
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void onBreakSpeed(PlayerEvent.BreakSpeed event) {
@@ -78,6 +84,24 @@ public final class CommonEvents {
             Prosthetics.returnLoose(player);
             BurntSmoke.update(player);
         }
+        if (event.phase == TickEvent.Phase.END && event.player instanceof ServerPlayer player) Ragdolls.tick(player);
+    }
+
+    /** Before armor and other mods change the amount. */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onHurt(LivingHurtEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        Ragdolls.onHurt(player, event.getSource(), event.getAmount());
+        if (event.getSource().is(DamageTypeTags.IS_FREEZING)) {
+            Wounds.health(player).ifPresent(health -> {
+                for (Limb limb : FREEZING_LIMBS) Wounds.addFrostbite(health, limb, event.getAmount() * 3);
+            });
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        Ragdolls.forget(event.getEntity());
     }
 
     /** Smoke already takes the player's oxygen, so BURNT's own choking damage would count it twice. */

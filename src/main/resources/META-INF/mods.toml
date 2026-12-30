@@ -4,9 +4,9 @@ license="MIT"
 
 [[mods]]
 modId="injury_adaptation"
-version="0.4.0"
+version="0.5.0"
 displayName="Injury Adaptation"
-description='''Extends Prototype: Pain with prosthetics, a switchable working hand, limb-based swimming and mining, and optional Flint'N'Powder support.'''
+description='''Extends Prototype: Pain with prosthetics, a switchable working hand, limb-based swimming and mining, burns, frostbite, amputation, your own MP3s, and optional Flint'N'Powder, BURNT and Ragdollified support.'''
 
 [[dependencies.injury_adaptation]]
 modId="forge"
@@ -40,5 +40,12 @@ side="BOTH"
 modId="burnt"
 mandatory=false
 versionRange="[1,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.injury_adaptation]]
+modId="ragdollifiedreactions"
+mandatory=false
+versionRange="[0.1,)"
 ordering="AFTER"
 side="BOTH"
