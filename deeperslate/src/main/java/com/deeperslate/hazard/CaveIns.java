@@ -51,7 +51,9 @@ public final class CaveIns {
     private static final int SHORTEST = 200;
     private static final int LONGEST = 320;
     private static final int RADIUS = 11;
-    private static final int HIGHEST_ROOF = 26;
+    private static final int HIGHEST_ROOF = 80;
+    /** In taller caves rocks come out of the dark from this high up. */
+    private static final int HIGHEST_DROP = 26;
     private static final int FELT_WITHIN = 48;
     private static final int APART = 64;
     private static final int UNDERGROUND = 50;
@@ -142,12 +144,13 @@ public final class CaveIns {
         BlockPos roof = roof(level, from);
         // Right overhead there is no room for a rock.
         if (roof == null || roof.getY() - from.getY() < 2 || !level.getBlockState(roof).is(CAVE_ROCK) || Supports.holds(level, roof)) return;
-        level.addFreshEntity(new FallingRock(level, roof.below(), rubble(level.getBlockState(roof)), caveIn.length - caveIn.age + level.random.nextInt(20)));
+        level.addFreshEntity(new FallingRock(level, roof.below().atY(Math.min(roof.getY() - 1, from.getY() + HIGHEST_DROP)), rubble(level.getBlockState(roof), roof.getY()), caveIn.length - caveIn.age + level.random.nextInt(20)));
     }
 
-    private static BlockState rubble(BlockState roof) {
+    private static BlockState rubble(BlockState roof, int y) {
+        if (roof.is(BlockTags.ICE)) return Blocks.PACKED_ICE.defaultBlockState();
         ResourceLocation id = roof.getBlock().builtInRegistryHolder().key().location();
-        if (id.getNamespace().equals(Deeperslate.ID)) return Deeperslate.COBBLED.get().defaultBlockState();
+        if (id.getNamespace().equals(Deeperslate.ID) || y < Depths.COLD_TOP) return Deeperslate.COBBLED.get().defaultBlockState();
         return (id.getPath().contains("deepslate") || id.getPath().contains("tuff") ? Blocks.COBBLED_DEEPSLATE : Blocks.COBBLESTONE).defaultBlockState();
     }
 
@@ -176,8 +179,14 @@ public final class CaveIns {
 
     private static boolean inCave(ServerLevel level, BlockPos pos) {
         if (level.dimension() != Level.OVERWORLD || pos.getY() > UNDERGROUND || level.getBrightness(LightLayer.SKY, pos) > 0) return false;
-        BlockPos roof = roof(level, pos);
-        return roof != null && level.getBlockState(roof).is(CAVE_ROCK);
+        // One odd block overhead shouldn't matter, so look around a little.
+        for (int x = -4; x <= 4; x += 4) {
+            for (int z = -4; z <= 4; z += 4) {
+                BlockPos roof = roof(level, pos.offset(x, 1, z));
+                if (roof != null && level.getBlockState(roof).is(CAVE_ROCK)) return true;
+            }
+        }
+        return false;
     }
 
     @SubscribeEvent
