@@ -1,0 +1,8 @@
+{
+ "type": "minecraft:stonecutting",
+ "ingredient": {
+  "item": "deeperslate:polished_deeperslate"
+ },
+ "result": "deeperslate:deeperslate_tile_wall",
+ "count": 1
+}

@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "###",
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "deeperslate:deeperslate_tiles"
+  }
+ },
+ "result": {
+  "item": "deeperslate:deeperslate_tile_wall",
+  "count": 6
+ }
+}

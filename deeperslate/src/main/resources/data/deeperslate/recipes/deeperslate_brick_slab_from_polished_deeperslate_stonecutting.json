@@ -1,0 +1,8 @@
+{
+ "type": "minecraft:stonecutting",
+ "ingredient": {
+  "item": "deeperslate:polished_deeperslate"
+ },
+ "result": "deeperslate:deeperslate_brick_slab",
+ "count": 2
+}

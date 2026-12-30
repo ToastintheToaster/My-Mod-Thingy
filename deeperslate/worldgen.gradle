@@ -1,0 +1,108 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import java.util.zip.ZipFile
+
+// Reads Minecraft's own overworld files at build time and stretches them over the deeper world.
+// Stone, deepslate and deeperslate each get 104 blocks: 62..-42, -42..-146, -146..-250.
+ext.OLD_MIN = -64
+ext.stretch = { int y ->
+    if (y >= 62) return y
+    y >= 0 ? Math.round(62 - (62 - y) * 104 / 62.0d) as int : Math.round(-42 + y * 104 / 64.0d) as int
+}
+
+tasks.register('generateWorldgen') {
+    def out = file('build/generated/worldgen')
+    inputs.file('worldgen.gradle')
+    outputs.dir(out)
+    doLast {
+        def jar = (configurations.compileClasspath.files + configurations.runtimeClasspath.files).find { f ->
+            f.name.endsWith('.jar') && new ZipFile(f).withCloseable { it.getEntry('data/minecraft/worldgen/noise_settings/overworld.json') != null }
+        }
+        if (jar == null) throw new GradleException('Minecraft data files not found')
+        delete out
+        new ZipFile(jar).withCloseable { zip ->
+            def names = zip.entries().collect { it.name }
+            def read = { String path -> new JsonSlurper().parse(zip.getInputStream(zip.getEntry("data/minecraft/${path}.json"))) }
+            def write = { String path, Object json ->
+                def f = new File(out, "data/minecraft/${path}.json"); f.parentFile.mkdirs(); f.text = JsonOutput.toJson(json)
+            }
+            def list = { String dir -> names.findAll { it.startsWith("data/minecraft/${dir}/") && it.endsWith('.json') }.collect { it.substring(15, it.length() - 5) } }
+            def walk
+            walk = { Object node, Closure visit ->
+                if (node instanceof Map) { visit(node); node.values().toList().each { walk(it, visit) } }
+                else if (node instanceof List) node.each { walk(it, visit) }
+            }
+
+            def dimension = read('dimension_type/overworld')
+            dimension.min_y = -256; dimension.height = 576; dimension.logical_height = 576
+            write('dimension_type/overworld', dimension)
+
+            ['overworld', 'large_biomes', 'amplified'].each { name ->
+                def s = read("worldgen/noise_settings/${name}")
+                s.noise.min_y = -256; s.noise.height = 576
+                walk(s.noise_router) { n ->
+                    if (n.type == 'minecraft:y_clamped_gradient' && n.from_y == -64 && n.to_y == -40) { n.from_y = -256; n.to_y = -232 }
+                    if (n.type == 'minecraft:range_choice' && n.input == 'minecraft:y' && n.min_inclusive == -60) { n.min_inclusive = -140; n.max_exclusive = 45 }
+                }
+                def rules = s.surface_rule.sequence
+                def deepslate = rules.find { it.if_true?.random_name == 'minecraft:deepslate' }
+                def deeper = new JsonSlurper().parseText(JsonOutput.toJson(deepslate))
+                deepslate.if_true.true_at_and_below = [absolute: -46]; deepslate.if_true.false_at_and_above = [absolute: -38]
+                deeper.if_true.random_name = 'deeperslate:deeperslate'
+                deeper.if_true.true_at_and_below = [absolute: -150]; deeper.if_true.false_at_and_above = [absolute: -142]
+                deeper.then_run.result_state.Name = 'deeperslate:deeperslate'
+                rules.add(rules.indexOf(deepslate), deeper)
+                write("worldgen/noise_settings/${name}", s)
+            }
+
+            def noodle = read('worldgen/density_function/overworld/caves/noodle')
+            walk(noodle) { n -> if (n.type == 'minecraft:range_choice' && n.min_inclusive == -60) n.min_inclusive = -252 }
+            write('worldgen/density_function/overworld/caves/noodle', noodle)
+
+            // Lava at the bottom of carved caves would end up in the frozen layer.
+            [cave: 0.2, cave_extra_underground: 0.12, canyon: 0.012].each { name, chance ->
+                def c = read("worldgen/configured_carver/${name}")
+                c.config.lava_level = [absolute: -300]
+                c.config.probability = chance
+                write("worldgen/configured_carver/${name}", c)
+            }
+
+            def city = read('worldgen/structure/ancient_city')
+            city.start_height.absolute = stretch(city.start_height.absolute)
+            write('worldgen/structure/ancient_city', city)
+
+            // Everything found underground keeps its place relative to the layers, and its density.
+            def biomes = list('worldgen/biome')
+            def isOther = { it ==~ /.*\/(nether_wastes|crimson_forest|warped_forest|soul_sand_valley|basalt_deltas|the_end|end_\w+|small_end_islands|the_void)/ }
+            def features = { b -> read(b).features.flatten() as Set }
+            def used = biomes.findAll { !isOther(it) }.collectMany(features) as Set
+            used.removeAll(biomes.findAll(isOther).collectMany(features) as Set)
+            int moved = 0
+            used.each { id ->
+                def path = 'worldgen/placed_feature/' + id.split(':')[1]
+                def f = read(path)
+                def range = f.placement.find { it.type == 'minecraft:height_range' }
+                def h = range?.height
+                if (h == null || h.min_inclusive == null) return
+                def y = { a -> a.absolute != null ? a.absolute : a.above_bottom != null ? OLD_MIN + a.above_bottom : 319 - a.below_top }
+                int lo = y(h.min_inclusive), hi = y(h.max_inclusive)
+                if (lo >= 62) return
+                int newLo = stretch(lo), newHi = stretch(hi)
+                h.min_inclusive = [absolute: newLo]; h.max_inclusive = [absolute: newHi]
+                double more = (newHi - newLo) / (double) (hi - lo)
+                def scale = { v -> Math.min(256, Math.round(v * more)) as int }
+                def count = f.placement.find { it.type == 'minecraft:count' }
+                def rarity = f.placement.find { it.type == 'minecraft:rarity_filter' }
+                if (count?.count instanceof Integer) count.count = scale(count.count)
+                else if (count?.count?.value?.max_inclusive != null) {
+                    count.count.value.min_inclusive = scale(count.count.value.min_inclusive)
+                    count.count.value.max_inclusive = scale(count.count.value.max_inclusive)
+                } else if (rarity != null) rarity.chance = Math.max(1, Math.round(rarity.chance / more) as int)
+                write(path, f)
+                moved++
+            }
+            logger.lifecycle("Deeperslate: moved ${moved} underground features")
+        }
+    }
+}
+processResources.dependsOn 'generateWorldgen'

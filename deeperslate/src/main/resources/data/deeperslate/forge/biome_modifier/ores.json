@@ -1,0 +1,18 @@
+{
+ "type": "forge:add_features",
+ "biomes": "#minecraft:is_overworld",
+ "features": [
+  "deeperslate:ore_packed_ice",
+  "deeperslate:ore_blue_ice",
+  "deeperslate:ore_powder_snow",
+  "deeperslate:ore_copper",
+  "deeperslate:ore_iron",
+  "deeperslate:ore_gold",
+  "deeperslate:ore_redstone",
+  "deeperslate:ore_lapis",
+  "deeperslate:ore_diamond",
+  "deeperslate:ore_emerald",
+  "deeperslate:ore_diamond_large"
+ ],
+ "step": "underground_ores"
+}

@@ -1,0 +1,8 @@
+{
+ "values": [
+  "deeperslate:cobbled_deeperslate_wall",
+  "deeperslate:polished_deeperslate_wall",
+  "deeperslate:deeperslate_brick_wall",
+  "deeperslate:deeperslate_tile_wall"
+ ]
+}

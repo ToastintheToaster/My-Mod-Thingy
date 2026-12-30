@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "type=bottom": {
+   "model": "deeperslate:block/cobbled_deeperslate_slab"
+  },
+  "type=double": {
+   "model": "deeperslate:block/cobbled_deeperslate"
+  },
+  "type=top": {
+   "model": "deeperslate:block/cobbled_deeperslate_slab_top"
+  }
+ }
+}

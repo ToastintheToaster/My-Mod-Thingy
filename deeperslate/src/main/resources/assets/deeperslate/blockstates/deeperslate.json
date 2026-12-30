@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "axis=y": {
+   "model": "deeperslate:block/deeperslate"
+  },
+  "axis=x": {
+   "model": "deeperslate:block/deeperslate",
+   "x": 90,
+   "y": 90
+  },
+  "axis=z": {
+   "model": "deeperslate:block/deeperslate",
+   "x": 90
+  }
+ }
+}

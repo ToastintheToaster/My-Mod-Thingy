@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "deeperslate:deeperslate_bricks"
+  }
+ },
+ "result": {
+  "item": "deeperslate:deeperslate_brick_slab",
+  "count": 6
+ }
+}

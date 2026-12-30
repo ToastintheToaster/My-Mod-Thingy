@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "##",
+  "##"
+ ],
+ "key": {
+  "#": {
+   "item": "deeperslate:cobbled_deeperslate"
+  }
+ },
+ "result": {
+  "item": "deeperslate:polished_deeperslate",
+  "count": 4
+ }
+}

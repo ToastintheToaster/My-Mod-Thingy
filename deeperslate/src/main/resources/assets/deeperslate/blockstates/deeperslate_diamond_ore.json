@@ -1,0 +1,7 @@
+{
+ "variants": {
+  "": {
+   "model": "deeperslate:block/deeperslate_diamond_ore"
+  }
+ }
+}

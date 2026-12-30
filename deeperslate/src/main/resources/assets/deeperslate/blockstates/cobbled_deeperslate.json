@@ -1,0 +1,7 @@
+{
+ "variants": {
+  "": {
+   "model": "deeperslate:block/cobbled_deeperslate"
+  }
+ }
+}

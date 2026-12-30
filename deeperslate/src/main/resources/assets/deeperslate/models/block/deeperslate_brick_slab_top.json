@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/slab_top",
+ "textures": {
+  "bottom": "deeperslate:block/deeperslate_bricks",
+  "side": "deeperslate:block/deeperslate_bricks",
+  "top": "deeperslate:block/deeperslate_bricks"
+ }
+}

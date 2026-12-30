@@ -1,0 +1,10 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.deeperslate.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "deeperslate.refmap.json",
+  "mixins": ["NoiseBasedChunkGeneratorMixin", "NoiseBasedAquiferMixin", "VeinTypeMixin"],
+  "client": ["LevelRendererMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

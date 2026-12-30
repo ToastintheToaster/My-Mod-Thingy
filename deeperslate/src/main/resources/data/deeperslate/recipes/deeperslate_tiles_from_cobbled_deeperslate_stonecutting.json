@@ -1,0 +1,8 @@
+{
+ "type": "minecraft:stonecutting",
+ "ingredient": {
+  "item": "deeperslate:cobbled_deeperslate"
+ },
+ "result": "deeperslate:deeperslate_tiles",
+ "count": 1
+}

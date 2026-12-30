@@ -1,0 +1,31 @@
+{
+ "values": [
+  "deeperslate:deeperslate",
+  "deeperslate:cobbled_deeperslate",
+  "deeperslate:cobbled_deeperslate_stairs",
+  "deeperslate:cobbled_deeperslate_slab",
+  "deeperslate:cobbled_deeperslate_wall",
+  "deeperslate:polished_deeperslate",
+  "deeperslate:polished_deeperslate_stairs",
+  "deeperslate:polished_deeperslate_slab",
+  "deeperslate:polished_deeperslate_wall",
+  "deeperslate:deeperslate_bricks",
+  "deeperslate:deeperslate_brick_stairs",
+  "deeperslate:deeperslate_brick_slab",
+  "deeperslate:deeperslate_brick_wall",
+  "deeperslate:deeperslate_tiles",
+  "deeperslate:deeperslate_tile_stairs",
+  "deeperslate:deeperslate_tile_slab",
+  "deeperslate:deeperslate_tile_wall",
+  "deeperslate:cracked_deeperslate_bricks",
+  "deeperslate:cracked_deeperslate_tiles",
+  "deeperslate:chiseled_deeperslate",
+  "deeperslate:deeperslate_copper_ore",
+  "deeperslate:deeperslate_iron_ore",
+  "deeperslate:deeperslate_gold_ore",
+  "deeperslate:deeperslate_redstone_ore",
+  "deeperslate:deeperslate_lapis_ore",
+  "deeperslate:deeperslate_diamond_ore",
+  "deeperslate:deeperslate_emerald_ore"
+ ]
+}

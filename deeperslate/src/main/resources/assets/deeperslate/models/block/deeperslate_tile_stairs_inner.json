@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/inner_stairs",
+ "textures": {
+  "bottom": "deeperslate:block/deeperslate_tiles",
+  "side": "deeperslate:block/deeperslate_tiles",
+  "top": "deeperslate:block/deeperslate_tiles"
+ }
+}
