@@ -1,0 +1,16 @@
+{
+ "sources": [
+  {
+   "type": "deeperslate:ore",
+   "ores": [
+    "copper",
+    "iron",
+    "gold",
+    "redstone",
+    "lapis",
+    "diamond",
+    "emerald"
+   ]
+  }
+ ]
+}

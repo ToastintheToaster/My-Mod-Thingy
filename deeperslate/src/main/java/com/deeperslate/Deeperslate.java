@@ -1,5 +1,6 @@
 package com.deeperslate;
 
+import com.deeperslate.client.OreSprites;
 import com.deeperslate.world.FrostFeature;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,6 +16,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
@@ -59,6 +62,7 @@ public class Deeperslate {
 
     public Deeperslate() {
         var bus = FMLJavaModLoadingContext.get().getModEventBus();
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> OreSprites::register);
         BLOCKS.register(bus);
         ITEMS.register(bus);
         FEATURES.register(bus);
