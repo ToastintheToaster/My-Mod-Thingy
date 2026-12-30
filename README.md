@@ -2,7 +2,7 @@
 
 A separate add-on that requires Prototype: Pain (built against 2.7.2). Contains none of its code or art.
 
-Everything builds into a single file: `injury_adaptation-0.6.0.jar`.
+Everything builds into a single file: `injury_adaptation-0.6.1.jar`.
 
 ## Features
 
@@ -24,7 +24,7 @@ Everything builds into a single file: `injury_adaptation-0.6.0.jar`.
   Add items with the `injury_adaptation:insulating` item tag.
 - **Burns and frostbite:** burns show as red static, frostbite as blue. They limit how far muscle and skin can heal;
   the red or blue right end of the skin and muscle bars shows how much is locked. Frostbite only grows while the body is
-  below 32 C, and shrinks near a fire or once warm. Heat packs treat frostbite, ice packs treat burns, and
+  below 30 C. A limb with 30% or less recovers by itself; more than that needs a fire or treatment. Heat packs treat frostbite, ice packs treat burns, and
   bruise kits and relief cream treat both.
 - **Brain damage:** below 80% brain health, the screen sometimes flashes white and turns pixelated with a cave noise
   (replaceable in the sound menu), or shakes before you collapse.

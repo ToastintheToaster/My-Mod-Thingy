@@ -16,7 +16,7 @@ import net.minecraft.world.item.ItemStack;
 /**
  * Burns and frostbite, 0 to 100 per limb. They limit how far the limb's muscle and skin can recover.
  * Bruise kits and relief cream treat both, ice packs treat burns and heat packs treat frostbite.
- * Frostbite also fades while warming up; burns never heal by themselves.
+ * Fires thaw any frostbite, and mild frostbite goes away by itself; burns never heal by themselves.
  */
 public final class Wounds {
     /** Implemented on PlayerHealthData. */
@@ -36,12 +36,15 @@ public final class Wounds {
     /** One use of a heat or ice pack; a full pack has five. */
     private static final float PACK_STRENGTH = 25.0F;
     /** Frostbite only gets worse while the body is colder than this. */
-    private static final float FREEZING_BODY = 32.0F;
+    private static final float FREEZING_BODY = 30.0F;
     private static final float WARM_BODY = 35.0F;
     /** Heat, as measured by {@link HeatSources}, that counts as being near a fire. */
     private static final double FIRESIDE = 5.0;
     private static final float THAW_BY_FIRE = 0.6F;
-    private static final float THAW_WHEN_WARM = 0.2F;
+    /** Frostbite up to this much heals by itself unless the body is freezing. */
+    private static final float MILD_FROSTBITE = 30.0F;
+    private static final float HEAL_MILD = 0.1F;
+    private static final float HEAL_MILD_WHEN_WARM = 0.2F;
     private static final float MILD_COLD = 0.15F;
     /** Surroundings colder than this freeze uncovered limbs faster. */
     private static final float FREEZING_AIR = 26.0F;
@@ -157,9 +160,12 @@ public final class Wounds {
 
         if (HeatSources.warmth(player) >= FIRESIDE) {
             for (Limb limb : Limb.values()) reduce(health, frostbite, limb, THAW_BY_FIRE);
-        } else if (body >= WARM_BODY) {
-            for (Limb limb : Limb.values()) reduce(health, frostbite, limb, THAW_WHEN_WARM);
-        } else if (body < FREEZING_BODY) {
+        } else if (body >= FREEZING_BODY) {
+            float heal = body >= WARM_BODY ? HEAL_MILD_WHEN_WARM : HEAL_MILD;
+            for (Limb limb : Limb.values()) {
+                if (frostbite[limb.ordinal()] <= MILD_FROSTBITE) reduce(health, frostbite, limb, heal);
+            }
+        } else {
             float air = ((Holder) health).injuryAdaptation$surroundings();
             float cold = MILD_COLD + Mth.clamp((FREEZING_AIR - air) / (FREEZING_AIR - COLDEST_AIR), 0, 1) * 0.5F;
             for (Limb limb : Limb.values()) addFrostbite(health, limb, cold * exposure(limb) * cover(player, limb));

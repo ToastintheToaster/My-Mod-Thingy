@@ -53,7 +53,7 @@
   "gui.injury_adaptation.sounds.on.freezing": "Freezing",
   "gui.injury_adaptation.sounds.on.broken_bone": "Broken bone",
   "gui.injury_adaptation.burn.treat": "Use an ice pack, bruise kit or relief cream",
-  "gui.injury_adaptation.frostbite.treat": "Warm up, or use a heat pack, bruise kit or relief cream",
+  "gui.injury_adaptation.frostbite.treat": "Get near a fire, or use a heat pack, bruise kit or relief cream",
   "gui.injury_adaptation.sounds.on.brain_flash": "Brain flash",
   "gui.injury_adaptation.sounds.cave": "Cave noise"
 }
