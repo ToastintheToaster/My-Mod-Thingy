@@ -1,11 +1,16 @@
 package com.injuryadaptation;
 
+import com.injuryadaptation.burnt.BurntSmoke;
 import com.injuryadaptation.prosthetic.Prosthetics;
+import com.injuryadaptation.temperature.Insulation;
 import net.adinvas.prototype_pain.limbs.Limb;
+import net.adinvas.prototype_pain.limbs.ThermalArmorHandler;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.event.TagsUpdatedEvent;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.level.BlockEvent;
@@ -71,7 +76,24 @@ public final class CommonEvents {
         if (event.phase == TickEvent.Phase.END && event.player instanceof ServerPlayer player
                 && player.isAlive() && player.tickCount % 10 == 0) {
             Prosthetics.returnLoose(player);
+            BurntSmoke.update(player);
         }
+    }
+
+    /** Smoke already takes the player's oxygen, so BURNT's own choking damage would count it twice. */
+    @SubscribeEvent
+    public static void onAttack(LivingAttackEvent event) {
+        if (event.getEntity() instanceof ServerPlayer && event.getSource().is(BurntSmoke.SMOKE_DAMAGE)
+                && Config.SMOKE_BLOCKS_BREATHING.get()) {
+            event.setCanceled(true);
+        }
+    }
+
+    /** Tags and recipes decide what is insulating, so work it out again when they load. */
+    @SubscribeEvent
+    public static void onTagsUpdated(TagsUpdatedEvent event) {
+        Insulation.clear();
+        ThermalArmorHandler.clearCache();
     }
 
     @SubscribeEvent

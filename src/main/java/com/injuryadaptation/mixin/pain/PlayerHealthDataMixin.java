@@ -1,20 +1,26 @@
 package com.injuryadaptation.mixin.pain;
 
+import com.injuryadaptation.burnt.BurntSmoke;
 import com.injuryadaptation.prosthetic.ProstheticItem;
 import com.injuryadaptation.prosthetic.Prosthetics;
+import com.injuryadaptation.temperature.HeatSources;
 import java.util.EnumMap;
 import java.util.Map;
 import net.adinvas.prototype_pain.limbs.Limb;
 import net.adinvas.prototype_pain.limbs.LimbStatistics;
 import net.adinvas.prototype_pain.limbs.PlayerHealthData;
+import net.adinvas.prototype_pain.limbs.ThermalArmorHandler;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -26,6 +32,10 @@ public abstract class PlayerHealthDataMixin implements Prosthetics.Holder {
 
     @Unique
     private final Map<Limb, ItemStack> injuryAdaptation$prosthetics = new EnumMap<>(Limb.class);
+
+    @Shadow private boolean isBreathing;
+    @Shadow private float temperature;
+    @Shadow float envTemp;
 
     @Shadow
     private LimbStatistics ensureLimb(Limb limb) {
@@ -85,6 +95,26 @@ public abstract class PlayerHealthDataMixin implements Prosthetics.Holder {
     private void injuryAdaptation$alreadyGone(Limb limb, float damage, float threshold, Player player,
             CallbackInfoReturnable<Boolean> cir) {
         if (injuryAdaptation$fitted(limb)) cir.setReturnValue(false);
+    }
+
+    // Right after the tick assumes the player can breathe, so everything later treats smoke like water.
+    @Inject(method = "tickUpdate", at = @At(value = "FIELD", opcode = Opcodes.PUTFIELD, ordinal = 0, shift = At.Shift.AFTER,
+            target = "Lnet/adinvas/prototype_pain/limbs/PlayerHealthData;isBreathing:Z"))
+    private void injuryAdaptation$smoke(ServerPlayer player, CallbackInfo ci) {
+        if (BurntSmoke.isChoking(player)) isBreathing = false;
+    }
+
+    @Inject(method = "getAmbientTemperature", at = @At("RETURN"), cancellable = true)
+    private void injuryAdaptation$heatSources(Player player, CallbackInfoReturnable<Float> cir) {
+        cir.setReturnValue(HeatSources.warm(player, cir.getReturnValue()));
+    }
+
+    // Insulation slows every temperature change; without this, warm clothes would keep a freezing player cold.
+    @Redirect(method = "updateTemperature", at = @At(value = "INVOKE",
+            target = "Lnet/adinvas/prototype_pain/limbs/ThermalArmorHandler;getArmorInsulation(Lnet/minecraft/world/entity/player/Player;)F"))
+    private float injuryAdaptation$letHeatIn(Player player) {
+        boolean warmingUp = temperature < 36.6F && envTemp > temperature;
+        return warmingUp ? 0.0F : ThermalArmorHandler.getArmorInsulation(player);
     }
 
     // Full data goes to the player, reduced data to everyone else; both need the prosthetics.

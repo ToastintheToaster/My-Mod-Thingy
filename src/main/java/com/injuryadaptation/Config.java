@@ -10,6 +10,9 @@ public final class Config {
     public static final ForgeConfigSpec.DoubleValue SKELETON_GUN_CHANCE;
     public static final ForgeConfigSpec.DoubleValue PILLAGER_GUN_CHANCE;
     public static final ForgeConfigSpec.DoubleValue MOB_GUN_DAMAGE;
+    public static final ForgeConfigSpec.BooleanValue SMOKE_BLOCKS_BREATHING;
+    public static final ForgeConfigSpec.DoubleValue HEAT_STRENGTH;
+    public static final ForgeConfigSpec.DoubleValue HEAT_LIMIT;
     public static final ForgeConfigSpec.IntValue WOOD_STRENGTH;
     public static final ForgeConfigSpec.IntValue IRON_STRENGTH;
     public static final ForgeConfigSpec.IntValue NETHERITE_STRENGTH;
@@ -39,6 +42,15 @@ public final class Config {
         MOB_GUN_DAMAGE = b
                 .comment("Damage of guns fired by those mobs, compared with a player firing the same bullet.")
                 .defineInRange("mobGunDamage", 0.4, 0.05, 2.0);
+        SMOKE_BLOCKS_BREATHING = b
+                .comment("BURNT's smoke stops players breathing, like being underwater. Gas masks protect.")
+                .define("smokeBlocksBreathing", true);
+        HEAT_STRENGTH = b
+                .comment("How strongly campfires, lit furnaces, fire and similar warm their surroundings. 0 turns it off.")
+                .defineInRange("heatSourceStrength", 1.0, 0.0, 5.0);
+        HEAT_LIMIT = b
+                .comment("Heat sources only warm the surroundings up to this temperature in Celsius. Healthy is 36.6.")
+                .defineInRange("heatSourceLimit", 38.0, 20.0, 44.0);
         SPEC = b.build();
     }
 

@@ -2,7 +2,7 @@
 
 A separate add-on that requires Prototype: Pain (built against 2.7.2). Contains none of its code or art.
 
-Everything builds into a single file: `injury_adaptation-0.3.1.jar`.
+Everything builds into a single file: `injury_adaptation-0.4.0.jar`.
 
 ## Features
 
@@ -17,6 +17,11 @@ Everything builds into a single file: `injury_adaptation-0.3.1.jar`.
   iron ingot, glass, iron nugget makes a syringe. Both start empty.
 - **Flint'N'Powder (optional, 1.0.0):** dispensers fire all its bullets, using one gunpowder from the
   dispenser per shot. Some skeletons, strays and pillagers carry its guns and reload after every shot.
+- **BURNT (optional):** its smoke stops you breathing, like water. Gas masks protect.
+- **Heat:** campfires, lit furnaces, fire, lava, torches and switched-on modded heaters warm cold surroundings.
+  Add blocks with the `injury_adaptation:heat_sources` block tag.
+- **Insulation:** armor made with leather, wool, fur or cloth insulates, including modded armor.
+  Add items with the `injury_adaptation:insulating` item tag.
 - **Unconscious:** the health menu can be opened but not used.
 
 ## Build on GitHub (nothing to install)
@@ -53,6 +58,7 @@ Everything builds into a single file: `injury_adaptation-0.3.1.jar`.
 - `woodenProstheticStrength`, `ironProstheticStrength`, `netheriteProstheticStrength`: 45, 75, 100
 - `skeletonGunChance`, `pillagerGunChance`: 0.15 and 0.25
 - `mobGunDamage`: 0.4 of what a player's shot would do
+- `smokeBlocksBreathing`, `heatSourceStrength`, `heatSourceLimit`
 - `miningProgressExpiryMinutes`: 0 keeps progress until the server restarts
 
 ## License

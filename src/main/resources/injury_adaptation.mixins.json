@@ -11,7 +11,8 @@
     "PlayerMixin",
     "ServerPlayerGameModeMixin",
     "pain.LimbStatisticsAccessor",
-    "pain.PlayerHealthDataMixin"
+    "pain.PlayerHealthDataMixin",
+    "pain.ThermalArmorHandlerMixin"
   ],
   "client": [
     "GuiMixin",
