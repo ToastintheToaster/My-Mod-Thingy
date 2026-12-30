@@ -19,6 +19,7 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
+import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
 
 @Mod.EventBusSubscriber(modid = Deeperslate.ID)
 public final class CommonEvents {
@@ -60,8 +61,10 @@ public final class CommonEvents {
         player.setTicksFrozen(Math.min(player.getTicksRequiredToFreeze() + 2, player.getTicksFrozen() + gain));
     }
 
+    /** Injury Adaptation reads the cold itself from 0.5.0 on. */
     private static boolean hasBodyTemperature() {
-        return ModList.get().isLoaded("prototype_pain") && ModList.get().isLoaded("injury_adaptation");
+        return ModList.get().getModContainerById("injury_adaptation")
+                .map(mod -> mod.getModInfo().getVersion().compareTo(new DefaultArtifactVersion("0.5.0")) >= 0).orElse(false);
     }
 
     private static boolean nearWarmth(Player player) {
