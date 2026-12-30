@@ -2,7 +2,7 @@
 
 A separate add-on that requires Prototype: Pain (built against 2.7.2). Contains none of its code or art.
 
-Everything builds into a single file: `injury_adaptation-0.4.0.jar`.
+Everything builds into a single file: `injury_adaptation-0.5.0.jar`.
 
 ## Features
 
@@ -22,6 +22,13 @@ Everything builds into a single file: `injury_adaptation-0.4.0.jar`.
   Add blocks with the `injury_adaptation:heat_sources` block tag.
 - **Insulation:** armor made with leather, wool, fur or cloth insulates, including modded armor.
   Add items with the `injury_adaptation:insulating` item tag.
+- **Burns and frostbite:** fire burns, cold air and hypothermia cause frostbite. Red static shows how bad it is.
+  They limit how far muscle and skin can heal until treated with a bruise kit or relief cream.
+- **Amputation:** drag a sword onto an arm, hand, leg or foot in the health menu, then move it side to side.
+- **Your own sounds:** the note button in the health menu. MP3 or OGG, kept in `config/injury_adaptation/sounds`.
+- **Ragdollified + Ragdollified Reactions (optional):** heavy hits (15 s cooldown), falls, explosions and passing out
+  make you go limp. Ragdolls lack missing limbs, and cut-off arms and legs drop to the ground.
+- **Deeperslate (optional, in `deeperslate/`):** its frozen layer cools the body.
 - **Unconscious:** the health menu can be opened but not used.
 
 ## Build on GitHub (nothing to install)
@@ -64,3 +71,9 @@ Everything builds into a single file: `injury_adaptation-0.4.0.jar`.
 ## License
 
 MIT
+- `burnRate`, `frostbiteRate`: 1.0 each, 0 turns that injury off
+- `ragdolls`, `ragdollDamage` (7), `ragdollCooldown` (15 seconds), `ragdollFallDamage` (3)
+
+## Third-party code
+
+The jar contains JLayer 1.0.1 (LGPL), an MP3 decoder. See `META-INF/licenses/jlayer.txt`.
