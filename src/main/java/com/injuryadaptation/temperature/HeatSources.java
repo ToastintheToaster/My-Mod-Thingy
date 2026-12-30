@@ -77,12 +77,13 @@ public final class HeatSources {
         if (block == Blocks.SOUL_FIRE || block == Blocks.SOUL_CAMPFIRE) return 0.0;
         if (state.getFluidState().is(Fluids.LAVA) || state.getFluidState().is(Fluids.FLOWING_LAVA)) return 20.0;
         if (block == Blocks.LAVA_CAULDRON) return 16.0;
-        if (block instanceof BaseFireBlock || state.is(BURNT_ACTIVE_FIRE)) return 14.0;
-        if (block == Blocks.MAGMA_BLOCK || state.is(BURNT_ON_FIRE)) return 10.0;
-        if (block == Blocks.TORCH || block == Blocks.WALL_TORCH || block == Blocks.LANTERN) return 2.0;
+        // Before BURNT's tags, which count every campfire as burning, even unlit ones.
         boolean on = isOn(state);
         if (block instanceof CampfireBlock) return on ? 18.0 : 0.0;
         if (block instanceof AbstractFurnaceBlock) return on ? 15.0 : 0.0;
+        if (block instanceof BaseFireBlock || state.is(BURNT_ACTIVE_FIRE)) return 14.0;
+        if (block == Blocks.MAGMA_BLOCK || state.is(BURNT_ON_FIRE)) return 10.0;
+        if (block == Blocks.TORCH || block == Blocks.WALL_TORCH || block == Blocks.LANTERN) return 2.0;
         if (state.is(EXTRA)) return on || !hasSwitch(state) ? 14.0 : 0.0;
         if (on) {
             ResourceLocation id = ForgeRegistries.BLOCKS.getKey(block);
