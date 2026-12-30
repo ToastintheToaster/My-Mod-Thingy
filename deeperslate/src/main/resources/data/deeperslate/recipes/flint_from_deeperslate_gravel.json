@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "##",
+  "##"
+ ],
+ "key": {
+  "#": {
+   "item": "deeperslate:deeperslate_gravel"
+  }
+ },
+ "result": {
+  "item": "minecraft:flint",
+  "count": 2
+ }
+}

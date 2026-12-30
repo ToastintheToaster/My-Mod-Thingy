@@ -1,0 +1,21 @@
+{
+ "conditions": [
+  {
+   "type": "forge:mod_loaded",
+   "modid": "minecollapse"
+  }
+ ],
+ "type": "minecollapse:collapse",
+ "ingredient": [
+  "deeperslate:deeperslate",
+  "deeperslate:suspicious_deeperslate",
+  "deeperslate:deeperslate_copper_ore",
+  "deeperslate:deeperslate_iron_ore",
+  "deeperslate:deeperslate_gold_ore",
+  "deeperslate:deeperslate_redstone_ore",
+  "deeperslate:deeperslate_lapis_ore",
+  "deeperslate:deeperslate_diamond_ore",
+  "deeperslate:deeperslate_emerald_ore"
+ ],
+ "result": "deeperslate:cobbled_deeperslate"
+}

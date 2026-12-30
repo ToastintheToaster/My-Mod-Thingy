@@ -149,7 +149,7 @@ public class SoundsScreen extends Screen {
             if (hovered == trigger.ordinal()) graphics.fill(left() - 4, y - 1, left() + WIDTH + 4, y + rowHeight() - 2, 0x30FFFFFF);
             graphics.drawString(font, name(trigger), left(), y + 4, 0xFFFFFFFF);
             List<Path> files = SoundFiles.cached(trigger);
-            String text = files.isEmpty() ? "-" : files.size() == 1 ? files.get(0).getFileName().toString()
+            String text = files.isEmpty() ? trigger == SoundTrigger.BRAIN_FLASH ? Component.translatable("gui.injury_adaptation.sounds.cave").getString() : "-" : files.size() == 1 ? files.get(0).getFileName().toString()
                     : Component.translatable("gui.injury_adaptation.sounds.several", files.size()).getString();
             graphics.drawString(font, font.plainSubstrByWidth(text, 128), left() + 96, y + 4, files.isEmpty() ? 0xFF707070 : 0xFF90D890);
         }

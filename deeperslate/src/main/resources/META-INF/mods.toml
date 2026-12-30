@@ -4,7 +4,7 @@ license="MIT"
 
 [[mods]]
 modId="deeperslate"
-version="0.1.5"
+version="0.2.0"
 displayName="Deeperslate"
 description='''Caves that go down to Y -250. Below the hot deepslate lies a third, freezing layer that only diamond tools and explosives can break.'''
 

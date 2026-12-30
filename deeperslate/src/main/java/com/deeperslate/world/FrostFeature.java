@@ -60,7 +60,7 @@ public class FrostFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     /** The first solid stone found in that direction, or null when it's too far, or something else is in the way. */
-    private static BlockPos surface(WorldGenLevel level, BlockPos from, Direction direction) {
+    static BlockPos surface(WorldGenLevel level, BlockPos from, Direction direction) {
         BlockPos.MutableBlockPos pos = from.mutable();
         for (int i = 0; i < REACH; i++) {
             if (level.isOutsideBuildHeight(pos)) return null;

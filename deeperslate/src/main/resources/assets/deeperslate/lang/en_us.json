@@ -1,4 +1,5 @@
 {
+ "entity.deeperslate.falling_rock": "Falling Rock",
  "itemGroup.deeperslate": "Deeperslate",
  "message.deeperslate.too_hard": "Too hard: needs a diamond pickaxe or explosives",
  "block.deeperslate.deeperslate": "Deeperslate",
@@ -27,5 +28,8 @@
  "block.deeperslate.deeperslate_redstone_ore": "Deeperslate Redstone Ore",
  "block.deeperslate.deeperslate_lapis_ore": "Deeperslate Lapis Ore",
  "block.deeperslate.deeperslate_diamond_ore": "Deeperslate Diamond Ore",
- "block.deeperslate.deeperslate_emerald_ore": "Deeperslate Emerald Ore"
+ "block.deeperslate.deeperslate_emerald_ore": "Deeperslate Emerald Ore",
+ "block.deeperslate.suspicious_deeperslate": "Suspicious Deeperslate",
+ "block.deeperslate.deeperslate_gravel": "Deeperslate Gravel",
+ "block.deeperslate.deeperslate_spike": "Deeperslate Spike"
 }

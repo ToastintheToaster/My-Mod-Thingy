@@ -2,6 +2,8 @@
  "type": "forge:add_features",
  "biomes": "#minecraft:is_overworld",
  "features": [
+  "deeperslate:gravel",
+  "deeperslate:spikes",
   "deeperslate:frost"
  ],
  "step": "top_layer_modification"

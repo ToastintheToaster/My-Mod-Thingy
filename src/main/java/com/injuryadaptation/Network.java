@@ -2,7 +2,9 @@ package com.injuryadaptation;
 
 import com.injuryadaptation.client.ClientState;
 import com.injuryadaptation.prosthetic.Prosthetics;
+import com.injuryadaptation.client.BrainEffects;
 import com.injuryadaptation.wounds.Amputation;
+import com.injuryadaptation.wounds.BrainEpisodes;
 import java.util.Optional;
 import java.util.function.Supplier;
 import net.adinvas.prototype_pain.limbs.Limb;
@@ -23,7 +25,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class Network {
-    private static final String VERSION = "4";
+    private static final String VERSION = "5";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(InjuryAdaptation.MOD_ID, "main"),
             () -> VERSION, VERSION::equals, VERSION::equals);
@@ -39,6 +41,9 @@ public final class Network {
 
     /** How far the amputation minigame has cut through a limb, 0 to 1. */
     public record CutProgress(int targetId, Limb limb, InteractionHand hand, float progress) {}
+
+    /** A brain damage episode starts on this player's screen. */
+    public record Episode(BrainEpisodes.Kind kind) {}
 
     public static void register() {
         CHANNEL.registerMessage(0, SwitchHandRequest.class,
@@ -66,6 +71,14 @@ public final class Network {
                 buf -> new CutProgress(buf.readVarInt(), buf.readEnum(Limb.class), buf.readEnum(InteractionHand.class), buf.readFloat()),
                 Network::handleCut,
                 Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(5, Episode.class,
+                (msg, buf) -> buf.writeEnum(msg.kind),
+                buf -> new Episode(buf.readEnum(BrainEpisodes.Kind.class)),
+                (msg, ctx) -> {
+                    ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> BrainEffects.start(msg.kind)));
+                    ctx.get().setPacketHandled(true);
+                },
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
     private static void handleSwitchRequest(SwitchHandRequest msg, Supplier<NetworkEvent.Context> ctx) {
@@ -108,6 +121,10 @@ public final class Network {
             }
         });
         ctx.get().setPacketHandled(true);
+    }
+
+    public static void sendEpisode(ServerPlayer player, BrainEpisodes.Kind kind) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new Episode(kind));
     }
 
     private static void handleCut(CutProgress msg, Supplier<NetworkEvent.Context> ctx) {

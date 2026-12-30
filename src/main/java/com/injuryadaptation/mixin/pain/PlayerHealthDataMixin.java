@@ -24,6 +24,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -162,6 +163,19 @@ public abstract class PlayerHealthDataMixin implements Prosthetics.Holder, Wound
     @Inject(method = "applySkinDamage", at = @At("RETURN"))
     private void injuryAdaptation$burn(Limb limb, float damage, CallbackInfo ci) {
         if (injuryAdaptation$burning) Wounds.addBurn((PlayerHealthData) (Object) this, limb, damage);
+    }
+
+    // Broken and dislocated hands used to drop whatever they held. Now only the muscle decides.
+    @Redirect(method = "applyPenalties", at = @At(value = "INVOKE",
+            target = "Lnet/adinvas/prototype_pain/limbs/PlayerHealthData;getLimbFracture(Lnet/adinvas/prototype_pain/limbs/Limb;)F"))
+    private float injuryAdaptation$fractureKeepsGrip(PlayerHealthData self, Limb hand) {
+        return 0;
+    }
+
+    @Redirect(method = "applyPenalties", at = @At(value = "INVOKE",
+            target = "Lnet/adinvas/prototype_pain/limbs/PlayerHealthData;getLimbDislocated(Lnet/adinvas/prototype_pain/limbs/Limb;)F"))
+    private float injuryAdaptation$dislocationKeepsGrip(PlayerHealthData self, Limb hand) {
+        return 0;
     }
 
     @Inject(method = "copyFrom", at = @At("RETURN"))

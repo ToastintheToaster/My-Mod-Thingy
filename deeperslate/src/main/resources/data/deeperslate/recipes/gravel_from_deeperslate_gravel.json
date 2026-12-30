@@ -1,0 +1,12 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "building",
+ "ingredients": [
+  {
+   "item": "deeperslate:deeperslate_gravel"
+  }
+ ],
+ "result": {
+  "item": "minecraft:gravel"
+ }
+}

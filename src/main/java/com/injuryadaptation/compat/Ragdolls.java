@@ -63,6 +63,12 @@ public final class Ragdolls {
             if (amount >= Config.RAGDOLL_FALL_DAMAGE.get()) goLimp(player, state, SHORT + (int) (amount * 4), source, amount);
             return;
         }
+        // Something heavy landing on you always knocks you over.
+        if (source.is(DamageTypeTags.DAMAGES_HELMET)) {
+            goLimp(player, state, SHORT + (int) (amount * 5), source, amount);
+            state.launch = Vec3.ZERO;
+            return;
+        }
         float taken = source.is(DamageTypeTags.BYPASSES_ARMOR) ? amount : CombatRules.getDamageAfterAbsorb(amount,
                 player.getArmorValue(), (float) player.getAttributeValue(Attributes.ARMOR_TOUGHNESS));
         if (now - state.lastHit > HIT_WINDOW) state.recentDamage = 0;
@@ -73,6 +79,15 @@ public final class Ragdolls {
         if (!blast) state.cooldownUntil = now + Config.RAGDOLL_COOLDOWN.get() * 20;
         goLimp(player, state, SHORT + (int) (state.recentDamage * 2), source, taken);
         state.recentDamage = 0;
+    }
+
+    /** Goes limp no matter the cooldown. False when ragdolls are switched off or not installed. */
+    public static boolean collapse(ServerPlayer player, int ticks) {
+        if (!available()) return false;
+        State state = STATES.computeIfAbsent(player, p -> new State());
+        state.limpUntil = Math.max(state.limpUntil, player.tickCount + ticks);
+        state.launch = player.getDeltaMovement().multiply(20, 0, 20);
+        return true;
     }
 
     private static void goLimp(ServerPlayer player, State state, int ticks, DamageSource source, float damage) {

@@ -15,6 +15,7 @@ public final class Config {
     public static final ForgeConfigSpec.DoubleValue HEAT_LIMIT;
     public static final ForgeConfigSpec.DoubleValue BURN_RATE;
     public static final ForgeConfigSpec.DoubleValue FROSTBITE_RATE;
+    public static final ForgeConfigSpec.DoubleValue BRAIN_EPISODE_RATE;
     public static final ForgeConfigSpec.BooleanValue RAGDOLLS;
     public static final ForgeConfigSpec.DoubleValue RAGDOLL_DAMAGE;
     public static final ForgeConfigSpec.IntValue RAGDOLL_COOLDOWN;
@@ -61,6 +62,9 @@ public final class Config {
                 .comment("How quickly fire causes burns and cold causes frostbite. 0 turns that injury off.")
                 .defineInRange("burnRate", 1.0, 0.0, 10.0);
         FROSTBITE_RATE = b.defineInRange("frostbiteRate", 1.0, 0.0, 10.0);
+        BRAIN_EPISODE_RATE = b
+                .comment("How often brain damage causes white flashes and collapses. 2 is twice as often, 0 turns them off.")
+                .defineInRange("brainEpisodeRate", 1.0, 0.0, 20.0);
         RAGDOLLS = b
                 .comment("Go limp from heavy hits, falls and passing out. Needs Ragdollified and Ragdollified Reactions.")
                 .define("ragdolls", true);

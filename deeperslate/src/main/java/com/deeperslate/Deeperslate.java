@@ -1,13 +1,21 @@
 package com.deeperslate;
 
 import com.deeperslate.client.OreSprites;
+import com.deeperslate.hazard.FallingRock;
+import com.deeperslate.hazard.HeavyGravelBlock;
+import com.deeperslate.hazard.SpikeBlock;
+import com.deeperslate.hazard.SuspiciousBlock;
 import com.deeperslate.world.FrostFeature;
+import com.deeperslate.world.SpikeFeature;
+import com.deeperslate.world.VeinFeature;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
@@ -16,6 +24,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.ModLoadingContext;
@@ -34,13 +43,27 @@ public class Deeperslate {
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, ID);
     private static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(ForgeRegistries.FEATURES, ID);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
+    private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, ID);
     private static final List<RegistryObject<Block>> ALL = new ArrayList<>();
 
     public static final RegistryObject<Block> DEEPERSLATE = block("deeperslate", () -> new RotatedPillarBlock(stone(6.0F, SoundType.DEEPSLATE)));
     public static final RegistryObject<Feature<NoneFeatureConfiguration>> FROST = FEATURES.register("frost", FrostFeature::new);
 
+    public static final RegistryObject<Block> SUSPICIOUS = block("suspicious_deeperslate", () -> new SuspiciousBlock(stone(4.5F, SoundType.DEEPSLATE)));
+    public static final RegistryObject<Block> GRAVEL = block("deeperslate_gravel", () -> new HeavyGravelBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.8F).sound(SoundType.GRAVEL)));
+    public static final RegistryObject<Block> SPIKE = block("deeperslate_spike", () -> new SpikeBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.5F, 3.0F).sound(SoundType.POINTED_DRIPSTONE)
+                    .noOcclusion().forceSolidOn().pushReaction(PushReaction.DESTROY).isRedstoneConductor((s, l, p) -> false)));
+    public static final RegistryObject<Block> COBBLED;
+    public static final RegistryObject<Feature<NoneFeatureConfiguration>> VEIN = FEATURES.register("vein", VeinFeature::new);
+    public static final RegistryObject<Feature<NoneFeatureConfiguration>> SPIKES = FEATURES.register("spikes", SpikeFeature::new);
+    public static final RegistryObject<EntityType<FallingRock>> FALLING_ROCK = ENTITIES.register("falling_rock",
+            () -> EntityType.Builder.<FallingRock>of(FallingRock::new, MobCategory.MISC).sized(0.96F, 0.96F).noSave().noSummon()
+                    .clientTrackingRange(6).updateInterval(4).build("falling_rock"));
+
     static {
-        family("cobbled_deeperslate", SoundType.DEEPSLATE);
+        COBBLED = family("cobbled_deeperslate", SoundType.DEEPSLATE);
         family("polished_deeperslate", SoundType.POLISHED_DEEPSLATE);
         family("deeperslate_brick", "deeperslate_bricks", SoundType.DEEPSLATE_BRICKS);
         block("cracked_deeperslate_bricks", () -> new Block(stone(6.5F, SoundType.DEEPSLATE_BRICKS)));
@@ -67,7 +90,10 @@ public class Deeperslate {
         ITEMS.register(bus);
         FEATURES.register(bus);
         TABS.register(bus);
+        ENTITIES.register(bus);
+        Network.register();
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, Config.CLIENT);
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.COMMON);
     }
 
     private static BlockBehaviour.Properties stone(float hardness, SoundType sound) {
@@ -86,14 +112,15 @@ public class Deeperslate {
         block("deeperslate_" + name + "_ore", () -> new DropExperienceBlock(stone(7.5F, SoundType.DEEPSLATE), UniformInt.of(minXp, maxXp)));
     }
 
-    private static void family(String name, SoundType sound) {
-        family(name, name, sound);
+    private static RegistryObject<Block> family(String name, SoundType sound) {
+        return family(name, name, sound);
     }
 
-    private static void family(String name, String full, SoundType sound) {
+    private static RegistryObject<Block> family(String name, String full, SoundType sound) {
         RegistryObject<Block> base = block(full, () -> new Block(stone(6.5F, sound)));
         block(name + "_stairs", () -> new StairBlock(() -> base.get().defaultBlockState(), stone(6.5F, sound)));
         block(name + "_slab", () -> new SlabBlock(stone(6.5F, sound)));
         block(name + "_wall", () -> new WallBlock(stone(6.5F, sound).forceSolidOn()));
+        return base;
     }
 }

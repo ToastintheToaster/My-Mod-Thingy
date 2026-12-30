@@ -59,12 +59,14 @@ public final class WoundMenu {
         LimbWidget hovered = null;
         for (GuiEventListener child : screen.children()) {
             if (!(child instanceof LimbWidget widget) || widget.isAmputated()) continue;
-            float severity = Wounds.severity(health, widget.getLimb());
-            if (severity >= 1) {
-                WoundStatic.drawOnLimb(graphics, widget.getX() + 1, widget.getY() + 1, widget.getWidth() - 2,
-                        widget.getHeight() - 2, severity, widget.getLimb().ordinal() * 13);
-            }
+            drawStatic(graphics, widget, WoundStatic.Kind.BURN, Wounds.burn(health, widget.getLimb()));
+            drawStatic(graphics, widget, WoundStatic.Kind.FROST, Wounds.frostbite(health, widget.getLimb()));
             if (widget.isMouseOver(event.getMouseX(), event.getMouseY())) hovered = widget;
+        }
+        for (GuiEventListener child : screen.children()) {
+            if (child instanceof LimbInBox box && box.injuryAdaptation$shownLimb() != null) {
+                CapBars.draw(graphics, health, box.injuryAdaptation$shownLimb());
+            }
         }
         if (screen.BGmode || hovered == null) return;
 
@@ -83,11 +85,18 @@ public final class WoundMenu {
             float frost = Wounds.frostbite(health, limb);
             if (burn >= 1) lines.add(Component.translatable("gui.injury_adaptation.burn", Math.round(burn)).withStyle(ChatFormatting.RED));
             if (frost >= 1) lines.add(Component.translatable("gui.injury_adaptation.frostbite", Math.round(frost)).withStyle(ChatFormatting.AQUA));
-            if (!lines.isEmpty()) lines.add(Component.translatable("gui.injury_adaptation.wound.treat").withStyle(ChatFormatting.GRAY));
+            if (burn >= 1) lines.add(Component.translatable("gui.injury_adaptation.burn.treat").withStyle(ChatFormatting.GRAY));
+            if (frost >= 1) lines.add(Component.translatable("gui.injury_adaptation.frostbite.treat").withStyle(ChatFormatting.GRAY));
         }
         if (!lines.isEmpty()) {
             graphics.renderTooltip(Minecraft.getInstance().font, lines, Optional.empty(), event.getMouseX(), event.getMouseY() + 12);
         }
+    }
+
+    private static void drawStatic(GuiGraphics graphics, LimbWidget widget, WoundStatic.Kind kind, float severity) {
+        if (severity < 1) return;
+        WoundStatic.drawOnLimb(graphics, kind, widget.getX() + 1, widget.getY() + 1, widget.getWidth() - 2, widget.getHeight() - 2,
+                severity, widget.getLimb().ordinal() * 13 + kind.ordinal() * 7);
     }
 
     /** Letting go of a sword over a limb starts the minigame. */

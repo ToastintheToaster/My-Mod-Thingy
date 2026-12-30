@@ -1,0 +1,11 @@
+{
+ "conditions": [
+  {
+   "type": "forge:mod_loaded",
+   "modid": "minecollapse"
+  }
+ ],
+ "type": "minecollapse:landslide",
+ "ingredient": "deeperslate:deeperslate_gravel",
+ "result": "deeperslate:deeperslate_gravel"
+}

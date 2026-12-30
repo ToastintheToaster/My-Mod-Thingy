@@ -2,6 +2,7 @@ package com.injuryadaptation.wounds;
 
 import com.injuryadaptation.Config;
 import com.injuryadaptation.prosthetic.Prosthetics;
+import com.injuryadaptation.temperature.HeatSources;
 import com.injuryadaptation.temperature.Insulation;
 import java.util.Optional;
 import net.adinvas.prototype_pain.PlayerHealthProvider;
@@ -13,8 +14,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Burns and frostbite, 0 to 100 per limb. They never heal by themselves: until treated with a bruise
- * kit or relief cream they limit how far the limb's muscle and skin can recover.
+ * Burns and frostbite, 0 to 100 per limb. They limit how far the limb's muscle and skin can recover.
+ * Bruise kits and relief cream treat both, ice packs treat burns and heat packs treat frostbite.
+ * Frostbite also fades while warming up; burns never heal by themselves.
  */
 public final class Wounds {
     /** Implemented on PlayerHealthData. */
@@ -31,11 +33,19 @@ public final class Wounds {
     private static final float BURN_PER_SKIN_DAMAGE = 1.2F;
     private static final float KIT_STRENGTH = 0.8F;
     private static final float CREAM_STRENGTH = 1.5F;
-    /** Surroundings colder than this slowly freeze uncovered limbs. */
+    /** One use of a heat or ice pack; a full pack has five. */
+    private static final float PACK_STRENGTH = 25.0F;
+    /** Frostbite only gets worse while the body is colder than this. */
+    private static final float FREEZING_BODY = 32.0F;
+    private static final float WARM_BODY = 35.0F;
+    /** Heat, as measured by {@link HeatSources}, that counts as being near a fire. */
+    private static final double FIRESIDE = 5.0;
+    private static final float THAW_BY_FIRE = 0.6F;
+    private static final float THAW_WHEN_WARM = 0.2F;
+    private static final float MILD_COLD = 0.15F;
+    /** Surroundings colder than this freeze uncovered limbs faster. */
     private static final float FREEZING_AIR = 26.0F;
     private static final float COLDEST_AIR = 18.0F;
-    private static final float CHILLED_BODY = 36.0F;
-    private static final float HYPOTHERMIA = 33.0F;
 
     private Wounds() {}
 
@@ -92,6 +102,20 @@ public final class Wounds {
         treat(health, limb, millilitres * CREAM_STRENGTH);
     }
 
+    public static void useHeatPack(PlayerHealthData health, Limb limb) {
+        reduce(health, ((Holder) health).injuryAdaptation$frostbite(), limb, PACK_STRENGTH);
+    }
+
+    public static void useIcePack(PlayerHealthData health, Limb limb) {
+        reduce(health, ((Holder) health).injuryAdaptation$burns(), limb, PACK_STRENGTH);
+    }
+
+    private static void reduce(PlayerHealthData health, float[] wounds, Limb limb, float amount) {
+        if (wounds[limb.ordinal()] <= 0) return;
+        wounds[limb.ordinal()] = Math.max(0, wounds[limb.ordinal()] - amount);
+        health.isReducedDirty = true;
+    }
+
     /** Burns first, then whatever is left goes to frostbite. */
     private static void treat(PlayerHealthData health, Limb limb, float amount) {
         float[] burns = ((Holder) health).injuryAdaptation$burns();
@@ -120,16 +144,30 @@ public final class Wounds {
             float ache = burn * 0.3F + frost * 0.15F;
             if (health.getLimbPain(limb) < ache) health.setLimbPain(limb, ache);
         }
-        if (player.tickCount % 20 == 0 && !player.isCreative() && !player.isSpectator()) freeze(player, health);
+        if (player.tickCount % 20 == 0 && !player.isCreative() && !player.isSpectator()) freezeOrThaw(player, health);
     }
 
-    private static void freeze(Player player, PlayerHealthData health) {
+    /** Once a second. */
+    private static void freezeOrThaw(Player player, PlayerHealthData health) {
         float body = health.getTemperature();
-        float air = ((Holder) health).injuryAdaptation$surroundings();
-        float cold = body < CHILLED_BODY ? Mth.clamp((FREEZING_AIR - air) / (FREEZING_AIR - COLDEST_AIR), 0, 1) * 0.5F : 0;
-        if (body < HYPOTHERMIA) cold += 0.15F;
-        if (cold <= 0) return;
-        for (Limb limb : Limb.values()) addFrostbite(health, limb, cold * exposure(limb) * cover(player, limb));
+        float[] frostbite = ((Holder) health).injuryAdaptation$frostbite();
+        boolean bitten = false;
+        for (float value : frostbite) bitten |= value > 0;
+        if (!bitten && body >= FREEZING_BODY) return;
+
+        if (HeatSources.warmth(player) >= FIRESIDE) {
+            for (Limb limb : Limb.values()) reduce(health, frostbite, limb, THAW_BY_FIRE);
+        } else if (body >= WARM_BODY) {
+            for (Limb limb : Limb.values()) reduce(health, frostbite, limb, THAW_WHEN_WARM);
+        } else if (body < FREEZING_BODY) {
+            float air = ((Holder) health).injuryAdaptation$surroundings();
+            float cold = MILD_COLD + Mth.clamp((FREEZING_AIR - air) / (FREEZING_AIR - COLDEST_AIR), 0, 1) * 0.5F;
+            for (Limb limb : Limb.values()) addFrostbite(health, limb, cold * exposure(limb) * cover(player, limb));
+        }
+    }
+
+    public static boolean isFreezing(PlayerHealthData health) {
+        return health.getTemperature() < FREEZING_BODY;
     }
 
     /** Fingers and toes go first. */

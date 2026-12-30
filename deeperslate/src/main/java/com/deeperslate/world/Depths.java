@@ -31,7 +31,7 @@ public final class Depths {
     }
 
     // Superflat worlds also start at the lowest height, but have no layers.
-    private static boolean isDeepWorld(Level level) {
+    static boolean isDeepWorld(Level level) {
         if (level.dimension() != Level.OVERWORLD || level.getMinBuildHeight() != MIN_Y) return false;
         if (level instanceof ServerLevel server) return server.getChunkSource().getGenerator() instanceof NoiseBasedChunkGenerator;
         return !com.deeperslate.client.ClientDepths.isFlat(level);

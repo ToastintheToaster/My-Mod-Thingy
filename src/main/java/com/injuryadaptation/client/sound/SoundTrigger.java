@@ -9,6 +9,8 @@ import org.jetbrains.annotations.Nullable;
 public enum SoundTrigger {
     DEATH(null, null),
     LIMB_LOST(null, null),
+    /** Has a sound of its own when the player hasn't chosen one. */
+    BRAIN_FLASH(null, null),
     BRAIN_DEATH(h -> h.getBrainHealth() < 30, h -> h.getBrainHealth() < 35),
     LOW_OXYGEN(h -> h.getOxygen() < 40, h -> h.getOxygen() < 55),
     UNCONSCIOUS(h -> h.getContiousness() <= 10, h -> h.getContiousness() <= 15),

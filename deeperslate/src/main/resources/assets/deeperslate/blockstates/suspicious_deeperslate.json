@@ -1,0 +1,7 @@
+{
+ "variants": {
+  "": {
+   "model": "deeperslate:block/suspicious_deeperslate"
+  }
+ }
+}

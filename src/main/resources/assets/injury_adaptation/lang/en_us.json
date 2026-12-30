@@ -22,7 +22,6 @@
   "gui.injury_adaptation.protection.feet": "Feet",
   "gui.injury_adaptation.burn": "Burn: %s%%",
   "gui.injury_adaptation.frostbite": "Frostbite: %s%%",
-  "gui.injury_adaptation.wound.treat": "Treat with a bruise kit or relief cream",
   "gui.injury_adaptation.amputate.title": "Amputation",
   "gui.injury_adaptation.amputate.saw": "Move the sword side to side to saw through the limb",
   "gui.injury_adaptation.amputate.bleeding": "Make sure to stop the bleeding afterwards",
@@ -52,5 +51,9 @@
   "gui.injury_adaptation.sounds.on.blood_loss": "Blood loss",
   "gui.injury_adaptation.sounds.on.intense_pain": "Intense pain",
   "gui.injury_adaptation.sounds.on.freezing": "Freezing",
-  "gui.injury_adaptation.sounds.on.broken_bone": "Broken bone"
+  "gui.injury_adaptation.sounds.on.broken_bone": "Broken bone",
+  "gui.injury_adaptation.burn.treat": "Use an ice pack, bruise kit or relief cream",
+  "gui.injury_adaptation.frostbite.treat": "Warm up, or use a heat pack, bruise kit or relief cream",
+  "gui.injury_adaptation.sounds.on.brain_flash": "Brain flash",
+  "gui.injury_adaptation.sounds.cave": "Cave noise"
 }

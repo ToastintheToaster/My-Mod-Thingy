@@ -14,14 +14,17 @@
     "pain.PlayerHealthDataMixin",
     "pain.ThermalArmorHandlerMixin",
     "pain.BruiseKitItemMixin",
-    "pain.ReliefCreamMixin"
+    "pain.ReliefCreamMixin",
+    "pain.HeatPackItemMixin",
+    "pain.IcePackItemMixin"
   ],
   "client": [
     "GuiMixin",
     "MultiPlayerGameModeMixin",
     "HumanoidArmorLayerMixin",
     "pain.HealthScreenAccessor",
-    "SkeletonModelMixin"
+    "SkeletonModelMixin",
+    "pain.HealthInfoBoxMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -9,6 +9,8 @@ import java.util.Set;
 import net.adinvas.prototype_pain.limbs.Limb;
 import net.adinvas.prototype_pain.limbs.PlayerHealthData;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
@@ -89,6 +91,14 @@ public final class PlayerSounds {
         }
         if (playingFor != null && !ACTIVE.contains(playingFor)) finish();
         if (wanted != null && (playingFor == null || wanted.ordinal() < playingFor.ordinal())) start(wanted, true);
+    }
+
+    /** Plays on top of anything else: the player's own sound, or one of Minecraft's cave noises. */
+    public static void brainFlash() {
+        Path file = SoundFiles.pick(SoundTrigger.BRAIN_FLASH, RANDOM);
+        Minecraft.getInstance().getSoundManager().play(file != null ? new PlayerSound(file, false)
+                : SimpleSoundInstance.forUI(SoundEvents.AMBIENT_CAVE.value(), 0.8F + RANDOM.nextFloat() * 0.3F,
+                        SoundConfig.VOLUME.get().floatValue()));
     }
 
     private static void moment(SoundTrigger trigger) {

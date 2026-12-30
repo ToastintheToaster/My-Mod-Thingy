@@ -4,6 +4,8 @@ import com.injuryadaptation.burnt.BurntSmoke;
 import com.injuryadaptation.compat.Ragdolls;
 import com.injuryadaptation.prosthetic.Prosthetics;
 import com.injuryadaptation.temperature.Insulation;
+import com.injuryadaptation.wounds.BrainEpisodes;
+import com.injuryadaptation.wounds.HeadBlow;
 import com.injuryadaptation.wounds.Wounds;
 import net.adinvas.prototype_pain.limbs.Limb;
 import net.adinvas.prototype_pain.limbs.ThermalArmorHandler;
@@ -84,7 +86,10 @@ public final class CommonEvents {
             Prosthetics.returnLoose(player);
             BurntSmoke.update(player);
         }
-        if (event.phase == TickEvent.Phase.END && event.player instanceof ServerPlayer player) Ragdolls.tick(player);
+        if (event.phase == TickEvent.Phase.END && event.player instanceof ServerPlayer player) {
+            BrainEpisodes.tick(player);
+            Ragdolls.tick(player);
+        }
     }
 
     /** Before armor and other mods change the amount. */
@@ -92,8 +97,10 @@ public final class CommonEvents {
     public static void onHurt(LivingHurtEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         Ragdolls.onHurt(player, event.getSource(), event.getAmount());
+        if (event.getSource().is(DamageTypeTags.DAMAGES_HELMET)) event.setAmount(HeadBlow.hit(player, event.getAmount()));
         if (event.getSource().is(DamageTypeTags.IS_FREEZING)) {
             Wounds.health(player).ifPresent(health -> {
+                if (!Wounds.isFreezing(health)) return;
                 for (Limb limb : FREEZING_LIMBS) Wounds.addFrostbite(health, limb, event.getAmount() * 3);
             });
         }
@@ -102,6 +109,7 @@ public final class CommonEvents {
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         Ragdolls.forget(event.getEntity());
+        BrainEpisodes.forget(event.getEntity());
     }
 
     /** Smoke already takes the player's oxygen, so BURNT's own choking damage would count it twice. */
