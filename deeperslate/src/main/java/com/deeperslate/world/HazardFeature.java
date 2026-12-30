@@ -42,10 +42,10 @@ public class HazardFeature extends Feature<NoneFeatureConfiguration> {
         if (random.nextDouble() >= amount) return false;
         if (!Danger.isDangerous(level.getSeed(), origin) && random.nextFloat() >= ELSEWHERE) return false;
         float kind = random.nextFloat();
-        if (kind < 0.3F) return pocket(level, random, origin);
+        if (kind < 0.2F) return pocket(level, random, origin);
         BlockPos floor = floorNear(level, origin);
         if (floor == null) return false;
-        return kind < 0.6F ? pool(level, random, floor.above()) : pit(level, random, floor);
+        return kind < 0.38F ? pool(level, random, floor.above()) : pit(level, random, floor);
     }
 
     /** The cave floor closest below, or below the first opening above. */

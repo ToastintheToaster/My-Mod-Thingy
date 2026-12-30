@@ -1,5 +1,6 @@
 package com.deeperslate.world;
 
+import com.deeperslate.Deeperslate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -65,7 +66,8 @@ public class FrostFeature extends Feature<NoneFeatureConfiguration> {
         for (int i = 0; i < REACH; i++) {
             if (level.isOutsideBuildHeight(pos)) return null;
             BlockState state = level.getBlockState(pos);
-            if (!state.isAir()) return state.isFaceSturdy(level, pos, direction.getOpposite()) && !state.is(BlockTags.ICE) ? pos.immutable() : null;
+            if (!state.isAir()) return state.isFaceSturdy(level, pos, direction.getOpposite()) && !state.is(BlockTags.ICE)
+                    && !state.is(Deeperslate.THIN_ICE.get()) ? pos.immutable() : null;
             pos.move(direction);
         }
         return null;
