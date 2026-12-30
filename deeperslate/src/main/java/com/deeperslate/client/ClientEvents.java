@@ -19,7 +19,7 @@ import net.minecraftforge.fml.common.Mod;
 /** Drifting snowflakes and pale fog in the frozen layer. */
 @Mod.EventBusSubscriber(modid = Deeperslate.ID, value = Dist.CLIENT)
 public final class ClientEvents {
-    private static final float FOG_END = 56;
+    static final float FOG_END = 56;
     private static float chill;
 
     private ClientEvents() {}
@@ -31,10 +31,17 @@ public final class ClientEvents {
         Entity camera = mc.getCameraEntity();
         if (mc.level == null || camera == null) {
             chill = 0;
+            DepthCulling.fogged = false;
             return;
         }
         float target = Config.FROST_EFFECTS.get() ? Depths.chill(camera) : 0;
         chill = target == 0 && chill < 0.01F ? 0 : Mth.lerp(0.05F, chill, target);
+        // Slightly before the fog opens up again, so terrain is back by the time it could be seen.
+        boolean fogged = chill > 0.97F;
+        if (fogged != DepthCulling.fogged) {
+            DepthCulling.fogged = fogged;
+            mc.levelRenderer.needsUpdate();
+        }
         if (target == 0) return;
         RandomSource random = mc.level.random;
         for (int i = 0; i < 3; i++) {
