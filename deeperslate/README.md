@@ -13,8 +13,10 @@ and deeperslate (-146 to -250). Only new worlds get the new layers.
 - **Cave-ins:** at random underground, or sometimes after an explosion. The ground shakes, then rocks, gravel and spikes fall.
   The rocks vanish when it ends.
 - **MineCollapse (optional):** deeperslate collapses and slides like its other stone, and its support beams stop falling rocks.
+- **Structures:** dark oak mineshafts, monster rooms, geodes and fossils also generate in the bottom layer. Minecraft's own
+  mineshafts and strongholds can lie at any depth.
 
-New blocks only appear in newly generated chunks.
+New blocks and structures only appear in newly generated chunks.
 
 ## Config
 

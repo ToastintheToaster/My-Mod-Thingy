@@ -5,6 +5,7 @@ import com.deeperslate.hazard.FallingRock;
 import com.deeperslate.hazard.HeavyGravelBlock;
 import com.deeperslate.hazard.SpikeBlock;
 import com.deeperslate.hazard.SuspiciousBlock;
+import com.deeperslate.world.DeepMineshaft;
 import com.deeperslate.world.FrostFeature;
 import com.deeperslate.world.SpikeFeature;
 import com.deeperslate.world.VeinFeature;
@@ -23,6 +24,7 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraftforge.api.distmarker.Dist;
@@ -44,6 +46,7 @@ public class Deeperslate {
     private static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(ForgeRegistries.FEATURES, ID);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, ID);
+    private static final DeferredRegister<StructureType<?>> STRUCTURES = DeferredRegister.create(Registries.STRUCTURE_TYPE, ID);
     private static final List<RegistryObject<Block>> ALL = new ArrayList<>();
 
     public static final RegistryObject<Block> DEEPERSLATE = block("deeperslate", () -> new RotatedPillarBlock(stone(6.0F, SoundType.DEEPSLATE)));
@@ -61,6 +64,8 @@ public class Deeperslate {
     public static final RegistryObject<EntityType<FallingRock>> FALLING_ROCK = ENTITIES.register("falling_rock",
             () -> EntityType.Builder.<FallingRock>of(FallingRock::new, MobCategory.MISC).sized(0.96F, 0.96F).noSave().noSummon()
                     .clientTrackingRange(6).updateInterval(4).build("falling_rock"));
+
+    public static final RegistryObject<StructureType<DeepMineshaft>> DEEP_MINESHAFT = STRUCTURES.register("deep_mineshaft", () -> () -> DeepMineshaft.CODEC);
 
     static {
         COBBLED = family("cobbled_deeperslate", SoundType.DEEPSLATE);
@@ -91,6 +96,7 @@ public class Deeperslate {
         FEATURES.register(bus);
         TABS.register(bus);
         ENTITIES.register(bus);
+        STRUCTURES.register(bus);
         Network.register();
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, Config.CLIENT);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.COMMON);

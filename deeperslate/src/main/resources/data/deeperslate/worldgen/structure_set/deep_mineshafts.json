@@ -1,0 +1,16 @@
+{
+ "structures": [
+  {
+   "structure": "deeperslate:deep_mineshaft",
+   "weight": 1
+  }
+ ],
+ "placement": {
+  "type": "minecraft:random_spread",
+  "spacing": 1,
+  "separation": 0,
+  "salt": 1720451,
+  "frequency": 0.004,
+  "frequency_reduction_method": "default"
+ }
+}
