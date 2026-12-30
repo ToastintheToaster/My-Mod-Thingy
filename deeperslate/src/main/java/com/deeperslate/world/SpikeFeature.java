@@ -39,7 +39,7 @@ public class SpikeFeature extends Feature<NoneFeatureConfiguration> {
         return true;
     }
 
-    private static void grow(WorldGenLevel level, BlockPos from, Direction points, int length) {
+    static void grow(WorldGenLevel level, BlockPos from, Direction points, int length) {
         if (from.getY() >= Depths.COLD_TOP || !level.getBlockState(from).is(Deeperslate.DEEPERSLATE.get())) return;
         for (int i = 1; i <= length; i++) {
             BlockPos pos = from.relative(points, i);

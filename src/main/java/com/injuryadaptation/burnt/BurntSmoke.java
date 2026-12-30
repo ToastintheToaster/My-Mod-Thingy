@@ -1,6 +1,7 @@
 package com.injuryadaptation.burnt;
 
 import com.injuryadaptation.Config;
+import com.injuryadaptation.compat.CaveGas;
 import com.mojang.logging.LogUtils;
 import java.lang.reflect.Method;
 import java.util.Collections;
@@ -63,9 +64,9 @@ public final class BurntSmoke {
     }
 
     public static void update(ServerPlayer player) {
-        boolean choking = Config.SMOKE_BLOCKS_BREATHING.get() && ModList.get().isLoaded(BASE)
-                && !player.isCreative() && !player.isSpectator() && !player.isUnderWater()
-                && inSmoke(player) && !hasMask(player);
+        boolean choking = !player.isCreative() && !player.isSpectator() && !player.isUnderWater()
+                && (Config.SMOKE_BLOCKS_BREATHING.get() && ModList.get().isLoaded(BASE) && inSmoke(player) || CaveGas.surrounds(player))
+                && !hasMask(player);
         CHOKING.put(player, choking);
     }
 
@@ -83,6 +84,7 @@ public final class BurntSmoke {
     }
 
     private static boolean hasMask(ServerPlayer player) {
+        lookUp();
         Predicate<ItemStack> isMask = stack -> stack.is(MASKS) || stack.is(FORGE_MASKS);
         if (isMask.test(player.getItemBySlot(EquipmentSlot.HEAD))) return true;
         if (findCurio == null) return false;

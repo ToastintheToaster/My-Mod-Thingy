@@ -7,11 +7,17 @@ import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
-/** Where the three layers lie: stone 62 to -42, deepslate -42 to -146, deeperslate -146 to -250. */
+/**
+ * Where the three layers lie: stone 62 to -42, deepslate -42 to -146, deeperslate from there to the bottom.
+ * These numbers are the only place to change that: the build reads them for the world files (worldgen.gradle).
+ * Lowering MIN_Y (by multiples of 16) is safe for existing worlds, see {@link OldChunks}.
+ */
 public final class Depths {
-    public static final int MIN_Y = -256;
+    public static final int MIN_Y = -512;
     public static final int DEEPSLATE_TOP = -42;
     public static final int COLD_TOP = -146;
+    /** Never change this, or strongholds in existing worlds move. */
+    public static final int LOWEST_STRONGHOLD = -256;
 
     private Depths() {}
 

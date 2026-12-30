@@ -1,6 +1,7 @@
 package com.injuryadaptation;
 
 import com.injuryadaptation.burnt.BurntSmoke;
+import com.injuryadaptation.compat.CaveGas;
 import com.injuryadaptation.compat.Ragdolls;
 import com.injuryadaptation.prosthetic.Prosthetics;
 import com.injuryadaptation.temperature.Insulation;
@@ -85,6 +86,7 @@ public final class CommonEvents {
                 && player.isAlive() && player.tickCount % 10 == 0) {
             Prosthetics.returnLoose(player);
             BurntSmoke.update(player);
+            CaveGas.update(player);
         }
         if (event.phase == TickEvent.Phase.END && event.player instanceof ServerPlayer player) {
             BrainEpisodes.tick(player);

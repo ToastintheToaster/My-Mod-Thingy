@@ -198,6 +198,10 @@ public final class CaveIns {
         if (level.random.nextDouble() < Config.EXPLOSION_CHANCE.get() && inCave(level, at)) start(level, at);
     }
 
+    static void afterGas(ServerLevel level, BlockPos at) {
+        if (Config.CAVE_INS.get() && level.random.nextDouble() < Config.GAS_CAVE_IN_CHANCE.get() && inCave(level, at)) start(level, at);
+    }
+
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player) || player.tickCount % 20 != 0) return;

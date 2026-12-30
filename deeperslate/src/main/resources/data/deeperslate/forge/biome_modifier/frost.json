@@ -4,6 +4,7 @@
  "features": [
   "deeperslate:gravel",
   "deeperslate:spikes",
+  "deeperslate:hazards",
   "deeperslate:frost"
  ],
  "step": "top_layer_modification"

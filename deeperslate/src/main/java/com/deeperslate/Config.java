@@ -15,6 +15,9 @@ public final class Config {
     public static final ForgeConfigSpec.DoubleValue EXPLOSION_CHANCE;
     public static final ForgeConfigSpec.DoubleValue CAVE_IN_DAMAGE;
 
+    public static final ForgeConfigSpec.DoubleValue GAS_CAVE_IN_CHANCE;
+    public static final ForgeConfigSpec.DoubleValue HAZARDS;
+
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
         VERTICAL_VIEW = b.comment("How many blocks up and down are drawn while underground. Lower is faster.")
@@ -29,6 +32,8 @@ public final class Config {
                 .defineInRange("randomCaveInMinutes", 20, 0, 10000);
         EXPLOSION_CHANCE = c.comment("Chance that a creeper or TNT going off in a cave starts one.").defineInRange("explosionCaveInChance", 0.35, 0.0, 1.0);
         CAVE_IN_DAMAGE = c.comment("Multiplies the damage of falling rocks.").defineInRange("fallingRockDamage", 1.0, 0.0, 10.0);
+        GAS_CAVE_IN_CHANCE = c.comment("Chance that exploding gas starts a cave-in.").defineInRange("gasCaveInChance", 0.08, 0.0, 1.0);
+        HAZARDS = c.comment("How much gas and thin ice new chunks get, compared to normal. 0 for none.").defineInRange("gasAndThinIce", 1.0, 0.0, 1.0);
         COMMON = c.build();
     }
 

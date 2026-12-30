@@ -4,7 +4,7 @@
   "package": "com.deeperslate.mixin",
   "compatibilityLevel": "JAVA_17",
   "refmap": "deeperslate.refmap.json",
-  "mixins": ["NoiseBasedChunkGeneratorMixin", "NoiseBasedAquiferMixin", "VeinTypeMixin", "MineShaftPieceMixin"],
+  "mixins": ["NoiseBasedChunkGeneratorMixin", "NoiseBasedAquiferMixin", "VeinTypeMixin", "MineShaftPieceMixin", "ChunkSerializerMixin", "StructurePiecesBuilderMixin"],
   "client": ["SpriteSourcesInvoker", "LevelRendererMixin"],
   "injectors": { "defaultRequire": 1 }
 }

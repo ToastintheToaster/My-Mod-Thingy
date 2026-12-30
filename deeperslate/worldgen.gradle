@@ -3,7 +3,11 @@ import groovy.json.JsonSlurper
 import java.util.zip.ZipFile
 
 // Reads Minecraft's own overworld files at build time and stretches them over the deeper world.
-// Stone, deepslate and deeperslate each get 104 blocks: 62..-42, -42..-146, -146..-250.
+// Where the layers lie is written down once, in Depths.java.
+def depths = file('src/main/java/com/deeperslate/world/Depths.java').text
+def depth = { String name -> (depths =~ /int ${name} = (-?\d+);/)[0][1] as int }
+ext.MIN_Y = depth('MIN_Y')
+ext.COLD_TOP = depth('COLD_TOP')
 ext.OLD_MIN = -64
 ext.stretch = { int y ->
     if (y >= 62) return y
@@ -13,6 +17,7 @@ ext.stretch = { int y ->
 tasks.register('generateWorldgen') {
     def out = file('build/generated/worldgen')
     inputs.file('worldgen.gradle')
+    inputs.file('src/main/java/com/deeperslate/world/Depths.java')
     outputs.dir(out)
     doLast {
         def jar = (configurations.compileClasspath.files + configurations.runtimeClasspath.files).find { f ->
@@ -34,14 +39,14 @@ tasks.register('generateWorldgen') {
             }
 
             def dimension = read('dimension_type/overworld')
-            dimension.min_y = -256; dimension.height = 576; dimension.logical_height = 576
+            dimension.min_y = MIN_Y; dimension.height = 320 - MIN_Y; dimension.logical_height = 320 - MIN_Y
             write('dimension_type/overworld', dimension)
 
             ['overworld', 'large_biomes', 'amplified'].each { name ->
                 def s = read("worldgen/noise_settings/${name}")
-                s.noise.min_y = -256; s.noise.height = 576
+                s.noise.min_y = MIN_Y; s.noise.height = 320 - MIN_Y
                 walk(s.noise_router) { n ->
-                    if (n.type == 'minecraft:y_clamped_gradient' && n.from_y == -64 && n.to_y == -40) { n.from_y = -256; n.to_y = -232 }
+                    if (n.type == 'minecraft:y_clamped_gradient' && n.from_y == -64 && n.to_y == -40) { n.from_y = MIN_Y; n.to_y = MIN_Y + 24 }
                     if (n.type == 'minecraft:range_choice' && n.input == 'minecraft:y' && n.min_inclusive == -60) { n.min_inclusive = -140; n.max_exclusive = 45 }
                 }
                 def rules = s.surface_rule.sequence
@@ -49,20 +54,20 @@ tasks.register('generateWorldgen') {
                 def deeper = new JsonSlurper().parseText(JsonOutput.toJson(deepslate))
                 deepslate.if_true.true_at_and_below = [absolute: -46]; deepslate.if_true.false_at_and_above = [absolute: -38]
                 deeper.if_true.random_name = 'deeperslate:deeperslate'
-                deeper.if_true.true_at_and_below = [absolute: -150]; deeper.if_true.false_at_and_above = [absolute: -142]
+                deeper.if_true.true_at_and_below = [absolute: COLD_TOP - 4]; deeper.if_true.false_at_and_above = [absolute: COLD_TOP + 4]
                 deeper.then_run.result_state.Name = 'deeperslate:deeperslate'
                 rules.add(rules.indexOf(deepslate), deeper)
                 write("worldgen/noise_settings/${name}", s)
             }
 
             def noodle = read('worldgen/density_function/overworld/caves/noodle')
-            walk(noodle) { n -> if (n.type == 'minecraft:range_choice' && n.min_inclusive == -60) n.min_inclusive = -252 }
+            walk(noodle) { n -> if (n.type == 'minecraft:range_choice' && n.min_inclusive == -60) n.min_inclusive = MIN_Y + 4 }
             write('worldgen/density_function/overworld/caves/noodle', noodle)
 
             // Lava at the bottom of carved caves would end up in the frozen layer.
             [cave: 0.2, cave_extra_underground: 0.12, canyon: 0.012].each { name, chance ->
                 def c = read("worldgen/configured_carver/${name}")
-                c.config.lava_level = [absolute: -300]
+                c.config.lava_level = [absolute: MIN_Y - 44]
                 c.config.probability = chance
                 write("worldgen/configured_carver/${name}", c)
             }

@@ -2,11 +2,14 @@ package com.deeperslate;
 
 import com.deeperslate.client.OreSprites;
 import com.deeperslate.hazard.FallingRock;
+import com.deeperslate.hazard.GasBlock;
 import com.deeperslate.hazard.HeavyGravelBlock;
 import com.deeperslate.hazard.SpikeBlock;
 import com.deeperslate.hazard.SuspiciousBlock;
+import com.deeperslate.hazard.ThinIceBlock;
 import com.deeperslate.world.DeepMineshaft;
 import com.deeperslate.world.FrostFeature;
+import com.deeperslate.world.HazardFeature;
 import com.deeperslate.world.SpikeFeature;
 import com.deeperslate.world.VeinFeature;
 import java.util.ArrayList;
@@ -58,6 +61,13 @@ public class Deeperslate {
     public static final RegistryObject<Block> SPIKE = block("deeperslate_spike", () -> new SpikeBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.5F, 3.0F).sound(SoundType.POINTED_DRIPSTONE)
                     .noOcclusion().forceSolidOn().pushReaction(PushReaction.DESTROY).isRedstoneConductor((s, l, p) -> false)));
+    // Counts as air, so that everything else, from caves to building, treats it that way.
+    public static final RegistryObject<Block> GAS = block("cave_gas", () -> new GasBlock(
+            BlockBehaviour.Properties.of().replaceable().noCollission().noOcclusion().noLootTable().air()));
+    public static final RegistryObject<Block> THIN_ICE = block("thin_ice", () -> new ThinIceBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.ICE).strength(0.2F).friction(0.98F).sound(SoundType.GLASS).noOcclusion().noLootTable()
+                    .pushReaction(PushReaction.DESTROY).isValidSpawn((s, l, p, e) -> false).isRedstoneConductor((s, l, p) -> false)));
+    public static final RegistryObject<Feature<NoneFeatureConfiguration>> HAZARDS = FEATURES.register("hazards", HazardFeature::new);
     public static final RegistryObject<Block> COBBLED;
     public static final RegistryObject<Feature<NoneFeatureConfiguration>> VEIN = FEATURES.register("vein", VeinFeature::new);
     public static final RegistryObject<Feature<NoneFeatureConfiguration>> SPIKES = FEATURES.register("spikes", SpikeFeature::new);

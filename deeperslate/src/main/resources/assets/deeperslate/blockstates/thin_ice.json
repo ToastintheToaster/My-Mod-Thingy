@@ -1,0 +1,21 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "deeperslate:block/thin_ice"
+   },
+   {
+    "model": "deeperslate:block/thin_ice",
+    "y": 90
+   },
+   {
+    "model": "deeperslate:block/thin_ice",
+    "y": 180
+   },
+   {
+    "model": "deeperslate:block/thin_ice",
+    "y": 270
+   }
+  ]
+ }
+}

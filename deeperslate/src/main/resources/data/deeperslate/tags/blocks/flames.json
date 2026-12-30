@@ -1,0 +1,15 @@
+{
+ "values": [
+  "#minecraft:fire",
+  "minecraft:wall_torch",
+  "minecraft:soul_wall_torch",
+  "#minecraft:candles",
+  "#minecraft:candle_cakes",
+  "minecraft:torch",
+  "minecraft:soul_torch",
+  "#minecraft:campfires",
+  "minecraft:lava",
+  "minecraft:magma_block",
+  "minecraft:jack_o_lantern"
+ ]
+}

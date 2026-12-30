@@ -2,7 +2,7 @@
 
 A separate add-on that requires Prototype: Pain (built against 2.7.2). Contains none of its code or art.
 
-Everything builds into a single file: `injury_adaptation-0.6.1.jar`.
+Everything builds into a single file: `injury_adaptation-0.7.0.jar`.
 
 ## Features
 
