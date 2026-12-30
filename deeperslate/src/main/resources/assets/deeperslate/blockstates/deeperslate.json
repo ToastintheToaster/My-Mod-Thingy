@@ -7,6 +7,13 @@
    {
     "model": "deeperslate:block/deeperslate",
     "y": 180
+   },
+   {
+    "model": "deeperslate:block/deeperslate_mirrored"
+   },
+   {
+    "model": "deeperslate:block/deeperslate_mirrored",
+    "y": 180
    }
   ],
   "axis=x": [
@@ -19,6 +26,16 @@
     "model": "deeperslate:block/deeperslate",
     "x": 90,
     "y": 270
+   },
+   {
+    "model": "deeperslate:block/deeperslate_mirrored",
+    "x": 90,
+    "y": 90
+   },
+   {
+    "model": "deeperslate:block/deeperslate_mirrored",
+    "x": 90,
+    "y": 270
    }
   ],
   "axis=z": [
@@ -28,6 +45,15 @@
    },
    {
     "model": "deeperslate:block/deeperslate",
+    "x": 90,
+    "y": 180
+   },
+   {
+    "model": "deeperslate:block/deeperslate_mirrored",
+    "x": 90
+   },
+   {
+    "model": "deeperslate:block/deeperslate_mirrored",
     "x": 90,
     "y": 180
    }
