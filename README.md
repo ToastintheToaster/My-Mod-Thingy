@@ -2,7 +2,7 @@
 
 A separate add-on that requires Prototype: Pain (built against 2.7.2). Contains none of its code or art.
 
-Everything builds into a single file: `injury_adaptation-0.12.1.jar`.
+Everything builds into a single file: `injury_adaptation-0.12.2.jar`.
 
 ## Features
 
@@ -59,7 +59,7 @@ Everything builds into a single file: `injury_adaptation-0.12.1.jar`.
 - **Temperature and the heart:** below 32.5 degrees it slows down, at 27 it stops. From 41 degrees on it fibrillates, which passes within
   half a minute after cooling down.
 - **Passed out:** a pixelated circle shows brain health, with a heart monitor inside that beats at your real heart rate and
-  flatlines when your heart stops. It turns red and closes in as the brain dies. Holding the
+  flatlines, with a long tone, when your heart stops. It turns red and closes in as the brain dies. Holding the
   give-up key (K) still works.
 - **Falling blocks:** hit the head hard and knock you down. A helmet helps a little.
 - **Amputation:** drag a sword onto an arm, hand, leg or foot in the health menu, then move it side to side.

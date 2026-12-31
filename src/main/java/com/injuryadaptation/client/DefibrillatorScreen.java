@@ -93,6 +93,11 @@ public class DefibrillatorScreen extends Screen {
         }
     }
 
+    /** Connected to a heart that has stopped. */
+    boolean isFlat() {
+        return pads[0].placed && pads[1].placed && pulse.isStopped();
+    }
+
     private void startOver() {
         analysis = 0;
         advised = null;

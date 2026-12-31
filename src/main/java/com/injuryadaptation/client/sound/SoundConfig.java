@@ -14,6 +14,8 @@ public final class SoundConfig {
     public static final ForgeConfigSpec.BooleanValue MOODLES_MOVE;
     public static final ForgeConfigSpec.BooleanValue LEDGES;
 
+    public static final ForgeConfigSpec.BooleanValue FLATLINE_TONE;
+
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
         VOLUME = b.comment("Volume of your own injury sounds. Also adjustable in their menu.")
@@ -24,6 +26,7 @@ public final class SoundConfig {
         MOODLES_LEFT = b.comment("Show status icons in a column on the left side of the screen. Turn off for Prototype: Pain's row at the bottom.").define("moodlesLeft", true);
         MOODLES_MOVE = b.comment("Status icons shake and float with their severity.").define("moodlesMove", true);
         LEDGES = b.comment("Hold use in the air to hang on to a ledge.").define("ledgeHanging", true);
+        FLATLINE_TONE = b.comment("A long tone while the heart has stopped.").define("flatlineTone", true);
         SPEC = b.build();
     }
 

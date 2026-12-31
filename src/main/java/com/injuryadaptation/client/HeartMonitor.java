@@ -19,12 +19,11 @@ final class HeartMonitor {
     }
 
     /** Down is how far below the middle of the screen. Radius and thickness in pixels of the screen, brain and strength from 0 to 1. */
-    static void draw(GuiGraphics graphics, int down, float radius, float thick, float brain, float strength, float pulse, int color, float alpha) {
+    static void draw(GuiGraphics graphics, int down, float radius, float thick, float brain, float strength, int color, float alpha) {
         int half = Mth.clamp(Mth.floor(radius / CELL) - 3, 4, 40);
         int x = graphics.guiWidth() / 2;
         int y = graphics.guiHeight() / 2 + down;
-        ring(graphics, x, y, (radius + pulse * 2.5F) / CELL, (thick + pulse * 1.5F) / CELL, brain, color, (0.7F + 0.3F * pulse) * alpha, 0.2F * alpha);
-        if (pulse > 0.02F) ring(graphics, x, y, (radius + (1 - pulse) * 16) / CELL + 2, 1, 1, color, pulse * 0.3F * alpha, 0);
+        ring(graphics, x, y, radius / CELL, thick / CELL, brain, color, 0.85F * alpha, 0.2F * alpha);
         LINE.draw(graphics, x, y, CELL, half, radius / CELL * 0.5F, strength, color, alpha);
     }
 
