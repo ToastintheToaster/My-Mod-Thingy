@@ -118,7 +118,8 @@ public final class PackBodies {
             int variant = EmfCompat.variant(root);
             Map<ModelPart, ResourceLocation> textures = new IdentityHashMap<>();
             sort(root, null, main, textures, 0);
-            body.texture = main == null ? null : ETFCompatibilityHelper.getVariantTexture(entity, main);
+            // Models made for a later Minecraft may name a texture that this one doesn't have.
+            body.texture = main == null || mc.getResourceManager().getResource(main).isEmpty() ? null : ETFCompatibilityHelper.getVariantTexture(entity, main);
             body.plain.clear();
             body.plain.putAll(copyOf(root, variant, textures, null));
             body.layers.clear();
