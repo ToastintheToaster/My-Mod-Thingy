@@ -52,13 +52,18 @@ public final class MindOverlay {
         boolean out = alive ? PainBridge.isUnconscious(mc.player) : shown > 0 && Util.getMillis() - lastAlive < FLATLINE;
         shown = Mth.clamp(shown + (out ? 0.04F : -0.08F), 0, 1);
         if (shown > 0) {
-            circle(graphics, health, alive, pulse);
+            circle(graphics, health, alive);
         } else {
             HeartMonitor.clear();
             radius = RADIUS;
             redness = 0;
             down = 0;
         }
+    }
+
+    /** Whether the circle with the heart line is up. */
+    static boolean isShown() {
+        return shown > 0;
     }
 
     /** Shocked by a defibrillator. */
@@ -87,7 +92,7 @@ public final class MindOverlay {
         RenderSystem.disableBlend();
     }
 
-    private static void circle(GuiGraphics graphics, @Nullable PlayerHealthData health, boolean alive, float pulse) {
+    private static void circle(GuiGraphics graphics, @Nullable PlayerHealthData health, boolean alive) {
         float brain = alive ? Mth.clamp(health.getBrainHealth() / 100, 0, 1) : 0;
         boolean dying = !alive || health.getOxygen() <= 4 || health.getBrainHealth() < 30;
         redness = Mth.lerp(0.06F, redness, dying ? 1 : 0);
@@ -99,6 +104,6 @@ public final class MindOverlay {
         // Makes room for the buttons of the death screen.
         int free = graphics.guiHeight() / 4 + 122 + (int) SMALLEST + 4 - graphics.guiHeight() / 2;
         down = Mth.lerp(0.08F, down, alive ? 0 : Math.max(0, free));
-        HeartMonitor.draw(graphics, Math.round(down), radius, 5, brain, strength, pulse, color, shown);
+        HeartMonitor.draw(graphics, Math.round(down), radius, 5, brain, strength, color, shown);
     }
 }

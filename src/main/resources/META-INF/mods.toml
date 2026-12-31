@@ -4,7 +4,7 @@ license="MIT"
 
 [[mods]]
 modId="injury_adaptation"
-version="0.12.1"
+version="0.12.2"
 displayName="Injury Adaptation"
 description='''Extends Prototype: Pain with prosthetics, a switchable working hand, limb-based swimming and mining, burns, frostbite, amputation, your own MP3s, and optional Flint'N'Powder, BURNT and Ragdollified support.'''
 

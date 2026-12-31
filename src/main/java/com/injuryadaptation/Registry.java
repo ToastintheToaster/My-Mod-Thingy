@@ -55,7 +55,13 @@ public final class Registry {
             DeferredRegister.create(ForgeRegistries.PARTICLE_TYPES, InjuryAdaptation.MOD_ID);
     public static final RegistryObject<SimpleParticleType> BLOOD_DROP = PARTICLES.register("blood_drop", () -> new SimpleParticleType(false));
 
+    private static final DeferredRegister<net.minecraft.sounds.SoundEvent> SOUNDS =
+            DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, InjuryAdaptation.MOD_ID);
+    public static final RegistryObject<net.minecraft.sounds.SoundEvent> FLATLINE = SOUNDS.register("flatline",
+            () -> net.minecraft.sounds.SoundEvent.createVariableRangeEvent(new net.minecraft.resources.ResourceLocation(InjuryAdaptation.MOD_ID, "flatline")));
+
     static void register(IEventBus modBus) {
+        SOUNDS.register(modBus);
         PARTICLES.register(modBus);
         ENTITIES.register(modBus);
         ITEMS.register(modBus);

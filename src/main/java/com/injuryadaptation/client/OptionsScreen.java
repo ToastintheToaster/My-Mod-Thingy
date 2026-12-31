@@ -20,7 +20,7 @@ public class OptionsScreen extends Screen {
 
     @Override
     protected void init() {
-        int y = height / 2 - 66;
+        int y = height / 2 - 78;
         addRenderableWidget(Button.builder(placeText(), b -> {
             SoundConfig.MOODLES_LEFT.set(!SoundConfig.MOODLES_LEFT.get());
             b.setMessage(placeText());
@@ -29,7 +29,8 @@ public class OptionsScreen extends Screen {
         toggle(y + 46, "ledges", SoundConfig.LEDGES);
         toggle(y + 69, "injuries", SoundConfig.SHOW_INJURIES);
         toggle(y + 92, "flash", SoundConfig.WHITE_FLASH);
-        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose()).bounds(width / 2 - 60, y + 122, 120, 20).build());
+        toggle(y + 115, "flatline", SoundConfig.FLATLINE_TONE);
+        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose()).bounds(width / 2 - 60, y + 143, 120, 20).build());
     }
 
     private static Component placeText() {
@@ -47,7 +48,7 @@ public class OptionsScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
-        graphics.drawCenteredString(font, title, width / 2, height / 2 - 84, 0xFFFFFFFF);
+        graphics.drawCenteredString(font, title, width / 2, height / 2 - 94, 0xFFFFFFFF);
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 

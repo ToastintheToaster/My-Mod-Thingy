@@ -145,5 +145,8 @@
   "gui.injury_adaptation.body.died": "%s, %s min ago",
   "message.injury_adaptation.body.skeleton": "Only bones are left",
   "message.injury_adaptation.body.unknown": "There's no telling what happened to this one",
-  "message.injury_adaptation.body.too_late": "Brain death. It's too late for a shock"
+  "message.injury_adaptation.body.too_late": "Brain death. It's too late for a shock",
+  "subtitles.injury_adaptation.flatline": "Heart monitor flatlines",
+  "gui.injury_adaptation.options.flatline": "Flatline Tone",
+  "gui.injury_adaptation.options.flatline.text": "A long tone while the heart has stopped. Its loudness follows the volume in the sounds menu."
 }
