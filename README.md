@@ -40,9 +40,11 @@ Everything builds into a single file: `injury_adaptation-0.11.0.jar`.
 - **Visible injuries:** wounds, bruises, burns, frostbite and blood show on the body where they are, bleeding players drip blood,
   and bandages stay visible for about eight minutes. Armor covers them, and water washes blood off.
 - **Climbing rope:** two rows of wool, string, wool with an iron ingot on top. 12 uses, 16 blocks a piece. Use throws it, sneak + use lets
-  it down over an edge, using it on a rope adds 16 blocks (up to 64), sneak + use on a rope takes it back. Jump at a rope to grab it;
+  it down over an edge, using it on a rope adds 16 blocks (up to 64), sneak + use on a rope takes it back. Jump at a rope to grab it, or use it with something else in hand;
   forward and back climb, left and right swing, jump leaps off, sneak lets go. Damage can knock you off.
 - **Moodles** tremble softly with their severity; the worst ones float up and down under a flashing red banner.
+- **Ledges:** hold use in the air to hang on to one. Left and right move along it, jump goes up and over, letting go of use drops.
+- **Moodles on the left:** in a column, over all screen effects. `Options` in the health menu puts them back at the bottom.
 - **ParCool** 3.4 and 4.0: its landing roll keeps you on your feet and isn't interrupted by the tumbling.
 - **Adrenaline:** surprise hits and explosions release it, and it keeps you from passing out. Someone knocked out by a blast
   wakes up full of it.
@@ -51,7 +53,9 @@ Everything builds into a single file: `injury_adaptation-0.11.0.jar`.
 - **Defibrillator:** iron, two gold, copper and a redstone block. Use it on yourself or a player (or drag it onto them in the health menu),
   drag a pad onto each side of the chest and press SHOCK. After five seconds the fibrillation is gone, or starts over if there is
   still too little blood. 8 shocks; sneak + use recharges it with redstone. CPR pushes fibrillation back too, and restarts a stopped heart.
-- **Heart rate** in the health menu.
+- **Heart rate and rhythm** in the health menu, between the brain and the chosen limb.
+- **Temperature and the heart:** below 32.5 degrees it slows down, at 27 it stops. From 41 degrees on it fibrillates, which passes within
+  half a minute after cooling down.
 - **Passed out:** a pixelated circle shows brain health, with a heart monitor inside that beats at your real heart rate and
   flatlines when your heart stops. It turns red and closes in as the brain dies. Holding the
   give-up key (K) still works.
