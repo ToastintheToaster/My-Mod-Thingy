@@ -70,6 +70,7 @@ public final class WoundMenu {
         for (GuiEventListener child : screen.children()) {
             if (child instanceof LimbInBox box && box.injuryAdaptation$shownLimb() != null) {
                 CapBars.draw(graphics, health, box.injuryAdaptation$shownLimb());
+                HeartRate.draw(graphics, health);
             }
         }
         if (screen.BGmode || hovered == null) return;

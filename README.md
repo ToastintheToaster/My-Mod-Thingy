@@ -2,7 +2,7 @@
 
 A separate add-on that requires Prototype: Pain (built against 2.7.2). Contains none of its code or art.
 
-Everything builds into a single file: `injury_adaptation-0.9.1.jar`.
+Everything builds into a single file: `injury_adaptation-0.10.0.jar`.
 
 ## Features
 
@@ -46,6 +46,12 @@ Everything builds into a single file: `injury_adaptation-0.9.1.jar`.
 - **ParCool** 3.4 and 4.0: its landing roll keeps you on your feet and isn't interrupted by the tumbling.
 - **Adrenaline:** surprise hits and explosions release it, and it keeps you from passing out. Someone knocked out by a blast
   wakes up full of it.
+- **Heart:** at 3 liters of blood or less it starts to fibrillate, in four stages with their own moodles, and flatlines after a minute.
+  Consciousness fades in the second half. A flatlined player has roughly another minute before brain death.
+- **Defibrillator:** iron, two gold, copper and a redstone block. Use it on yourself or a player (or drag it onto them in the health menu),
+  drag a pad onto each side of the chest and press SHOCK. After five seconds the fibrillation is gone, or starts over if there is
+  still too little blood. 8 shocks; sneak + use recharges it with redstone. CPR pushes fibrillation back too, and restarts a stopped heart.
+- **Heart rate** in the health menu.
 - **Passed out:** a pixelated circle shows brain health, with a heart monitor inside that beats at your real heart rate and
   flatlines when your heart stops. It turns red and closes in as the brain dies. Holding the
   give-up key (K) still works.
@@ -99,6 +105,7 @@ Everything builds into a single file: `injury_adaptation-0.9.1.jar`.
 MIT
 - `fear`: 1.0, 0 turns it off
 - `bloodDrips`: true
+- `fibrillationSeconds`: 60, 0 turns it off; `fibrillationBlood`: 3.0 liters
 - `fallsHurtWhatLands`: true
 - `brainEpisodeRate`: 1.0, 0 turns the brain damage episodes off
 - `whiteFlash` (client config): turn off if bright flashes bother you

@@ -1,6 +1,7 @@
 package com.injuryadaptation.mixin.pain;
 
 import com.injuryadaptation.burnt.BurntSmoke;
+import com.injuryadaptation.heart.Heart;
 import com.injuryadaptation.mind.Adrenaline;
 import com.injuryadaptation.mind.Fear;
 import com.injuryadaptation.mind.Mind;
@@ -34,7 +35,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** Stores fitted prosthetics and makes a fitted limb behave as a working one that can't be injured. */
 @Mixin(value = PlayerHealthData.class, remap = false)
-public abstract class PlayerHealthDataMixin implements Prosthetics.Holder, Wounds.Holder, Mind {
+public abstract class PlayerHealthDataMixin implements Prosthetics.Holder, Wounds.Holder, Mind, Heart.Holder {
     @Unique
     private static final String INJURY_ADAPTATION$TAG = "InjuryAdaptationProsthetics";
 
@@ -63,8 +64,17 @@ public abstract class PlayerHealthDataMixin implements Prosthetics.Holder, Wound
     @Shadow private float contiousness;
     @Shadow private float contiousnessCap;
 
+    @Shadow private boolean LastStand;
+    @Shadow int lastStandAnim;
+
     @Unique
     private float injuryAdaptation$fear;
+
+    @Unique
+    private float injuryAdaptation$fibrillation;
+
+    @Unique
+    private int injuryAdaptation$time;
 
     /** Consciousness at the end of the last tick, before anything hit the player. */
     @Unique
@@ -72,6 +82,28 @@ public abstract class PlayerHealthDataMixin implements Prosthetics.Holder, Wound
 
     @Unique
     private boolean injuryAdaptation$blasted;
+
+    @Override
+    public float injuryAdaptation$fibrillation() {
+        return injuryAdaptation$fibrillation;
+    }
+
+    @Override
+    public void injuryAdaptation$setFibrillation(float progress) {
+        injuryAdaptation$fibrillation = progress;
+    }
+
+    // The last stand brings the heart back along with everything else.
+    @Inject(method = "tickUpdate", at = @At("HEAD"))
+    private void injuryAdaptation$lastStand(ServerPlayer player, CallbackInfo ci) {
+        injuryAdaptation$time = player.tickCount;
+        if (lastStandAnim == 1 && !LastStand) injuryAdaptation$fibrillation = 0;
+    }
+
+    @Inject(method = "recalculateConsciousness", at = @At("HEAD"))
+    private void injuryAdaptation$dizzy(CallbackInfo ci) {
+        contiousnessCap = Math.min(contiousnessCap, Heart.mostConscious(injuryAdaptation$fibrillation));
+    }
 
     @Override
     public float injuryAdaptation$fear() {
@@ -102,6 +134,7 @@ public abstract class PlayerHealthDataMixin implements Prosthetics.Holder, Wound
     @Inject(method = "calculateBPM", at = @At("RETURN"))
     private void injuryAdaptation$racingHeart(CallbackInfo ci) {
         if (BPM > 0) BPM = Math.min(200, BPM + Fear.stage((PlayerHealthData) (Object) this).heartRate);
+        if (BPM > 0) BPM = Heart.rate(BPM, injuryAdaptation$fibrillation, injuryAdaptation$time);
     }
 
     @Inject(method = "handleFallDamage", at = @At("HEAD"), cancellable = true)
@@ -193,7 +226,7 @@ public abstract class PlayerHealthDataMixin implements Prosthetics.Holder, Wound
     @Inject(method = "tickUpdate", at = @At(value = "FIELD", opcode = Opcodes.PUTFIELD, ordinal = 0, shift = At.Shift.AFTER,
             target = "Lnet/adinvas/prototype_pain/limbs/PlayerHealthData;isBreathing:Z"))
     private void injuryAdaptation$smoke(ServerPlayer player, CallbackInfo ci) {
-        if (BurntSmoke.isChoking(player)) isBreathing = false;
+        if (BurntSmoke.isChoking(player) || injuryAdaptation$fibrillation >= 1) isBreathing = false;
     }
 
     @Inject(method = "getAmbientTemperature", at = @At("RETURN"), cancellable = true)
@@ -205,6 +238,7 @@ public abstract class PlayerHealthDataMixin implements Prosthetics.Holder, Wound
     @Inject(method = "tickUpdate", at = @At("RETURN"))
     private void injuryAdaptation$wounds(ServerPlayer player, CallbackInfo ci) {
         Wounds.tick(player, (PlayerHealthData) (Object) this);
+        Heart.tick(player, (PlayerHealthData) (Object) this);
     }
 
     // Fire picks its limbs at random inside this method, so note the skin damage it does to each.
@@ -241,6 +275,7 @@ public abstract class PlayerHealthDataMixin implements Prosthetics.Holder, Wound
         System.arraycopy(((Wounds.Holder) other).injuryAdaptation$burns(), 0, injuryAdaptation$burns, 0, injuryAdaptation$burns.length);
         System.arraycopy(((Wounds.Holder) other).injuryAdaptation$frostbite(), 0, injuryAdaptation$frostbite, 0, injuryAdaptation$frostbite.length);
         injuryAdaptation$fear = ((Mind) other).injuryAdaptation$fear();
+        injuryAdaptation$fibrillation = ((Heart.Holder) other).injuryAdaptation$fibrillation();
     }
 
     @Inject(method = "resetToDefaults", at = @At("RETURN"))
@@ -248,6 +283,7 @@ public abstract class PlayerHealthDataMixin implements Prosthetics.Holder, Wound
         Arrays.fill(injuryAdaptation$burns, 0);
         Arrays.fill(injuryAdaptation$frostbite, 0);
         injuryAdaptation$fear = 0;
+        injuryAdaptation$fibrillation = 0;
         injuryAdaptation$awake = 100;
     }
 
@@ -272,10 +308,12 @@ public abstract class PlayerHealthDataMixin implements Prosthetics.Holder, Wound
         }
         tag.put(INJURY_ADAPTATION$WOUNDS, wounds);
         tag.putFloat("InjuryAdaptationFear", injuryAdaptation$fear);
+        tag.putFloat("InjuryAdaptationFibrillation", injuryAdaptation$fibrillation);
     }
 
     @Inject(method = "deserializeNBT", at = @At("HEAD"))
     private void injuryAdaptation$load(CompoundTag tag, CallbackInfo ci) {
+        if (tag.contains("InjuryAdaptationFibrillation")) injuryAdaptation$fibrillation = tag.getFloat("InjuryAdaptationFibrillation");
         if (tag.contains("InjuryAdaptationFear")) injuryAdaptation$fear = tag.getFloat("InjuryAdaptationFear");
         if (tag.contains(INJURY_ADAPTATION$WOUNDS)) {
             CompoundTag wounds = tag.getCompound(INJURY_ADAPTATION$WOUNDS);

@@ -26,6 +26,7 @@ public final class MindOverlay {
     /** How long the flat line stays after death, in milliseconds. */
     private static final long FLATLINE = 6000;
     private static long lastAlive;
+    private static long flash;
     private static float shown;
     private static float radius = RADIUS;
     private static float redness;
@@ -42,6 +43,8 @@ public final class MindOverlay {
         // The game drops this data soon after death.
         if (health == null && alive) return;
         GuiGraphics graphics = event.getGuiGraphics();
+        float white = 1 - (Util.getMillis() - flash) / 600.0F;
+        if (white > 0) graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), 600, (int) (white * 220) << 24 | 0xFFFFFF);
         float pulse = Heartbeat.pulse(event.getPartialTick());
         if (Heartbeat.fear() > 0.05F) edges(graphics, Heartbeat.fear() / 4, pulse);
         if (alive) lastAlive = Util.getMillis();
@@ -56,6 +59,11 @@ public final class MindOverlay {
             redness = 0;
             down = 0;
         }
+    }
+
+    /** Shocked by a defibrillator. */
+    static void flash() {
+        flash = Util.getMillis();
     }
 
     private static void edges(GuiGraphics graphics, float fear, float pulse) {

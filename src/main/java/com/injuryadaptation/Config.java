@@ -23,6 +23,8 @@ public final class Config {
     public static final ForgeConfigSpec.BooleanValue LIMB_FALLS;
     public static final ForgeConfigSpec.DoubleValue FEAR;
     public static final ForgeConfigSpec.BooleanValue BLOOD_DRIPS;
+    public static final ForgeConfigSpec.IntValue FIBRILLATION_SECONDS;
+    public static final ForgeConfigSpec.DoubleValue FIBRILLATION_BLOOD;
     public static final ForgeConfigSpec.IntValue WOOD_STRENGTH;
     public static final ForgeConfigSpec.IntValue IRON_STRENGTH;
     public static final ForgeConfigSpec.IntValue NETHERITE_STRENGTH;
@@ -89,6 +91,12 @@ public final class Config {
         BLOOD_DRIPS = b
                 .comment("Bleeding players drip blood, more the worse it is.")
                 .define("bloodDrips", true);
+        FIBRILLATION_SECONDS = b
+                .comment("Seconds from the start of fibrillation to a flatline. 0 turns fibrillation off.")
+                .defineInRange("fibrillationSeconds", 60, 0, 3600);
+        FIBRILLATION_BLOOD = b
+                .comment("Liters of blood at which the heart starts to fibrillate. Healthy is 5.")
+                .defineInRange("fibrillationBlood", 3.0, 0.0, 5.0);
         SPEC = b.build();
     }
 
