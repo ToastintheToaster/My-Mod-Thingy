@@ -4,13 +4,15 @@ import com.injuryadaptation.Config;
 import com.injuryadaptation.Network;
 import com.injuryadaptation.PainBridge;
 import com.injuryadaptation.compat.Ragdolls;
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
-import net.minecraft.Util;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
 /** Sudden attacks that come with brain damage, more often the worse it is. */
 public final class BrainEpisodes {
@@ -69,7 +71,8 @@ public final class BrainEpisodes {
     /** Armor and the offhand stay where they are. */
     private static void scramble(ServerPlayer player) {
         player.stopUsingItem();
-        Util.shuffle(player.getInventory().items, player.getRandom());
+        List<ItemStack> items = player.getInventory().items;
+        for (int i = items.size() - 1; i > 0; i--) Collections.swap(items, i, player.getRandom().nextInt(i + 1));
         player.getInventory().setChanged();
         player.containerMenu.broadcastChanges();
     }
