@@ -22,7 +22,7 @@ jobs:
           export DISPLAY=:7 LIBGL_ALWAYS_SOFTWARE=1
           Xvfb :7 -screen 0 1280x720x24 +extension GLX & sleep 2
           run() {
-            [ $1 = upgrade ] || rm -rf run; rm -f run/testdone run/testlog.txt; (timeout 560 gradle runClient $XARGS > out/client-$1.txt 2>&1; echo "exit $?" >> out/client-$1.txt) &
+            [ $1 = upgrade ] || rm -rf run; mkdir -p run/resourcepacks; curl -sfLo run/resourcepacks/th.zip https://cursemaven.com/curse/maven/torturable-healthbars-1075724/8317421/torturable-healthbars-1075724-8317421.zip || echo nopack; rm -f run/testdone run/testlog.txt; (timeout 560 gradle runClient $XARGS > out/client-$1.txt 2>&1; echo "exit $?" >> out/client-$1.txt) &
             for i in $(seq 1 112); do sleep 5; if [ -f run/testdone ] || grep -q '^exit' out/client-$1.txt; then break; fi; done
             sleep 8; mkdir -p out/$1; cp run/*.mkv run/a.log run/b.log out/$1/ 2>/dev/null || true; cp -r run/crash-reports run/screenshots run/testlog.txt out/$1/ 2>/dev/null || true
             tail -c 60000 out/client-$1.txt > out/c && mv out/c out/client-$1.txt
