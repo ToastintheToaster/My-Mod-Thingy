@@ -29,6 +29,7 @@ public class GunGoal extends Goal {
     private final PathfinderMob mob;
     private int aim;
     private int step = -1;
+    private int fired;
 
     public GunGoal(PathfinderMob mob) {
         this.mob = mob;
@@ -106,7 +107,7 @@ public class GunGoal extends Goal {
         int current = Math.min(STEPS - 1, (gun.reload() - left) * STEPS / gun.reload());
         if (current == step) return;
         step = current;
-        String name = current == 1 ? gun.ammo().item() : "ramrod";
+        String name = current == 1 ? gun.loaded().item() : "ramrod";
         Item item = current == 0 ? Items.GUNPOWDER : Ammo.item(name);
         hold(item == null ? ItemStack.EMPTY : new ItemStack(item));
         if (current == 2) Ammo.play(level, mob.position(), "ramrod", mob.getSoundSource(), 1.0F);
@@ -116,7 +117,12 @@ public class GunGoal extends Goal {
         Vec3 from = new Vec3(mob.getX(), mob.getEyeY() - 0.1, mob.getZ());
         Vec3 direction = target.getBoundingBox().getCenter().subtract(from);
         float unsteady = 9.0F - level.getDifficulty().getId() * 2.0F;
-        gun.ammo().fire(level, from, direction, mob, Config.MOB_GUN_DAMAGE.get().floatValue(), unsteady);
+        gun.loaded().fire(level, from, direction, mob, Config.MOB_GUN_DAMAGE.get().floatValue(), unsteady);
+        if (++fired < gun.shots()) {
+            aim = gun.pause();
+            return;
+        }
+        fired = 0;
         mob.getPersistentData().putInt(RELOAD_TAG, gun.reload());
     }
 

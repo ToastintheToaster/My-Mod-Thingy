@@ -45,6 +45,8 @@ public final class BrainEffects {
         if (kind == BrainEpisodes.Kind.FLASH) {
             flashAge = 0;
             PlayerSounds.brainFlash();
+        } else if (kind == BrainEpisodes.Kind.SCRAMBLE) {
+            HotbarStatic.scramble();
         } else {
             shakeAge = 0;
         }

@@ -33,5 +33,8 @@
  "block.deeperslate.deeperslate_gravel": "Deeperslate Gravel",
  "block.deeperslate.deeperslate_spike": "Deeperslate Spike",
  "block.deeperslate.cave_gas": "Cave Gas",
- "block.deeperslate.thin_ice": "Thin Ice"
+ "block.deeperslate.thin_ice": "Thin Ice",
+ "block.deeperslate.supply_crate": "Supply Crate",
+ "message.deeperslate.crate.axe": "It takes an axe to break this open",
+ "message.deeperslate.crate.critical": "Hit it harder: jump and strike on the way down"
 }

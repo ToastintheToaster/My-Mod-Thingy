@@ -135,6 +135,7 @@ public final class Landing {
         // What lands first takes most of it, the rest of the body shares what is left.
         float share = Math.min(state.force * (state.hit.isEmpty() ? 0.75F : 0.25F), state.force * 1.25F - state.dealt);
         if (share <= 0.2F) return;
+        if (state.hit.isEmpty()) Fumbles.onHardFall(player, state.force);
         state.hit.add(part);
         state.dealt += share;
         state.top = player.getY();

@@ -11,7 +11,9 @@ import com.injuryadaptation.look.Looks;
 import com.injuryadaptation.prosthetic.Prosthetics;
 import com.injuryadaptation.rope.Ropes;
 import com.injuryadaptation.temperature.Insulation;
+import com.injuryadaptation.wounds.BoneSnap;
 import com.injuryadaptation.wounds.BrainEpisodes;
+import com.injuryadaptation.wounds.Fumbles;
 import com.injuryadaptation.wounds.HeadBlow;
 import com.injuryadaptation.wounds.Landing;
 import com.injuryadaptation.wounds.Wounds;
@@ -118,6 +120,7 @@ public final class CommonEvents {
             Ropes.tick(player);
             Shocks.tick(player);
             Landing.tick(player);
+            BoneSnap.tick(player);
             Looks.tick(player);
             Adrenaline.tick(player);
             if (player.tickCount % 20 == 0 && player.isAlive()) Fear.tick(player);
@@ -129,6 +132,7 @@ public final class CommonEvents {
     public static void onHurt(LivingHurtEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         Ragdolls.onHurt(player, event.getSource(), event.getAmount());
+        if (event.getSource().is(DamageTypeTags.IS_FALL)) Fumbles.onHardFall(player, event.getAmount());
         Ropes.onHurt(player, event.getAmount());
         Adrenaline.onHurt(player, event.getSource(), event.getAmount());
         if (event.getSource().is(DamageTypeTags.DAMAGES_HELMET)) event.setAmount(HeadBlow.hit(player, event.getAmount()));

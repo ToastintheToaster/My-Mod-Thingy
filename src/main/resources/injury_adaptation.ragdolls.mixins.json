@@ -6,6 +6,8 @@
   "refmap": "injury_adaptation.refmap.json",
   "client": [
     "RagdollRendererMixin",
+    "ModelSnapshotsMixin",
+    "MobRagdollMixin",
     "CorpseRendererMixin"
   ],
   "injectors": {

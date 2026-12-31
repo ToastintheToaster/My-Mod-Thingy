@@ -55,7 +55,7 @@ public final class FlatlineTone extends AbstractTickableSoundInstance {
         }
     }
 
-    static boolean isPlaying() {
+    public static boolean isPlaying() {
         return playing != null && Minecraft.getInstance().getSoundManager().isActive(playing);
     }
 

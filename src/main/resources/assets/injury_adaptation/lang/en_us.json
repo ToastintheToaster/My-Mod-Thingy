@@ -51,7 +51,6 @@
   "gui.injury_adaptation.sounds.on.blood_loss": "Blood loss",
   "gui.injury_adaptation.sounds.on.intense_pain": "Intense pain",
   "gui.injury_adaptation.sounds.on.freezing": "Freezing",
-  "gui.injury_adaptation.sounds.on.broken_bone": "Broken bone",
   "gui.injury_adaptation.burn.treat": "Use an ice pack, bruise kit or relief cream",
   "gui.injury_adaptation.frostbite.treat": "Get near a fire, or use a heat pack, bruise kit or relief cream",
   "gui.injury_adaptation.sounds.on.brain_flash": "Brain flash",
@@ -148,5 +147,11 @@
   "message.injury_adaptation.body.too_late": "Brain death. It's too late for a shock",
   "subtitles.injury_adaptation.flatline": "Heart monitor flatlines",
   "gui.injury_adaptation.options.flatline": "Flatline Tone",
-  "gui.injury_adaptation.options.flatline.text": "A long tone while the heart has stopped. Its loudness follows the volume in the sounds menu."
+  "gui.injury_adaptation.options.flatline.text": "A long tone while the heart has stopped. Its loudness follows the volume in the sounds menu.",
+  "gui.injury_adaptation.options.mute_music": "Fade Minecraft's Music",
+  "gui.injury_adaptation.options.mute_music.text": "Minecraft's music goes quiet while pain, bleeding or your own injury sounds play.",
+  "message.injury_adaptation.bow.broken": "You can't draw a string with a broken arm",
+  "message.injury_adaptation.bow.finger": "A frozen finger snaps off",
+  "item.injury_adaptation.armed_pillager_spawn_egg": "Armed Pillager Spawn Egg",
+  "item.injury_adaptation.armed_pillager_spawn_egg.with": "Pillager Spawn Egg (%s)"
 }

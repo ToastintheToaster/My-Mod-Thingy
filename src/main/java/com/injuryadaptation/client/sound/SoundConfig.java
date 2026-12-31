@@ -15,6 +15,7 @@ public final class SoundConfig {
     public static final ForgeConfigSpec.BooleanValue LEDGES;
 
     public static final ForgeConfigSpec.BooleanValue FLATLINE_TONE;
+    public static final ForgeConfigSpec.BooleanValue MUTE_MUSIC;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -27,6 +28,7 @@ public final class SoundConfig {
         MOODLES_MOVE = b.comment("Status icons shake and float with their severity.").define("moodlesMove", true);
         LEDGES = b.comment("Hold use in the air to hang on to a ledge.").define("ledgeHanging", true);
         FLATLINE_TONE = b.comment("A long tone while the heart has stopped.").define("flatlineTone", true);
+        MUTE_MUSIC = b.comment("Fade Minecraft's music out while an injury sound plays.").define("muteMusic", true);
         SPEC = b.build();
     }
 

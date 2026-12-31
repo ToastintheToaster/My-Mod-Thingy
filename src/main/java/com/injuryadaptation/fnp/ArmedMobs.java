@@ -41,6 +41,11 @@ public final class ArmedMobs {
         mob.goalSelector.addGoal(3, new GunGoal(mob));
     }
 
+    /** This mob's weapon has been decided. */
+    static void markRolled(PathfinderMob mob) {
+        mob.getPersistentData().putBoolean(ROLLED_TAG, true);
+    }
+
     private static void arm(PathfinderMob mob, boolean pillager) {
         RandomSource random = mob.getRandom();
         int total = 0;

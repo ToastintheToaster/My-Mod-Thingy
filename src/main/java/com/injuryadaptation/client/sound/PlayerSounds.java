@@ -24,13 +24,13 @@ import org.jetbrains.annotations.Nullable;
 public final class PlayerSounds {
     private static final RandomSource RANDOM = RandomSource.create();
     private static final Set<SoundTrigger> ACTIVE = EnumSet.noneOf(SoundTrigger.class);
-    @Nullable private static PlayerSound playing;
-    @Nullable private static SoundTrigger playingFor;
+    /** One sound at a time each. Bleeding has its own, so it plays along with everything else. */
+    private static final Channel MAIN = new Channel(false);
+    private static final Channel BLEEDING = new Channel(true);
     @Nullable private static PlayerSound preview;
     private static Player lastPlayer;
     private static boolean wasAlive;
     private static int limbsMissing;
-    private static int bonesBroken;
 
     private PlayerSounds() {}
 
@@ -39,7 +39,8 @@ public final class PlayerSounds {
         if (event.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {
-            finish();
+            MAIN.finish();
+            BLEEDING.finish();
             ACTIVE.clear();
             lastPlayer = null;
             return;
@@ -50,10 +51,8 @@ public final class PlayerSounds {
         if (health == null) return;
 
         int missing = 0;
-        int broken = 0;
         for (Limb limb : Limb.values()) {
             if (((Prosthetics.Holder) health).injuryAdaptation$isMissing(limb)) missing++;
-            if (health.getLimbFracture(limb) > 0) broken++;
         }
         boolean alive = player.isAlive();
         if (player != lastPlayer) {
@@ -61,36 +60,67 @@ public final class PlayerSounds {
             lastPlayer = player;
             wasAlive = alive;
             limbsMissing = missing;
-            bonesBroken = broken;
         } else if (player.tickCount > 40) {
-            if (wasAlive && !alive) moment(SoundTrigger.DEATH);
-            else if (missing > limbsMissing) moment(SoundTrigger.LIMB_LOST);
-            else if (broken > bonesBroken) moment(SoundTrigger.BROKEN_BONE);
+            if (wasAlive && !alive) MAIN.moment(SoundTrigger.DEATH);
+            else if (missing > limbsMissing) MAIN.moment(SoundTrigger.LIMB_LOST);
         }
         wasAlive = alive;
         limbsMissing = missing;
-        bonesBroken = broken;
 
-        SoundTrigger wanted = null;
-        for (SoundTrigger trigger : SoundTrigger.values()) {
-            if (trigger.isMoment()) continue;
-            boolean applies = alive && trigger.applies(health, ACTIVE.contains(trigger));
-            if (!applies) {
-                ACTIVE.remove(trigger);
-            } else {
-                boolean started = ACTIVE.add(trigger);
-                // Looking for files only when something starts keeps this cheap.
-                if (wanted == null && (trigger == playingFor || (started || playing == null && player.tickCount % 20 == 0)
-                        && !SoundFiles.list(trigger).isEmpty())) wanted = trigger;
+        MAIN.tick(player, health, alive);
+        BLEEDING.tick(player, health, alive);
+    }
+
+    private static final class Channel {
+        private final boolean bleeding;
+        @Nullable private PlayerSound playing;
+        @Nullable private SoundTrigger playingFor;
+
+        private Channel(boolean bleeding) {
+            this.bleeding = bleeding;
+        }
+
+        private void tick(Player player, PlayerHealthData health, boolean alive) {
+            SoundTrigger wanted = null;
+            for (SoundTrigger trigger : SoundTrigger.values()) {
+                if (trigger.isMoment() || trigger.isBleeding() != bleeding) continue;
+                boolean applies = alive && trigger.applies(health, ACTIVE.contains(trigger));
+                if (!applies) {
+                    ACTIVE.remove(trigger);
+                } else {
+                    boolean started = ACTIVE.add(trigger);
+                    // Looking for files only when something starts keeps this cheap.
+                    if (wanted == null && (trigger == playingFor || (started || playing == null && player.tickCount % 20 == 0)
+                            && !SoundFiles.list(trigger).isEmpty())) wanted = trigger;
+                }
             }
+            if (playing != null && playing.isStopped()) finish();
+            if (playingFor != null && playingFor.isMoment()) {
+                if (Minecraft.getInstance().getSoundManager().isActive(playing) || playing.age++ < 40) return;
+                finish();
+            }
+            if (playingFor != null && !ACTIVE.contains(playingFor)) finish();
+            if (wanted != null && (playingFor == null || wanted.ordinal() < playingFor.ordinal())) start(wanted, true);
         }
-        if (playing != null && playing.isStopped()) finish();
-        if (playingFor != null && playingFor.isMoment()) {
-            if (mc.getSoundManager().isActive(playing) || playing.age++ < 40) return;
+
+        private void moment(SoundTrigger trigger) {
+            if (playingFor == null || trigger.ordinal() < playingFor.ordinal()) start(trigger, false);
+        }
+
+        private void start(SoundTrigger trigger, boolean repeat) {
+            Path file = SoundFiles.pick(trigger, RANDOM);
+            if (file == null) return;
             finish();
+            playing = new PlayerSound(file, repeat);
+            playingFor = trigger;
+            Minecraft.getInstance().getSoundManager().play(playing);
         }
-        if (playingFor != null && !ACTIVE.contains(playingFor)) finish();
-        if (wanted != null && (playingFor == null || wanted.ordinal() < playingFor.ordinal())) start(wanted, true);
+
+        private void finish() {
+            if (playing != null) playing.fadeOut();
+            playing = null;
+            playingFor = null;
+        }
     }
 
     /** Plays on top of anything else: the player's own sound, or one of Minecraft's cave noises. */
@@ -99,26 +129,6 @@ public final class PlayerSounds {
         Minecraft.getInstance().getSoundManager().play(file != null ? new PlayerSound(file, false)
                 : SimpleSoundInstance.forUI(SoundEvents.AMBIENT_CAVE.value(), 0.8F + RANDOM.nextFloat() * 0.3F,
                         SoundConfig.VOLUME.get().floatValue()));
-    }
-
-    private static void moment(SoundTrigger trigger) {
-        // A broken bone doesn't interrupt something more serious.
-        if (playingFor == null || trigger.ordinal() < playingFor.ordinal()) start(trigger, false);
-    }
-
-    private static void start(SoundTrigger trigger, boolean repeat) {
-        Path file = SoundFiles.pick(trigger, RANDOM);
-        if (file == null) return;
-        finish();
-        playing = new PlayerSound(file, repeat);
-        playingFor = trigger;
-        Minecraft.getInstance().getSoundManager().play(playing);
-    }
-
-    private static void finish() {
-        if (playing != null) playing.fadeOut();
-        playing = null;
-        playingFor = null;
     }
 
     static void preview(@Nullable Path file) {
@@ -136,9 +146,18 @@ public final class PlayerSounds {
         if (preview != null) preview.age++;
     }
 
+    static boolean isPlaying() {
+        return MAIN.playing != null || BLEEDING.playing != null;
+    }
+
     /** What is playing right now, for tests and troubleshooting. */
     @Nullable
     public static SoundTrigger current() {
-        return playingFor;
+        return MAIN.playingFor;
+    }
+
+    @Nullable
+    public static SoundTrigger currentBleeding() {
+        return BLEEDING.playingFor;
     }
 }

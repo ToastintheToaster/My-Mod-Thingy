@@ -1,5 +1,7 @@
 package com.deeperslate;
 
+import com.deeperslate.hazard.CrateBlock;
+import com.deeperslate.world.CrateFeature;
 import com.deeperslate.client.OreSprites;
 import com.deeperslate.hazard.FallingRock;
 import com.deeperslate.hazard.GasBlock;
@@ -52,6 +54,9 @@ public class Deeperslate {
     private static final DeferredRegister<StructureType<?>> STRUCTURES = DeferredRegister.create(Registries.STRUCTURE_TYPE, ID);
     private static final List<RegistryObject<Block>> ALL = new ArrayList<>();
 
+    public static final RegistryObject<Block> CRATE = block("supply_crate", () -> new CrateBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(-1.0F, 3.0F).sound(SoundType.WOOD).noLootTable()
+                    .isValidSpawn((state, level, pos, entity) -> false)));
     public static final RegistryObject<Block> DEEPERSLATE = block("deeperslate", () -> new RotatedPillarBlock(stone(6.0F, SoundType.DEEPSLATE)));
     public static final RegistryObject<Feature<NoneFeatureConfiguration>> FROST = FEATURES.register("frost", FrostFeature::new);
 
@@ -67,6 +72,7 @@ public class Deeperslate {
     public static final RegistryObject<Block> THIN_ICE = block("thin_ice", () -> new ThinIceBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.ICE).strength(0.2F).friction(0.98F).sound(SoundType.GLASS).noOcclusion().noLootTable()
                     .pushReaction(PushReaction.DESTROY).isValidSpawn((s, l, p, e) -> false).isRedstoneConductor((s, l, p) -> false)));
+    public static final RegistryObject<CrateFeature> CRATES = FEATURES.register("crates", CrateFeature::new);
     public static final RegistryObject<Feature<NoneFeatureConfiguration>> HAZARDS = FEATURES.register("hazards", HazardFeature::new);
     public static final RegistryObject<Block> COBBLED;
     public static final RegistryObject<Feature<NoneFeatureConfiguration>> VEIN = FEATURES.register("vein", VeinFeature::new);
