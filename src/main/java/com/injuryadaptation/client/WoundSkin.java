@@ -25,13 +25,15 @@ public final class WoundSkin {
         Look look;
         boolean slim;
 
-        Painted(UUID id) {
-            location = Minecraft.getInstance().getTextureManager().register(InjuryAdaptation.MOD_ID + "_wounds_" + id.toString().replace('-', '_'), texture);
+        Painted(Object id) {
+            location = Minecraft.getInstance().getTextureManager().register(InjuryAdaptation.MOD_ID + "_wounds_" + (id instanceof UUID ? "" : "body_") + id.toString().replace('-', '_'), texture);
         }
     }
 
     private static final Map<UUID, Look> LOOKS = new HashMap<>();
-    private static final Map<UUID, Painted> SKINS = new HashMap<>();
+    /** Bodies lying around, by entity id. */
+    private static final Map<Integer, Look> BODIES = new HashMap<>();
+    private static final Map<Object, Painted> SKINS = new HashMap<>();
 
     private static int face;
 
@@ -44,22 +46,48 @@ public final class WoundSkin {
 
     static void clear() {
         LOOKS.clear();
+        BODIES.clear();
         SKINS.values().forEach(painted -> Minecraft.getInstance().getTextureManager().release(painted.location));
         SKINS.clear();
+    }
+
+    /** A body appeared, or null when it is gone. */
+    public static void setBody(int entityId, @Nullable Look look) {
+        if (look != null) {
+            BODIES.put(entityId, look);
+            return;
+        }
+        BODIES.remove(entityId);
+        Painted painted = SKINS.remove(entityId);
+        if (painted != null) Minecraft.getInstance().getTextureManager().release(painted.location);
+    }
+
+    @Nullable
+    public static Look lookOf(@Nullable UUID player) {
+        return player == null ? null : LOOKS.get(player);
+    }
+
+    @Nullable
+    public static Look lookOfBody(int entityId) {
+        return BODIES.get(entityId);
     }
 
     /** Null when there is nothing to see. */
     @Nullable
     public static ResourceLocation of(AbstractClientPlayer player) {
-        Look look = LOOKS.get(player.getUUID());
+        return of(player.getUUID(), LOOKS.get(player.getUUID()), player.getModelName().equals("slim"));
+    }
+
+    /** The id is a player's UUID, or a number for a body. */
+    @Nullable
+    public static ResourceLocation of(Object id, @Nullable Look look, boolean slim) {
         if (look == null || look.isClean()) return null;
-        boolean slim = player.getModelName().equals("slim");
-        Painted painted = SKINS.computeIfAbsent(player.getUUID(), Painted::new);
+        Painted painted = SKINS.computeIfAbsent(id, Painted::new);
         if (painted.look != look || painted.slim != slim) {
             painted.look = look;
             painted.slim = slim;
             // Everyone's face is hurt in different places.
-            face = player.getUUID().hashCode() & 0xFFFF;
+            face = id.hashCode() & 0xFFFF;
             paint(painted.texture.getPixels(), look, slim);
             painted.texture.upload();
         }

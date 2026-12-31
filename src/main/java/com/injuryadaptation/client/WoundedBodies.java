@@ -1,0 +1,67 @@
+package com.injuryadaptation.client;
+
+import com.injuryadaptation.client.sound.SoundConfig;
+import com.injuryadaptation.look.Look;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.raiiiden.ragdollified.RagdollTransform;
+import com.raiiiden.ragdollified.client.ClientRagdoll;
+import com.raiiiden.ragdollified.client.ClientRagdollRenderer;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.WeakHashMap;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+
+/** Draws wounds, blood and bandages over limp bodies and corpses, by having Ragdollified draw them once more with those on. */
+public final class WoundedBodies {
+    private static final Object NO_BLOOD = new Object();
+    /** What dead players looked like. They wake up clean again, their old bodies don't. */
+    private static final Map<ClientRagdoll, Look> DEAD = new WeakHashMap<>();
+    private static Object id;
+    private static Look look;
+    private static boolean drawing;
+
+    private WoundedBodies() {}
+
+    public static void beginRagdoll(ClientRagdoll ragdoll) {
+        UUID owner = ragdoll.getPlayerUUID();
+        id = owner;
+        look = DEAD.get(ragdoll);
+        if (look != null) {
+            id = -1 - ragdoll.getId();
+            return;
+        }
+        look = WoundSkin.lookOf(owner);
+        var level = Minecraft.getInstance().level;
+        Player player = level == null || owner == null ? null : level.getPlayerByUUID(owner);
+        if (look != null && (player == null || !player.isAlive())) DEAD.put(ragdoll, look);
+    }
+
+    public static void beginCorpse(int entityId) {
+        id = entityId;
+        look = WoundSkin.lookOfBody(entityId);
+    }
+
+    public static void end() {
+        look = null;
+    }
+
+    public static void draw(PoseStack pose, MultiBufferSource buffers, int light, double distance, RagdollTransform[] parts, boolean slim, float value) {
+        if (drawing || look == null || !SoundConfig.SHOW_INJURIES.get()) return;
+        ResourceLocation wounds = WoundSkin.of(id, look, slim);
+        if (wounds == null) return;
+        drawing = true;
+        try {
+            RenderType type = RenderType.entityTranslucent(wounds);
+            ClientRagdollRenderer.renderPlayerBody(pose, any -> buffers.getBuffer(type), light, distance, parts[0], parts[1], parts[2], parts[3], parts[4], parts[5],
+                    wounds, slim, null, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, null, value, NO_BLOOD, List.of());
+        } finally {
+            drawing = false;
+        }
+    }
+}

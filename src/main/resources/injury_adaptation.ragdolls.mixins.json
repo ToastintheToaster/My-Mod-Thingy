@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "minVersion": "0.8.5",
+  "package": "com.injuryadaptation.mixin.ragdoll",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "injury_adaptation.refmap.json",
+  "client": [
+    "RagdollRendererMixin",
+    "CorpseRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

@@ -2,6 +2,8 @@ package com.injuryadaptation;
 
 import com.injuryadaptation.client.ClientState;
 import com.injuryadaptation.prosthetic.Prosthetics;
+import com.injuryadaptation.body.Bodies;
+import com.injuryadaptation.client.BodyScreen;
 import com.injuryadaptation.client.BrainEffects;
 import com.injuryadaptation.client.DefibrillatorScreen;
 import com.injuryadaptation.heart.Shocks;
@@ -19,6 +21,7 @@ import java.util.Optional;
 import java.util.function.Supplier;
 import net.adinvas.prototype_pain.limbs.Limb;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -35,7 +38,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class Network {
-    private static final String VERSION = "9";
+    private static final String VERSION = "10";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(InjuryAdaptation.MOD_ID, "main"),
             () -> VERSION, VERSION::equals, VERSION::equals);
@@ -78,6 +81,15 @@ public final class Network {
 
     /** Someone else does. */
     public record Hanging(int entityId, boolean hanging) {}
+
+    /** The sender examines a dead body. */
+    public record CheckBody(int entityId) {}
+
+    /** What they find. */
+    public record Body(int entityId, CompoundTag record) {}
+
+    /** How injured a dead body looks. */
+    public record BodyLook(int entityId, Look look) {}
 
     public static void register() {
         CHANNEL.registerMessage(0, SwitchHandRequest.class,
@@ -206,6 +218,51 @@ public final class Network {
                     ctx.get().setPacketHandled(true);
                 },
                 Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+    }
+
+    static void registerBodies() {
+        CHANNEL.registerMessage(14, CheckBody.class,
+                (msg, buf) -> buf.writeVarInt(msg.entityId),
+                buf -> new CheckBody(buf.readVarInt()),
+                (msg, ctx) -> {
+                    ctx.get().enqueueWork(() -> {
+                        ServerPlayer player = ctx.get().getSender();
+                        if (player != null) Bodies.check(player, player.level().getEntity(msg.entityId));
+                    });
+                    ctx.get().setPacketHandled(true);
+                },
+                Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(15, Body.class,
+                (msg, buf) -> buf.writeVarInt(msg.entityId).writeNbt(msg.record),
+                buf -> new Body(buf.readVarInt(), buf.readNbt()),
+                (msg, ctx) -> {
+                    ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> BodyScreen.open(msg.entityId, msg.record)));
+                    ctx.get().setPacketHandled(true);
+                },
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(16, BodyLook.class,
+                (msg, buf) -> {
+                    buf.writeVarInt(msg.entityId);
+                    msg.look.write(buf);
+                },
+                buf -> new BodyLook(buf.readVarInt(), Look.read(buf)),
+                (msg, ctx) -> {
+                    ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> WoundSkin.setBody(msg.entityId, msg.look)));
+                    ctx.get().setPacketHandled(true);
+                },
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+    }
+
+    public static void sendCheckBody(int entityId) {
+        CHANNEL.sendToServer(new CheckBody(entityId));
+    }
+
+    public static void sendBody(ServerPlayer player, int entityId, CompoundTag record) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new Body(entityId, record));
+    }
+
+    public static void sendBodyLook(ServerPlayer player, int entityId, Look look) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new BodyLook(entityId, look));
     }
 
     public static void sendHang(boolean hanging) {

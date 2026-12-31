@@ -45,10 +45,8 @@ public class HeartMoodle extends AbstractMoodleVisual {
     public ResourceLocation renderIcon(GuiGraphics graphics, float partialTicks, int x, int y) {
         boolean cold = stage == Heart.Stage.NORMAL;
         int picture = cold ? 1 + Math.min(3, (int) ((1 - warmth) * 4)) : stage.ordinal();
-        ResourceLocation icon = new ResourceLocation(InjuryAdaptation.MOD_ID, "textures/gui/moodles/heart_" + picture + ".png");
-        if (cold) graphics.setColor(0.55F, 0.8F, 1, 1);
+        ResourceLocation icon = new ResourceLocation(InjuryAdaptation.MOD_ID, "textures/gui/moodles/heart_" + (cold ? "cold_" : "") + picture + ".png");
         graphics.blit(icon, x, y, 0, 0, 16, 16, 16, 16);
-        graphics.setColor(1, 1, 1, 1);
         return icon;
     }
 

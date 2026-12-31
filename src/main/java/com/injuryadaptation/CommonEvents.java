@@ -3,6 +3,7 @@ package com.injuryadaptation;
 import com.injuryadaptation.burnt.BurntSmoke;
 import com.injuryadaptation.compat.CaveGas;
 import com.injuryadaptation.compat.Ragdolls;
+import com.injuryadaptation.body.Bodies;
 import com.injuryadaptation.heart.Shocks;
 import com.injuryadaptation.mind.Adrenaline;
 import com.injuryadaptation.mind.Fear;
@@ -24,6 +25,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.TagsUpdatedEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingFallEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
@@ -84,6 +86,17 @@ public final class CommonEvents {
     }
 
     /** Puts prosthetics in the inventory just before it drops (or is kept). */
+    // Before anything about the body changes.
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void beforeDeath(LivingDeathEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) Bodies.onDeath(player, event.getSource());
+    }
+
+    @SubscribeEvent
+    public static void onAppear(EntityJoinLevelEvent event) {
+        if (!event.getLevel().isClientSide()) Bodies.onAppear(event.getEntity(), event.loadedFromDisk());
+    }
+
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
@@ -168,6 +181,7 @@ public final class CommonEvents {
         if (event.getTarget() instanceof Player target && event.getEntity() instanceof ServerPlayer watcher) {
             Network.sendHandTo(watcher, target);
         }
+        if (event.getEntity() instanceof ServerPlayer watcher) Bodies.onSeen(watcher, event.getTarget());
     }
 
     @SubscribeEvent
