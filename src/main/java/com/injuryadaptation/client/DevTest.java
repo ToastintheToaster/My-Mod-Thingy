@@ -222,7 +222,7 @@ public class DevTest {
     }
     static void deep() {
         run(() -> { mc.getWindow().setWindowed(960, 540); mc.options.renderDistance().set(5); mc.options.hideGui = false; });
-        if (System.getenv("PARCOOL") != null) parcool(); if (MODE.equals("all")) moodles();
+        if (System.getenv("PARCOOL") != null) parcool(); if (MODE.equals("all")) heart();
     }
     static void loadLoad() {}
     static net.minecraft.world.entity.decoration.ArmorStand cam;
