@@ -19,8 +19,7 @@ public final class FearFacePainter {
         int level = stage.ordinal();
         var pose = graphics.pose();
         pose.pushPose();
-        float shiver = level < 2 ? 0 : (level - 1) * 0.22F;
-        pose.translate(x + Math.sin(time / 27.0) * shiver, y + Math.cos(time / 19.0) * shiver * 0.6, 0);
+        pose.translate(x, y, 0);
         pose.scale(scale, scale, 1);
         PlayerFaceRenderer.draw(graphics, skin, 0, 0, 10);
         pose.scale(PIXEL, PIXEL, 1);
