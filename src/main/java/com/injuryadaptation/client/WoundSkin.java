@@ -95,7 +95,8 @@ public final class WoundSkin {
             painted.dead = dead;
             subtle = !dead;
             // Everyone's face is hurt in different places.
-            face = id.hashCode() & 0xFFFF;
+            // A body's number can change, its injuries can't.
+            face = (dead ? java.util.Arrays.hashCode(look.values()) : id.hashCode()) & 0xFFFF;
             paint(painted.texture.getPixels(), look, slim);
             painted.texture.upload();
         }
