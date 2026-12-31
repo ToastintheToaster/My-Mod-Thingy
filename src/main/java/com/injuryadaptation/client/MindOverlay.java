@@ -28,6 +28,7 @@ public final class MindOverlay {
     private static float shown;
     private static float radius = RADIUS;
     private static float redness;
+    private static float down;
 
     private MindOverlay() {}
 
@@ -51,6 +52,7 @@ public final class MindOverlay {
             HeartMonitor.clear();
             radius = RADIUS;
             redness = 0;
+            down = 0;
         }
     }
 
@@ -84,6 +86,9 @@ public final class MindOverlay {
         int color = 0xFF0000 | (int) (255 - 200 * redness) << 8 | (int) (255 - 205 * redness);
         // Beats get weaker towards the end.
         float strength = Mth.clamp(0.25F + brain * 1.5F, 0, 1);
-        HeartMonitor.draw(graphics, radius, 5, brain, strength, pulse, color, shown);
+        // Makes room for the buttons of the death screen.
+        int free = graphics.guiHeight() / 4 + 122 + (int) SMALLEST + 4 - graphics.guiHeight() / 2;
+        down = Mth.lerp(0.08F, down, alive ? 0 : Math.max(0, free));
+        HeartMonitor.draw(graphics, Math.round(down), radius, 5, brain, strength, pulse, color, shown);
     }
 }
