@@ -16,20 +16,37 @@ jobs:
         with: { gradle-version: '8.8' }
       - name: Build
         run: mkdir -p out libs && gradle build -p deeperslate > out/build-deep.txt 2>&1; cp deeperslate/build/libs/*.jar libs/; cp libs/*.jar out/; (gradle build --stacktrace > out/build.txt 2>&1; echo "exit $?" >> out/build.txt; tail -1 out/build.txt | grep -q "exit 0")
-      - name: Run client with and without the mod
+      - uses: actions/setup-java@v4
+        id: j25
+        with: { distribution: temurin, java-version: '25' }
+      # A normal Forge install with the finished jars, started by a launcher made for automated tests.
+      - name: Run the game
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb imagemagick ffmpeg pulseaudio fonts-dejavu-core libgl1-mesa-dri libglx-mesa0 x11-apps libopenal1 > /dev/null
-          export DISPLAY=:7 LIBGL_ALWAYS_SOFTWARE=1
-          Xvfb :7 -screen 0 1280x720x24 +extension GLX & sleep 2
-          run() {
-            [ $1 = upgrade ] || rm -rf run; mkdir -p run/resourcepacks; curl -sfLo run/resourcepacks/th.zip https://cursemaven.com/curse/maven/torturable-healthbars-1075724/8317421/torturable-healthbars-1075724-8317421.zip || echo nopack; rm -f run/testdone run/testlog.txt; (timeout 560 gradle runClient $XARGS > out/client-$1.txt 2>&1; echo "exit $?" >> out/client-$1.txt) &
-            for i in $(seq 1 112); do sleep 5; if [ -f run/testdone ] || grep -q '^exit' out/client-$1.txt; then break; fi; done
-            sleep 8; mkdir -p out/$1; cp run/*.mkv run/a.log run/b.log out/$1/ 2>/dev/null || true; cp -r run/crash-reports run/screenshots run/testlog.txt out/$1/ 2>/dev/null || true
-            tail -c 60000 out/client-$1.txt > out/c && mv out/c out/client-$1.txt
-          }
-          export ALSOFT_DRIVERS=null
-          export DEV_MODE=all
-          run none
+          export HMC_JAVA=${{ steps.j25.outputs.path }}/bin/java
+          export JAVA_HOME=$(ls -d /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17*/x64 | head -1)
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb x11-xserver-utils libgl1-mesa-dri libglx-mesa0 libopenal1 > /dev/null
+          export DISPLAY=:7 LIBGL_ALWAYS_SOFTWARE=1 ALSOFT_DRIVERS=null DEV_MODE=all
+          Xvfb :7 -screen 0 1280x720x24 +extension GLX +render -noreset & sleep 2
+          mkdir -p HeadlessMC run/mods run/resourcepacks out/none
+          printf 'hmc.java.versions=%s\nhmc.files.game=%s\nhmc.files.game-for-each-version=false\nhmc.files.mc=%s\nhmc.jline.enabled=false\n' $JAVA_HOME $PWD/run $HOME/.minecraft > HeadlessMC/config.properties
+          export HMC_FILES_LOCATION=$PWD/HeadlessMC
+          gh release download -R headlesshq/headlessmc -p headlessmc.jar || gh release download -R headlesshq/headlessmc -p '*launcher*.jar' -O headlessmc.jar
+          M=https://cursemaven.com/curse/maven
+          get() { curl -sfLo run/$3/$1.${4:-jar} $M/$1-$2.${4:-jar} || echo "missing $1" >> out/client-none.txt; }
+          mod() { curl -sfLo run/mods/$1.jar $M/$1-$2/$3/$1-$2-$3.jar || echo "missing $1" >> out/client-none.txt; }
+          mod prototype-pain 1333811 7393939; mod ragdollified 1417732 9437444; mod ragdollified-reactions 1693039 9413045; mod ragdollified-player-corpses 1663157 9603713
+          mod zarith 1720181 10047891; mod minecollapse 1306899 6769288; mod flintnpowder 1271448 6827896; mod geckolib 388172 5675221
+          if [ "$OLD_ETF" ]; then mod entity-texture-features-fabric 568563 7930617; mod entity-model-features 844662 7647252; else
+          curl -sfLo run/mods/etf.jar https://cdn.modrinth.com/data/BVzZfTc1/versions/Kw4ZFDev/entity_texture_features-7.2.11-1.20.1-forge.jar; curl -sfLo run/mods/emf.jar https://cdn.modrinth.com/data/4I1XuqiY/versions/TwUPqq1C/entity_model_features-3.3.17-1.20.1-forge.jar; fi
+          curl -sfLo run/resourcepacks/th.zip $M/torturable-healthbars-1075724/8317421/torturable-healthbars-1075724-8317421.zip
+          cp $(ls build/libs/*.jar | grep -v slim) deeperslate/build/libs/*.jar run/mods/; ls -la run/mods >> out/client-none.txt
+          printf 'onboardAccessibility:false\npauseOnLostFocus:false\n' > run/options.txt
+          $HMC_JAVA -jar headlessmc.jar version install forge 1.20.1 >> out/client-none.txt 2>&1
+          (cd run && timeout 1500 $HMC_JAVA -jar ../headlessmc.jar launch --offline forge 1.20.1 >> ../out/client-none.txt 2>&1; echo "exit $?" >> ../out/client-none.txt) &
+          for i in $(seq 1 300); do sleep 5; if [ -f run/testdone ] || grep -q '^exit' out/client-none.txt; then break; fi; done
+          sleep 6; cp -r run/crash-reports run/screenshots run/testlog.txt out/none/ || true; find . -name testlog.txt >> out/client-none.txt; cp run/logs/latest.log out/latest.log || true
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Save results
         if: always()
         run: |
