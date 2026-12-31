@@ -25,7 +25,7 @@ jobs:
           export HMC_JAVA=${{ steps.j25.outputs.path }}/bin/java
           export JAVA_HOME=$(ls -d /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17*/x64 | head -1)
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb x11-xserver-utils libgl1-mesa-dri libglx-mesa0 libopenal1 > /dev/null
-          export DISPLAY=:7 LIBGL_ALWAYS_SOFTWARE=1 ALSOFT_DRIVERS=null DEV_MODE=all
+          export DISPLAY=:7 LIBGL_ALWAYS_SOFTWARE=1 ALSOFT_DRIVERS=null DEV_MODE=all OLD_ETF=1
           Xvfb :7 -screen 0 1280x720x24 +extension GLX +render -noreset & sleep 2
           mkdir -p HeadlessMC run/mods run/resourcepacks out/none
           printf 'hmc.java.versions=%s\nhmc.files.game=%s\nhmc.files.game-for-each-version=false\nhmc.files.mc=%s\nhmc.jline.enabled=false\n' $JAVA_HOME $PWD/run $HOME/.minecraft > HeadlessMC/config.properties
