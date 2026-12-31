@@ -5,6 +5,7 @@ import com.injuryadaptation.Network;
 import com.injuryadaptation.PainBridge;
 import com.injuryadaptation.rope.RopeEntity;
 import com.injuryadaptation.rope.Ropes;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.Input;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -36,6 +37,14 @@ public final class RopeClimbing {
 
     public static boolean isClimbing() {
         return rope != null;
+    }
+
+    /** Also works for other players, by whether they hang next to a rope. */
+    public static boolean isOnRope(AbstractClientPlayer player) {
+        if (player instanceof LocalPlayer) return rope != null;
+        if (player.onGround() || player.getAbilities().flying) return false;
+        for (RopeEntity near : Ropes.in(player.level())) if (near.body.closest(player.position().add(0, HANDS, 0), 0.5) >= 0) return true;
+        return false;
     }
 
     private static float arms(LocalPlayer player) {
