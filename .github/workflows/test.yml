@@ -25,7 +25,7 @@ jobs:
           export HMC_JAVA=${{ steps.j25.outputs.path }}/bin/java
           export JAVA_HOME=$(ls -d /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17*/x64 | head -1)
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb x11-xserver-utils libgl1-mesa-dri libglx-mesa0 libopenal1 > /dev/null
-          export DISPLAY=:7 LIBGL_ALWAYS_SOFTWARE=1 ALSOFT_DRIVERS=null DEV_MODE=all OLD_ETF=1
+          export DISPLAY=:7 LIBGL_ALWAYS_SOFTWARE=1 ALSOFT_DRIVERS=null DEV_MODE=all
           Xvfb :7 -screen 0 1280x720x24 +extension GLX +render -noreset & sleep 2
           mkdir -p HeadlessMC run/mods run/resourcepacks out/none
           printf 'hmc.java.versions=%s\nhmc.files.game=%s\nhmc.files.game-for-each-version=false\nhmc.files.mc=%s\nhmc.jline.enabled=false\n' $JAVA_HOME $PWD/run $HOME/.minecraft > HeadlessMC/config.properties
@@ -43,7 +43,7 @@ jobs:
           printf 'onboardAccessibility:false\npauseOnLostFocus:false\n' > run/options.txt
           $HMC_JAVA -jar headlessmc.jar version install forge 1.20.1 >> out/client-none.txt 2>&1
           (cd run && timeout 1500 $HMC_JAVA -Dhmc.xvfb.check=true -jar ../headlessmc.jar launch --offline forge 1.20.1 >> ../out/client-none.txt 2>&1; echo "exit $?" >> ../out/client-none.txt) &
-          for i in $(seq 1 300); do sleep 5; if [ -f run/testdone ] || grep -q '^exit' out/client-none.txt; then break; fi; done
+          for i in $(seq 1 300); do sleep 5; if [ -f run/testdone ] || grep -qE "^exit|Game crashed" out/client-none.txt; then break; fi; done
           sleep 6; cp -r run/crash-reports run/screenshots run/testlog.txt out/none/ || true; find . -name testlog.txt >> out/client-none.txt; cp run/logs/latest.log out/latest.log || true
         env:
           GH_TOKEN: ${{ github.token }}
