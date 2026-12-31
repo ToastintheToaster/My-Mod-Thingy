@@ -199,6 +199,12 @@ public class DevTest {
         heal(); pause(20); server(() -> sp().getMainHandItem().setDamageValue(8)); pause(5); run(() -> mc.options.keyShift.setDown(true)); pause(5); run(() -> mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND)); pause(5); run(() -> mc.options.keyShift.setDown(false)); hs("recharged with 5 redstone");
         blood(2.95F); server(() -> com.injuryadaptation.heart.Heart.setFibrillation(data(), .999F)); for (int k = 0; k < 9; k++) { pause(200); hs(" stopped"); }
     }
+    static void tone(String n) { run(() -> log(n + ": tone " + FlatlineTone.isPlaying() + " stopped " + Heartbeat.PULSE.isStopped())); }
+    static void flat() {
+        cmd("gamemode creative"); go(0, 200, 0, 3); pause(80); cmd("time set noon"); cmd("fill -10 199 -10 10 199 10 stone"); cmd("tp @s 0.5 200 0.5 0 0"); pause(40); heal(); cmd("gamemode survival"); cmd("gamerule lastStandChance 0"); pause(20); tone("healthy");
+        for (int k = 0; k < 5; k++) { float v = new float[] {.1F, .3F, .6F, .9F, 1}[k]; for (int n = 0; n < 3; n++) { server(() -> { data().setBloodVolume(2.95F); data().setOxygen(100); com.injuryadaptation.heart.Heart.setFibrillation(data(), v); }); pause(3); } shot("mood_" + k); }
+        pause(20); tone("flatlined"); shot("out_flat"); heal(); pause(30); tone("revived"); for (int k = 0; k < 6; k++) { vitals(80, 100, 5); pause(6); } shot("out_1"); vitals(80, 100, 5); pause(3); shot("out_2"); tone("just passed out"); vitals(14, 0, 5); pause(6); vitals(14, 0, 5); pause(6); tone("dying"); vitals(0, 0, 5); pause(30); tone("just died"); run(() -> log("alive " + mc.player.isAlive())); pause(170); tone("later"); run(() -> { mc.player.respawn(); mc.setScreen(null); }); pause(40); tone("respawned"); run(() -> mc.setScreen(new OptionsScreen(null))); pause(5); shot("options");
+    }
     static void monitor() {
         cmd("gamemode creative"); go(0, 200, 0, 3); pause(80); cmd("time set noon"); cmd("fill -10 199 -10 10 199 10 stone"); cmd("gamerule doImmediateRespawn false"); cmd("tp @s 0.5 200 0.5 0 0"); pause(40); heal(); cmd("gamemode survival"); cmd("gamerule lastStandChance 0"); pause(20);
         for (int k = 0; k < 10; k++) { vitals(80, 100, 5); pause(8); } shot("mon_1"); vitals(80, 100, 5); beats("80%"); shot("mon_2");
@@ -252,7 +258,7 @@ public class DevTest {
     }
     static void deep() {
         run(() -> { mc.getWindow().setWindowed(960, 540); mc.options.renderDistance().set(5); mc.options.hideGui = false; });
-        if (System.getenv("PARCOOL") != null) parcool(); if (MODE.equals("all")) { bodies(); }
+        if (System.getenv("PARCOOL") != null) parcool(); if (MODE.equals("all")) { flat(); }
     }
     static void loadLoad() {}
     static net.minecraft.world.entity.decoration.ArmorStand cam;
