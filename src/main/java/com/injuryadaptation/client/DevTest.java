@@ -147,11 +147,27 @@ public class DevTest {
     static void ropeState(String n) { sync(() -> { var r = rope(); log(n + ": ropes " + com.injuryadaptation.rope.Ropes.in(sp().level()).size() + (r == null ? "" : " length " + r.length() + " at " + r.position()) + " used " + uses() + " y " + String.format("%.2f", sp().getY()) + " holding " + com.injuryadaptation.rope.Ropes.isHolding(sp()) + " client " + com.injuryadaptation.client.RopeClimbing.isClimbing() + " limp " + limp()); }); }
     static void face(float yaw, float pitch) { run(() -> { mc.player.setYRot(yaw); mc.player.setXRot(pitch); mc.player.yHeadRot = mc.player.yBodyRot = yaw; }); }
     static void vitals(float brain, float oxygen, float blood) { server(() -> { data().setContiousness(0); data().setBrainHealth(brain); data().setOxygen(oxygen); data().setBloodVolume(blood); }); }
-    static void beats(String n) { StringBuilder b = new StringBuilder(); for (int k = 0; k < 20; k++) { pause(4); run(() -> b.append(Heartbeat.beats()).append(' ')); } run(() -> log(n + " beats " + b)); }
+    static void beats(String n) { StringBuilder b = new StringBuilder(); for (int k = 0; k < 20; k++) { pause(4); run(() -> b.append(Heartbeat.PULSE.beats()).append(' ')); } run(() -> log(n + " beats " + b)); }
+    static float fib() { return com.injuryadaptation.heart.Heart.fibrillation(data()); }
+    static void hs(String n) { sync(() -> log(String.format("%s: t %d fib %.3f %s bpm %.0f blood %.2f o2 %.0f conscious %.0f brain %.1f alive %s charges %d", n, sp().level().getGameTime(), fib(), com.injuryadaptation.heart.Heart.stage(data()), data().getBPM(), data().getBloodVolume(), data().getOxygen(), data().getContiousness(), data().getBrainHealth(), sp().isAlive(), com.injuryadaptation.heart.DefibrillatorItem.charges(sp().getMainHandItem())))); }
+    static DefibrillatorScreen ds() { return (DefibrillatorScreen) mc.screen; }
+    static void drag(int index, int side) { run(() -> { int px = mc.screen.width / 2 + 14 + 24 + index * 32, py = mc.screen.height / 2 + 6 + 56 + 24; ds().mouseClicked(px, py, 0); }); pause(3); run(() -> ds().mouseDragged(mc.screen.width / 2 - 72 + side * 26, mc.screen.height / 2 + side * 14, 0, 0, 0)); pause(3); if (index == 0) shot("defib_drag"); run(() -> ds().mouseReleased(mc.screen.width / 2 - 72 + side * 26, mc.screen.height / 2 + side * 14, 0)); pause(3); }
+    static void press() { run(() -> ds().mouseClicked(mc.screen.width / 2 + 14 + 80, mc.screen.height / 2 + 6 - 56 + 75, 0)); }
+    static void blood(float v) { server(() -> data().setBloodVolume(v)); }
+    static void minigame(String n) { run(() -> mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND)); pause(6); run(() -> log(n + " screen " + mc.screen.getClass().getSimpleName())); drag(0, -1); drag(1, 1); shot(n + "_ready"); press(); pause(60); shot(n + "_charging"); hs(n + " charging"); for (int k = 0; k < 14; k++) { pause(4); int kk = k; run(() -> { if (kk == 13) log("waited"); }); } pause(20); shot(n + "_after"); hs(n + " after"); run(() -> mc.screen.onClose()); pause(3); run(() -> mc.setScreen(null)); }
+    static void heart() {
+        cmd("gamemode creative"); go(0, 200, 0, 3); pause(80); cmd("time set noon"); cmd("fill -10 199 -10 10 199 10 stone"); cmd("tp @s 0.5 200 0.5 0 0"); pause(40); heal(); cmd("gamemode survival"); cmd("gamerule lastStandChance 0"); cmd("clear @s"); cmd("give @s injury_adaptation:defibrillator"); cmd("give @s redstone 5"); pause(20);
+        sync(() -> log("recipe " + sp().getServer().getRecipeManager().byKey(new net.minecraft.resources.ResourceLocation("injury_adaptation:defibrillator")).isPresent())); run(() -> mc.setScreen(new net.adinvas.prototype_pain.client.gui.HealthScreen(mc.player.getUUID()))); pause(10); shot("menu_ok"); run(() -> mc.screen.onClose());
+        blood(2.95F); pause(20); hs("start"); for (int k = 0; k < 3; k++) { pause(200); blood(2.95F); hs("  "); shot("fib_" + k); } run(() -> mc.setScreen(new net.adinvas.prototype_pain.client.gui.HealthScreen(mc.player.getUUID()))); pause(10); shot("menu_bad"); run(() -> mc.screen.onClose()); pause(4);
+        minigame("low"); blood(4.5F); server(() -> com.injuryadaptation.heart.Heart.setFibrillation(data(), .6F)); pause(10); minigame("good"); pause(20); hs("later");
+        blood(2.95F); server(() -> com.injuryadaptation.heart.Heart.setFibrillation(data(), .86F)); for (int k = 0; k < 6; k++) { pause(30); hs(" late"); if (k == 1) shot("fib_late"); if (k == 4) shot("fib_flat"); } hs("flat"); sync(() -> { com.injuryadaptation.heart.Heart.compress(sp(), sp(), net.adinvas.prototype_pain.network.CPRPacket.Success.HIGH); log("after one compression " + fib()); for (int k = 0; k < 40; k++) com.injuryadaptation.heart.Heart.compress(sp(), sp(), net.adinvas.prototype_pain.network.CPRPacket.Success.HIGH); log("after 41 " + fib()); data().setBloodVolume(4.5F); for (int k = 0; k < 40; k++) com.injuryadaptation.heart.Heart.compress(sp(), sp(), net.adinvas.prototype_pain.network.CPRPacket.Success.HIGH); log("with blood " + fib()); });
+        heal(); pause(20); server(() -> sp().getMainHandItem().setDamageValue(8)); pause(5); run(() -> mc.options.keyShift.setDown(true)); pause(5); run(() -> mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND)); pause(5); run(() -> mc.options.keyShift.setDown(false)); hs("recharged with 5 redstone");
+        blood(2.95F); server(() -> com.injuryadaptation.heart.Heart.setFibrillation(data(), .999F)); for (int k = 0; k < 9; k++) { pause(200); hs(" stopped"); }
+    }
     static void monitor() {
         cmd("gamemode creative"); go(0, 200, 0, 3); pause(80); cmd("time set noon"); cmd("fill -10 199 -10 10 199 10 stone"); cmd("gamerule doImmediateRespawn false"); cmd("tp @s 0.5 200 0.5 0 0"); pause(40); heal(); cmd("gamemode survival"); cmd("gamerule lastStandChance 0"); pause(20);
         for (int k = 0; k < 10; k++) { vitals(80, 100, 5); pause(8); } shot("mon_1"); vitals(80, 100, 5); beats("80%"); shot("mon_2");
-        for (int k = 0; k < 8; k++) { vitals(26, 60, 5); pause(5); } shot("mon_3"); for (int k = 0; k < 3; k++) { vitals(14, 0, 5); pause(8); } run(() -> log("brain " + cdata().getBrainHealth() + " oxygen " + cdata().getOxygen())); shot("mon_4"); run(() -> log("arrest " + Heartbeat.beats())); for (int k = 0; k < 14; k++) { vitals(14, 0, 5); pause(5); } run(() -> log("still " + Heartbeat.beats())); shot("mon_5"); vitals(0, 0, 5); pause(25); run(() -> log("alive " + mc.player.isAlive() + " screen " + mc.screen)); shot("mon_6"); pause(140); shot("mon_7");
+        for (int k = 0; k < 8; k++) { vitals(26, 60, 5); pause(5); } shot("mon_3"); for (int k = 0; k < 3; k++) { vitals(14, 0, 5); pause(8); } run(() -> log("brain " + cdata().getBrainHealth() + " oxygen " + cdata().getOxygen())); shot("mon_4"); run(() -> log("arrest " + Heartbeat.PULSE.beats())); for (int k = 0; k < 14; k++) { vitals(14, 0, 5); pause(5); } run(() -> log("still " + Heartbeat.PULSE.beats())); shot("mon_5"); vitals(0, 0, 5); pause(25); run(() -> log("alive " + mc.player.isAlive() + " screen " + mc.screen)); shot("mon_6"); pause(140); shot("mon_7");
         run(() -> { mc.player.respawn(); mc.setScreen(null); }); pause(60); run(() -> log("respawned " + mc.player.isAlive())); heal(); pause(20); shot("mon_8");
     }
     static void ropes() {
@@ -201,7 +217,7 @@ public class DevTest {
     }
     static void deep() {
         run(() -> { mc.getWindow().setWindowed(960, 540); mc.options.renderDistance().set(5); mc.options.hideGui = false; });
-        if (System.getenv("PARCOOL") != null) parcool(); if (MODE.equals("all")) monitor();
+        if (System.getenv("PARCOOL") != null) parcool(); if (MODE.equals("all")) heart();
     }
     static void loadLoad() {}
     static net.minecraft.world.entity.decoration.ArmorStand cam;
