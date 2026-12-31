@@ -69,6 +69,10 @@ public final class WoundSkin {
         return player == null ? null : LOOKS.get(player);
     }
 
+    static Iterable<Integer> bodies() {
+        return BODIES.keySet();
+    }
+
     @Nullable
     public static Look lookOfBody(int entityId) {
         return BODIES.get(entityId);

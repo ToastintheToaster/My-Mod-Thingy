@@ -16,6 +16,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.fml.ModList;
 
 /** Draws wounds, blood and bandages over limp bodies and corpses, by having Ragdollified draw them once more with those on. */
 public final class WoundedBodies {
@@ -36,6 +37,12 @@ public final class WoundedBodies {
         if (look != null) {
             id = -1 - ragdoll.getId();
             dead = true;
+            return;
+        }
+        // A corpse that is or was dragged around gets a new limp body, which isn't the player's own.
+        int corpse = ModList.get().isLoaded("ragdollifiedpc") ? CorpseBodies.corpseOf(ragdoll) : CorpseBodies.NONE;
+        if (corpse != CorpseBodies.NONE) {
+            beginCorpse(corpse);
             return;
         }
         dead = false;
