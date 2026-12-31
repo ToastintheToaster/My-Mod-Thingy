@@ -9,10 +9,12 @@ import com.injuryadaptation.mind.Mind;
 import com.injuryadaptation.wounds.Wounds;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
-import net.adinvas.prototype_pain.limbs.Limb;
 import net.adinvas.prototype_pain.limbs.PlayerHealthData;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -51,17 +53,28 @@ public final class Bodies {
         body.setOxygen(0);
         body.setAdrenaline(0);
         body.setBPM(0);
-        for (Limb limb : Limb.values()) body.setLimbPain(limb, 0);
         Heart.setFibrillation(body, 1);
         ((Mind) body).injuryAdaptation$setFear(0);
 
+        CompoundTag state = body.serializeNBT(new CompoundTag());
+        numb(state);
         CompoundTag record = new CompoundTag();
-        record.put("Health", body.serializeNBT(new CompoundTag()));
+        record.put("Health", state);
         record.putByteArray("Look", look.values());
         record.putString("Name", player.getScoreboardName());
         record.putLong("Time", player.level().getGameTime());
         record.putString("Cause", Component.Serializer.toJson(source.getLocalizedDeathMessage(player)));
         RECENT.put(player.getUUID(), record);
+    }
+
+    /** Prototype: Pain works pain out from the wounds, so it can only be taken away here. */
+    private static void numb(Tag tag) {
+        if (tag instanceof ListTag list) list.forEach(Bodies::numb);
+        if (!(tag instanceof CompoundTag compound)) return;
+        for (String key : Set.copyOf(compound.getAllKeys())) {
+            if (key.endsWith("Pain") && compound.contains(key, Tag.TAG_ANY_NUMERIC)) compound.putDouble(key, 0);
+            else numb(compound.get(key));
+        }
     }
 
     public static void onAppear(Entity entity, boolean fromDisk) {
