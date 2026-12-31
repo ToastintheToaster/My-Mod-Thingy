@@ -18,8 +18,8 @@ import net.minecraft.world.item.ItemStack;
 /** Defibrillators that are charging. The server decides when they go off. */
 public final class Shocks {
     public static final int CHARGE_TICKS = 100;
-    /** CLEARED: beats normally again. RESTARTED: starts over, because there still isn't enough blood. */
-    public enum Result { CLEARED, RESTARTED }
+    /** CLEARED: beats normally again. The others start over: too little blood, or the body is too cold or too hot. */
+    public enum Result { CLEARED, RESTARTED, COLD, HOT }
 
     private record Charging(Player target, InteractionHand hand, long since) {}
 
@@ -75,6 +75,7 @@ public final class Shocks {
         user.serverLevel().playSound(null, target.blockPosition(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1, 0.6F);
         user.serverLevel().sendParticles(ParticleTypes.ELECTRIC_SPARK, target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(),
                 14, 0.25, 0.2, 0.25, 0.3);
-        Network.sendShocked(user, target, Heart.lacksBlood(health) ? Result.RESTARTED : Result.CLEARED);
+        Network.sendShocked(user, target, Heart.lacksBlood(health) ? Result.RESTARTED
+                : Heart.isFrozen(health) ? Result.COLD : Heart.isTooHot(health) ? Result.HOT : Result.CLEARED);
     }
 }

@@ -153,10 +153,11 @@ public final class Ropes {
 
     public static boolean isHolding(Player player) {
         RopeEntity rope = HELD.get(player);
-        return rope != null && rope.isAlive();
+        return rope != null && rope.isAlive() || Ledges.isHanging(player);
     }
 
     public static void tick(ServerPlayer player) {
+        Ledges.tick(player);
         RopeEntity rope = HELD.get(player);
         if (rope == null) return;
         if (!rope.isAlive() || rope.level() != player.level() || !player.isAlive() || PainBridge.isUnconscious(player)) {
@@ -174,6 +175,7 @@ public final class Ropes {
         float chance = Mth.clamp(0.06F + amount * 0.06F + (1 - arms) * 0.25F, 0, 0.9F);
         if (player.getRandom().nextFloat() >= chance) return;
         HELD.remove(player);
+        Ledges.drop(player);
         Network.sendSlip(player);
         Ragdolls.collapse(player, 40);
     }

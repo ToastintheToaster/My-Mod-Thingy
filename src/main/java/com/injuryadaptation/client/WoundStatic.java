@@ -48,16 +48,37 @@ public final class WoundStatic {
 
     private WoundStatic() {}
 
-    /** A new random spot in the texture about 12 times a second. */
-    private static int jump(int salt) {
-        long frame = Util.getMillis() / 80;
+    /** How long one picture stays, in milliseconds. The worse the injury, the more restless. */
+    private static int pause(float severity) {
+        return severity < 15 ? 260 : severity < 35 ? 170 : severity < 55 ? 110 : severity < 75 ? 70 : 38;
+    }
+
+    /** Another random spot in the texture after every pause. */
+    private static int jump(int salt, float severity) {
+        long frame = Util.getMillis() / pause(severity);
         return (int) (Math.abs(Mth.murmurHash3Mixer((int) (frame * 31 + salt))) % SIZE);
     }
 
     static void drawOnLimb(GuiGraphics graphics, Kind kind, int x, int y, int width, int height, float severity, int salt) {
         RenderSystem.enableBlend();
         graphics.setColor(1, 1, 1, 0.55F + 0.45F * severity / 100);
-        graphics.blit(kind.at(severity), x, y, jump(salt), jump(salt + 7), width, height, SIZE, SIZE);
+        graphics.blit(kind.at(severity), x, y, jump(salt, severity), jump(salt + 7, severity), width, height, SIZE, SIZE);
+        graphics.setColor(1, 1, 1, 1);
+        RenderSystem.disableBlend();
+    }
+
+    /** On a face it shows up in patches that keep jumping to other places. */
+    static void drawOnFace(GuiGraphics graphics, Kind kind, int x, int y, int width, int height, float severity, int salt) {
+        RenderSystem.enableBlend();
+        graphics.setColor(1, 1, 1, 0.65F + 0.35F * severity / 100);
+        ResourceLocation noise = kind.at(Math.min(100, severity + 30));
+        int patches = 2 + (int) (severity / 7);
+        for (int i = 0; i < patches; i++) {
+            int size = 4 + jump(salt + i * 5 + 1, severity) % 4 + (int) (severity / 20);
+            int left = jump(salt + i * 5 + 2, severity) % Math.max(1, width - size + 1);
+            int top = jump(salt + i * 5 + 3, severity) % Math.max(1, height - size + 1);
+            graphics.blit(noise, x + left, y + top, jump(salt + i * 5 + 4, severity), jump(salt + i * 5 + 5, severity), size, size, SIZE, SIZE);
+        }
         graphics.setColor(1, 1, 1, 1);
         RenderSystem.disableBlend();
     }
@@ -94,8 +115,8 @@ public final class WoundStatic {
         Matrix4f pose = graphics.pose().last().pose();
         BufferBuilder buffer = Tesselator.getInstance().getBuilder();
         buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        float u = jump(1 + kind.ordinal() * 50) / (float) SIZE;
-        float v = jump(2 + kind.ordinal() * 50) / (float) SIZE;
+        float u = jump(1 + kind.ordinal() * 50, strength) / (float) SIZE;
+        float v = jump(2 + kind.ordinal() * 50, strength) / (float) SIZE;
         for (int i = 0; i < COLUMNS; i++) {
             for (int j = 0; j < ROWS; j++) {
                 vertex(buffer, pose, i, j + 1, width, height, u, v, strength);

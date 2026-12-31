@@ -13,7 +13,9 @@ import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.adinvas.prototype_pain.client.moodles.MoodleController;
+import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import org.lwjgl.glfw.GLFW;
 
@@ -43,6 +45,7 @@ public final class ClientEvents {
     public static void onLevelUnload(LevelEvent.Unload event) {
         if (event.getLevel().isClientSide()) {
             ClientState.clear();
+            LedgeHanging.clear();
             Minecraft.getInstance().execute(WoundSkin::clear);
         }
     }
@@ -56,6 +59,9 @@ public final class ClientEvents {
 
         @SubscribeEvent
         public static void onSetup(FMLClientSetupEvent event) {
+            // The Config button in Forge's mod list.
+            ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
+                    () -> new ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> new OptionsScreen(parent)));
             event.enqueueWork(() -> {
                 MoodleController.registerMoodle(new FearMoodle());
                 MoodleController.registerMoodle(new HeartMoodle());

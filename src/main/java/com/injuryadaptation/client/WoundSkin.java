@@ -33,6 +33,8 @@ public final class WoundSkin {
     private static final Map<UUID, Look> LOOKS = new HashMap<>();
     private static final Map<UUID, Painted> SKINS = new HashMap<>();
 
+    private static int face;
+
     private WoundSkin() {}
 
     public static void set(int entityId, Look look) {
@@ -56,6 +58,8 @@ public final class WoundSkin {
         if (painted.look != look || painted.slim != slim) {
             painted.look = look;
             painted.slim = slim;
+            // Everyone's face is hurt in different places.
+            face = player.getUUID().hashCode() & 0xFFFF;
             paint(painted.texture.getPixels(), look, slim);
             painted.texture.upload();
         }
@@ -99,7 +103,7 @@ public final class WoundSkin {
 
     /** What one spot looks like. x runs around the limb and y down it. */
     private static int color(Look look, Limb limb, int x, int y, int height, int around, int depth) {
-        int seed = limb.ordinal() * 131 + 17;
+        int seed = limb.ordinal() * 131 + 17 + (limb == Limb.HEAD ? face : 0);
         float patch = blotch(x, y, seed, 3.1F);
         float grain = hash(x, y, seed);
         int color = 0;

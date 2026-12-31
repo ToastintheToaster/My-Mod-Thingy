@@ -15,7 +15,7 @@ import org.apache.logging.log4j.LogManager;
  * Asks ParCool whether a player is in control of a jump or fall. Versions 3 and 4 are built differently
  * inside, so this goes by names, and simply says no when it doesn't find them.
  */
-final class ParCoolBridge {
+public final class ParCoolBridge {
     /** Goes on in the air after running off an edge, which isn't control. */
     private static final Set<String> RUNNING = Set.of("FastRun", "SuperSprint", "ChargeJump", "Castaway");
     private static final Method FIND;
@@ -48,7 +48,7 @@ final class ParCoolBridge {
 
     private ParCoolBridge() {}
 
-    static boolean isInControl(Player player) {
+    public static boolean isInControl(Player player) {
         if (LIST == null) return false;
         try {
             Object parkour = FIND.invoke(null, player);

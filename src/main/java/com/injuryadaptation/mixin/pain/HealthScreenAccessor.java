@@ -9,4 +9,10 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface HealthScreenAccessor {
     @Accessor("target")
     Player injuryAdaptation$getTarget();
+
+    @Accessor("listStartX")
+    void injuryAdaptation$setListStartX(int x);
+
+    @Accessor("listStartY")
+    void injuryAdaptation$setListStartY(int y);
 }
