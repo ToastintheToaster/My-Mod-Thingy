@@ -30,6 +30,7 @@ Everything builds into a single file: `injury_adaptation-0.7.0.jar`.
   (replaceable in the sound menu), or shakes before you collapse.
 - **Muscle only:** only muscle health decides whether a hand can hold things, and how fast you swing and mine.
   Prototype: Pain itself limits muscle to 50 while a limb is broken or dislocated.
+- **Cave gas (Deeperslate mod):** stops breathing, hurts chest and head, and damages the chest. Breathing masks protect.
 - **Falling blocks:** hit the head hard and knock you down. A helmet helps a little.
 - **Amputation:** drag a sword onto an arm, hand, leg or foot in the health menu, then move it side to side.
 - **Your own sounds:** the note button in the health menu. MP3 or OGG, kept in `config/injury_adaptation/sounds`.
