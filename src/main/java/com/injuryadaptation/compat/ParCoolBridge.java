@@ -55,7 +55,7 @@ final class ParCoolBridge {
             if (parkour == null) return false;
             for (Object action : (Iterable<?>) LIST.invoke(parkour)) {
                 String name = action.getClass().getSimpleName();
-                if (name.equals("Breakfall") && holdsRoll(action)) return true;
+                if (name.equals("Breakfall") && holdsRoll(action) && mayRoll(parkour, action)) return true;
                 if (RUNNING.contains(name)) continue;
                 // In version 4, moves that are over at once don't have this.
                 Optional<Method> isDoing = IS_DOING.computeIfAbsent(action.getClass(), ParCoolBridge::isDoing);
@@ -73,6 +73,15 @@ final class ParCoolBridge {
         } catch (NoSuchMethodException e) {
             return Optional.empty();
         }
+    }
+
+    /** Version 4 has a skill tree; the key does nothing before the roll is learned. */
+    private static boolean mayRoll(Object parkour, Object breakfall) throws ReflectiveOperationException {
+        Object entry = breakfall.getClass().getMethod("getEntry").invoke(breakfall);
+        for (Method method : parkour.getClass().getMethods()) {
+            if (method.getName().equals("permit") && method.getParameterCount() == 1) return (boolean) method.invoke(parkour, entry);
+        }
+        return true;
     }
 
     /** Version 4 only starts the roll on the ground, so look at whether its key is held. */

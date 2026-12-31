@@ -18,6 +18,7 @@ import net.minecraftforge.fml.ModList;
 /** Decides when a player goes limp. The ragdoll itself is done by Ragdollified Reactions. */
 public final class Ragdolls {
     private static final int HIT_WINDOW = 10;
+    private static final float ROLLED_OFF = 12;
     private static final int SHORT = 35;
     private static final int LONGEST = 100;
     /** Reactions refuses to start again within half a second of the last one. */
@@ -63,7 +64,9 @@ public final class Ragdolls {
         int now = player.tickCount;
 
         if (source.is(DamageTypeTags.IS_FALL)) {
-            if (amount >= Config.RAGDOLL_FALL_DAMAGE.get() && !wasLimp(player)) goLimp(player, state, SHORT + (int) (amount * 4), source, amount);
+            // Rolling off a landing keeps you on your feet, unless it was a terrible one.
+            boolean rolled = amount < ROLLED_OFF && ParCoolBridge.isInControl(player);
+            if (amount >= Config.RAGDOLL_FALL_DAMAGE.get() && !rolled && !wasLimp(player)) goLimp(player, state, SHORT + (int) (amount * 4), source, amount);
             return;
         }
         // Something heavy landing on you always knocks you over.
