@@ -151,7 +151,7 @@ public class DevTest {
     static void monitor() {
         cmd("gamemode creative"); go(0, 200, 0, 3); pause(80); cmd("time set noon"); cmd("fill -10 199 -10 10 199 10 stone"); cmd("gamerule doImmediateRespawn false"); cmd("tp @s 0.5 200 0.5 0 0"); pause(40); heal(); cmd("gamemode survival"); cmd("gamerule lastStandChance 0"); pause(20);
         for (int k = 0; k < 10; k++) { vitals(80, 100, 5); pause(8); } shot("mon_1"); vitals(80, 100, 5); beats("80%"); shot("mon_2");
-        for (int k = 0; k < 6; k++) { vitals(26, 60, 5); pause(8); } shot("mon_3"); for (int k = 0; k < 3; k++) { vitals(14, 0, 5); pause(8); } run(() -> log("brain " + cdata().getBrainHealth() + " oxygen " + cdata().getOxygen())); shot("mon_4"); vitals(14, 0, 5); beats("arrest"); vitals(14, 0, 5); shot("mon_5"); vitals(0, 0, 5); pause(25); run(() -> log("alive " + mc.player.isAlive() + " screen " + mc.screen)); shot("mon_6"); pause(140); shot("mon_7");
+        for (int k = 0; k < 8; k++) { vitals(26, 60, 5); pause(5); } shot("mon_3"); for (int k = 0; k < 3; k++) { vitals(14, 0, 5); pause(8); } run(() -> log("brain " + cdata().getBrainHealth() + " oxygen " + cdata().getOxygen())); shot("mon_4"); run(() -> log("arrest " + Heartbeat.beats())); for (int k = 0; k < 14; k++) { vitals(14, 0, 5); pause(5); } run(() -> log("still " + Heartbeat.beats())); shot("mon_5"); vitals(0, 0, 5); pause(25); run(() -> log("alive " + mc.player.isAlive() + " screen " + mc.screen)); shot("mon_6"); pause(140); shot("mon_7");
         run(() -> { mc.player.respawn(); mc.setScreen(null); }); pause(60); run(() -> log("respawned " + mc.player.isAlive())); heal(); pause(20); shot("mon_8");
     }
     static void ropes() {
