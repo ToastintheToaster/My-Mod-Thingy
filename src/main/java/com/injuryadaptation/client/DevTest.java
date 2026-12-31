@@ -8,6 +8,8 @@ import java.nio.file.*;
 import java.util.*;
 import net.adinvas.prototype_pain.client.gui.*;
 import net.adinvas.prototype_pain.limbs.*;
+import com.injuryadaptation.rope.Ropes;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -151,14 +153,32 @@ public class DevTest {
     static float fib() { return com.injuryadaptation.heart.Heart.fibrillation(data()); }
     static void hs(String n) { sync(() -> log(String.format("%s: t %d fib %.3f %s bpm %.0f blood %.2f o2 %.0f conscious %.0f brain %.1f alive %s charges %d", n, sp().level().getGameTime(), fib(), com.injuryadaptation.heart.Heart.stage(data()), data().getBPM(), data().getBloodVolume(), data().getOxygen(), data().getContiousness(), data().getBrainHealth(), sp().isAlive(), com.injuryadaptation.heart.DefibrillatorItem.charges(sp().getMainHandItem())))); }
     static DefibrillatorScreen ds() { return (DefibrillatorScreen) mc.screen; }
-    static void drag(int index, int side) { run(() -> { int px = mc.screen.width / 2 + 14 + 24 + index * 32, py = mc.screen.height / 2 + 6 + 56 + 24; ds().mouseClicked(px, py, 0); }); pause(3); run(() -> ds().mouseDragged(mc.screen.width / 2 - 72 + side * 26, mc.screen.height / 2 + side * 14, 0, 0, 0)); pause(3); if (index == 0) shot("defib_drag"); run(() -> ds().mouseReleased(mc.screen.width / 2 - 72 + side * 26, mc.screen.height / 2 + side * 14, 0)); pause(3); }
-    static void press() { run(() -> ds().mouseClicked(mc.screen.width / 2 + 14 + 80, mc.screen.height / 2 + 6 - 56 + 75, 0)); }
+    static void drag(int index, int side) { run(() -> ds().mouseClicked(ds().padX(index), ds().padY(index), 0)); pause(3); run(() -> ds().mouseDragged(mc.screen.width / 2 + side * ds().chestHalf() * .5, mc.screen.height / 2 - 14 + side * 14, 0, 0, 0)); pause(3); if (index == 0) shot("defib_drag"); run(() -> ds().mouseReleased(mc.screen.width / 2 + side * ds().chestHalf() * .5, mc.screen.height / 2 - 14 + side * 14, 0)); pause(3); }
+    static void press() { run(() -> ds().mouseClicked(ds().buttonX(), ds().buttonY(), 0)); }
     static void blood(float v) { server(() -> data().setBloodVolume(v)); }
-    static void minigame(String n) { run(() -> mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND)); pause(6); run(() -> log(n + " screen " + mc.screen.getClass().getSimpleName())); drag(0, -1); drag(1, 1); shot(n + "_ready"); press(); pause(60); shot(n + "_charging"); hs(n + " charging"); for (int k = 0; k < 14; k++) { pause(4); int kk = k; run(() -> { if (kk == 13) log("waited"); }); } pause(20); shot(n + "_after"); hs(n + " after"); run(() -> mc.screen.onClose()); pause(3); run(() -> mc.setScreen(null)); }
+    static void minigame(String n) { run(() -> mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND)); pause(6); run(() -> log(n + " screen " + mc.screen.getClass().getSimpleName())); shot(n + "_open"); drag(0, 1); drag(0, -1); drag(1, 1); pause(20); shot(n + "_analyzing"); press(); pause(60); shot(n + "_ready"); press(); pause(60); shot(n + "_charging"); hs(n + " charging"); for (int k = 0; k < 14; k++) { pause(4); int kk = k; run(() -> { if (kk == 13) log("waited"); }); } pause(20); shot(n + "_after"); hs(n + " after"); run(() -> mc.screen.onClose()); pause(3); run(() -> mc.setScreen(null)); }
     static void moodles() {
         cmd("gamemode creative"); go(0, 200, 0, 3); pause(80); cmd("time set noon"); cmd("fill -10 199 -10 10 199 10 stone"); cmd("tp @s 0.5 200 0.5 0 0"); pause(40); heal(); cmd("gamemode survival"); cmd("gamerule lastStandChance 0"); pause(20);
         float[] f = {.1F, .3F, .6F, .9F, 1}; for (int k = 0; k < 5; k++) { float v = f[k]; for (int n = 0; n < 3; n++) { server(() -> { data().setBloodVolume(2.95F); data().setOxygen(100); com.injuryadaptation.heart.Heart.setFibrillation(data(), v); }); fearTo(97); pause(3); } shot("mood_" + k); }
         heal(); pause(30); fearTo(97); pause(4); shot("mood_5"); fearTo(97); pause(5); shot("mood_6"); fearTo(97); pause(5); shot("mood_7");
+    }
+    static void temp(float t) { server(() -> data().setTemperature(t)); }
+    static void ledgeState(String n) { run(() -> log(String.format("%s: %.2f %.2f %.2f hanging %s server %s fall %.1f ground %s", n, mc.player.getX(), mc.player.getY(), mc.player.getZ(), LedgeHanging.isHanging(), com.injuryadaptation.rope.Ledges.isHanging(sp()), sp().fallDistance, mc.player.onGround()))); }
+    static void ledges() {
+        cmd("gamemode creative"); go(0, 200, 0, 3); pause(80); cmd("time set noon"); cmd("fill -10 199 -10 10 199 10 stone"); cmd("fill -4 200 4 4 202 8 stone"); cmd("clear @s"); cmd("gamerule lastStandChance 0"); cmd("tp @s 0.5 200 3.5 0 0"); pause(40); heal(); run(() -> { mc.player.getAbilities().flying = false; }); cmd("gamemode survival"); face(0, 0); pause(20);
+        hold(mc.options.keyUse, true); hold(mc.options.keyJump, true); pause(2); hold(mc.options.keyJump, false); pause(20); ledgeState("jumped at a 3 high wall"); run(() -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK)); pause(6); shot("ledge_hang"); run(() -> mc.options.setCameraType(CameraType.FIRST_PERSON)); hold(mc.options.keyLeft, true); pause(20); hold(mc.options.keyLeft, false); ledgeState("left"); hold(mc.options.keyRight, true); pause(90); ledgeState("right to the end"); hold(mc.options.keyRight, false); face(90, 0); pause(4); ledgeState("looking aside"); face(0, 0); cmd("tp @s 0.5 201.25 3.65 0 0"); pause(10); ledgeState("back in the middle");
+        StringBuilder tr = new StringBuilder(); hold(mc.options.keyJump, true); for (int k = 0; k < 14; k++) { pause(1); run(() -> tr.append(String.format(" %.2f/%.2f", mc.player.getY(), mc.player.getZ()))); } hold(mc.options.keyJump, false); hold(mc.options.keyUse, false); pause(15); run(() -> log("vault" + tr)); ledgeState("over");
+        cmd("tp @s 0.5 214 3.6 0 0"); pause(1); hold(mc.options.keyUse, true); pause(30); ledgeState("fell from 14 up, holding"); hold(mc.options.keyUse, false); pause(20); ledgeState("dropped"); sync(() -> log("limbs" + limbs())); heal();
+        cmd("tp @s 0.5 200 3.5 0 0"); hold(mc.options.keyUse, true); hold(mc.options.keyJump, true); pause(2); hold(mc.options.keyJump, false); pause(15); ledgeState("again"); face(180, 0); pause(3); hold(mc.options.keyJump, true); pause(4); hold(mc.options.keyJump, false); hold(mc.options.keyUse, false); pause(20); ledgeState("jumped away");
+        cmd("give @s injury_adaptation:climbing_rope"); cmd("setblock 0 206 0 stone"); cmd("tp @s 0.5 200 0.5"); pause(10); use(0, -89); pause(30); cmd("clear @s"); cmd("tp @s 0.5 200 -1 0 -10"); pause(10); shot("rope_near"); run(() -> { var r = ropeC(); if (r != null) { var e = r.body.along(1.45F + Math.max(0, (float) (r.getY() - 200 - 3.2))); log("rope " + r.position() + " length " + r.length()); } }); run(() -> { KeyMapping.click(mc.options.keyUse.getKey()); }); pause(6); run(() -> log("use on rope, standing: climbing " + RopeClimbing.isClimbing() + " y " + mc.player.getY())); hold(mc.options.keyUp, true); pause(20); hold(mc.options.keyUp, false); run(() -> log("climbed " + RopeClimbing.isClimbing() + " y " + mc.player.getY()));
+        cmd("kill @e[type=injury_adaptation:hanging_rope]"); cmd("fill 6 200 4 10 209 8 stone"); cmd("give @s injury_adaptation:climbing_rope"); cmd("tp @s 7.5 210 4.4 180 40"); pause(20); hold(mc.options.keyShift, true); pause(6); run(() -> mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND)); pause(10); hold(mc.options.keyShift, false); cmd("clear @s"); cmd("tp @s 7.5 210 5.2 180 75"); pause(30); run(() -> { KeyMapping.click(mc.options.keyUse.getKey()); }); pause(20); run(() -> log("from above: ropes " + Ropes.in(mc.level).size() + " climbing " + RopeClimbing.isClimbing() + " at " + mc.player.position())); shot("rope_above"); hold(mc.options.keyDown, true); pause(40); hold(mc.options.keyDown, false); run(() -> log("down " + mc.player.position() + " limp " + limp()));
+    }
+    static void climate() {
+        heal(); cmd("gamemode survival"); cmd("tp @s 0.5 200 0.5"); pause(10); server(() -> { for (Limb l : Limb.values()) Wounds.addFrostbite(data(), l, l == Limb.HEAD ? 60 : l == Limb.CHEST ? 90 : 25); data().setLimbBleedRate(Limb.CHEST, .1F / 1200); data().setLimbInfection(Limb.HEAD, 60); data().setLimbDesinfected(Limb.LEFT_ARM, 100); data().setLimbInfection(Limb.LEFT_LEG, 60); }); pause(5);
+        run(() -> mc.setScreen(new net.adinvas.prototype_pain.client.gui.HealthScreen(mc.player.getUUID()))); pause(12); shot("menu_1"); pause(6); shot("menu_2"); run(() -> mc.screen.onClose()); heal(); pause(5);
+        for (float t : new float[] {33, 31, 29, 27.6F}) { for (int k = 0; k < 5; k++) { temp(t); pause(5); } hs("at " + t); if (t == 29) shot("cold"); } for (int k = 0; k < 6; k++) { temp(26.8F); pause(5); } hs("at 26.8"); heal(); pause(10);
+        for (int k = 0; k < 40; k++) { temp(41.8F); pause(5); } hs("hot"); shot("hot"); for (int k = 0; k < 40; k++) { temp(39.5F); pause(5); } hs("cooler"); for (int k = 0; k < 60; k++) { temp(38); pause(5); } hs("cool"); heal();
+        server(() -> { data().setBloodVolume(3.2F); data().setTemperature(33); data().setOxygen(50); for (Limb l : Limb.values()) data().setLimbPain(l, 60); }); fearTo(97); pause(6); shot("left_1"); fearTo(97); pause(7); shot("left_2"); run(() -> com.injuryadaptation.client.sound.SoundConfig.MOODLES_LEFT.set(false)); fearTo(97); pause(4); shot("bottom"); run(() -> com.injuryadaptation.client.sound.SoundConfig.MOODLES_LEFT.set(true)); run(() -> mc.setScreen(new OptionsScreen(null))); pause(5); shot("options"); run(() -> mc.screen.onClose()); for (int k = 0; k < 5; k++) { vitals(80, 100, 5); pause(8); } shot("out"); heal(); pause(30);
     }
     static void heart() {
         cmd("gamemode creative"); go(0, 200, 0, 3); pause(80); cmd("time set noon"); cmd("fill -10 199 -10 10 199 10 stone"); cmd("tp @s 0.5 200 0.5 0 0"); pause(40); heal(); cmd("gamemode survival"); cmd("gamerule lastStandChance 0"); cmd("clear @s"); cmd("give @s injury_adaptation:defibrillator"); cmd("give @s redstone 5"); pause(20);
@@ -222,7 +242,7 @@ public class DevTest {
     }
     static void deep() {
         run(() -> { mc.getWindow().setWindowed(960, 540); mc.options.renderDistance().set(5); mc.options.hideGui = false; });
-        if (System.getenv("PARCOOL") != null) parcool(); if (MODE.equals("all")) heart();
+        if (System.getenv("PARCOOL") != null) parcool(); if (MODE.equals("all")) { ledges(); climate(); heart(); }
     }
     static void loadLoad() {}
     static net.minecraft.world.entity.decoration.ArmorStand cam;
