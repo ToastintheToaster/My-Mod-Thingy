@@ -2,6 +2,7 @@ package com.injuryadaptation.compat;
 
 import com.injuryadaptation.Config;
 import com.injuryadaptation.PainBridge;
+import com.injuryadaptation.rope.Ropes;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.adinvas.prototype_pain.limbs.Limb;
@@ -115,7 +116,7 @@ public final class Ragdolls {
         state.lastPosition = now;
         if (!Config.LIMB_FALLS.get() || player.fallDistance < Config.RAGDOLL_FALL_DAMAGE.get() + 3 || player.onGround() || player.isCreative()
                 || player.isFallFlying() || player.isInWater() || player.getAbilities().flying || player.isPassenger()
-                || player.hasEffect(MobEffects.SLOW_FALLING) || moved.y > -0.3 || moved.lengthSqr() > 25 || ParCoolBridge.isInControl(player)) return;
+                || player.hasEffect(MobEffects.SLOW_FALLING) || moved.y > -0.3 || moved.lengthSqr() > 25 || Ropes.isHolding(player) || ParCoolBridge.isInControl(player)) return;
         if (player.tickCount >= state.limpUntil) state.launch = moved.scale(20);
         state.limpUntil = Math.max(state.limpUntil, player.tickCount + SHORT);
     }
