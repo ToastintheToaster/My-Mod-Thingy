@@ -29,7 +29,7 @@ jobs:
           }
           export ALSOFT_DRIVERS=null
           export DEV_MODE=all
-          unset PARCOOL; run none
+          export PARCOOL=9415747; run none
       - name: Save results
         if: always()
         run: |
