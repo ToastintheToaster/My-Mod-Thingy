@@ -3,7 +3,10 @@ package com.injuryadaptation.compat;
 import com.injuryadaptation.InjuryAdaptation;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.fml.ModList;
 import org.apache.logging.log4j.LogManager;
@@ -17,7 +20,7 @@ final class ParCoolBridge {
     private static final Set<String> RUNNING = Set.of("FastRun", "SuperSprint", "ChargeJump", "Castaway");
     private static final Method FIND;
     private static final Method LIST;
-    private static Method isDoing;
+    private static final Map<Class<?>, Optional<Method>> IS_DOING = new ConcurrentHashMap<>();
     private static Field rollKey;
     private static boolean lookedForRoll;
 
@@ -54,18 +57,22 @@ final class ParCoolBridge {
                 String name = action.getClass().getSimpleName();
                 if (name.equals("Breakfall") && holdsRoll(action)) return true;
                 if (RUNNING.contains(name)) continue;
-                if (isDoing == null) isDoing = find(action.getClass(), "isDoing");
-                if (isDoing != null && (boolean) isDoing.invoke(action)) return true;
+                // In version 4, moves that are over at once don't have this.
+                Optional<Method> isDoing = IS_DOING.computeIfAbsent(action.getClass(), ParCoolBridge::isDoing);
+                if (isDoing.isPresent() && (boolean) isDoing.get().invoke(action)) return true;
             }
-        } catch (ReflectiveOperationException | ClassCastException e) {
+        } catch (ReflectiveOperationException | RuntimeException e) {
             return false;
         }
         return false;
     }
 
-    private static Method find(Class<?> type, String name) {
-        for (Method method : type.getMethods()) if (method.getName().equals(name) && method.getParameterCount() == 0) return method;
-        return null;
+    private static Optional<Method> isDoing(Class<?> type) {
+        try {
+            return Optional.of(type.getMethod("isDoing"));
+        } catch (NoSuchMethodException e) {
+            return Optional.empty();
+        }
     }
 
     /** Version 4 only starts the roll on the ground, so look at whether its key is held. */
