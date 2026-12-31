@@ -26,6 +26,7 @@ public class InjuryAdaptation {
         Network.registerMore();
         Network.registerHeart();
         Network.registerLedges();
+        Network.registerBodies();
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {

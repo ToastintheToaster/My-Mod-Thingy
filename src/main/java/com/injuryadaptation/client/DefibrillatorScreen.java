@@ -72,6 +72,10 @@ public class DefibrillatorScreen extends Screen {
     public static void open(Player target, InteractionHand hand) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || PainBridge.isUnconscious(mc.player)) return;
+        if (mc.screen == null && BodyCheck.lookedAt() != null || mc.screen instanceof BodyScreen) {
+            mc.player.displayClientMessage(Component.translatable("message.injury_adaptation.body.too_late"), true);
+            return;
+        }
         if (!(mc.screen instanceof HealthScreen)) mc.setScreen(new HealthScreen(target.getUUID()));
         if (mc.screen instanceof HealthScreen menu) mc.setScreen(new DefibrillatorScreen(menu, target, hand));
     }

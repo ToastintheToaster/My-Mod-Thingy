@@ -5,7 +5,7 @@ plugins {
     id 'com.github.johnrengelman.shadow' version '8.1.1'
 }
 
-version = '0.11.0'
+version = '0.12.0'
 group = 'com.injuryadaptation'
 base { archivesName = 'injury_adaptation' }
 
@@ -28,6 +28,7 @@ minecraft {
 mixin {
     add sourceSets.main, 'injury_adaptation.refmap.json'
     config 'injury_adaptation.mixins.json'
+    config 'injury_adaptation.ragdolls.mixins.json'
 }
 
 repositories {
@@ -46,8 +47,13 @@ dependencies {
     // Prototype: Pain 2.7.2. Used to compile and test; not packed into this mod's jar.
     implementation fg.deobf('curse.maven:prototype-pain-1333811:7393939')
     // Optional at runtime: only compiled against.
+<<<<<<< HEAD
     implementation fg.deobf('curse.maven:ragdollified-1417732:9437444')
     implementation fg.deobf('curse.maven:ragdollified-reactions-1693039:9413045')
+=======
+    compileOnly fg.deobf('curse.maven:ragdollified-1417732:9437444')
+    compileOnly fg.deobf('curse.maven:ragdollified-reactions-1693039:9413045')
+>>>>>>> main
     // Reads MP3 files (LGPL). Packed into the jar under its own package so it can't clash with another mod's copy.
     minecraftLibrary('javazoom:jlayer:1.0.1') { transitive = false }
     bundled('javazoom:jlayer:1.0.1') { transitive = false }
@@ -62,7 +68,7 @@ dependencies {
 }
 
 tasks.named('jar', Jar).configure {
-    manifest { attributes(['MixinConfigs': 'injury_adaptation.mixins.json']) }
+    manifest { attributes(['MixinConfigs': 'injury_adaptation.mixins.json,injury_adaptation.ragdolls.mixins.json']) }
     archiveClassifier = 'slim'
 }
 

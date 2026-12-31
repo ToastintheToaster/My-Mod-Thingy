@@ -16,15 +16,20 @@ jobs:
         with: { gradle-version: '8.8' }
       - name: Build
         run: mkdir -p out libs && gradle build -p deeperslate > out/build-deep.txt 2>&1; cp deeperslate/build/libs/*.jar libs/; cp libs/*.jar out/; (gradle build --stacktrace > out/build.txt 2>&1; echo "exit $?" >> out/build.txt; tail -1 out/build.txt | grep -q "exit 0")
-      - name: Signatures
-        if: always()
+      - name: Run client with and without the mod
         run: |
-          cat > sig.gradle <<'G'
-          allprojects { afterEvaluate { task cp { doLast { println 'CP=' + sourceSets.main.compileClasspath.asPath } } } }
-          G
-          gradle -q -I sig.gradle cp | grep '^CP=' | sed 's/^CP=//' > cp.txt
-          tr ':' '\n' < cp.txt | grep -i ragdoll | tee out/jars.txt
-          for j in $(tr ':' '\n' < cp.txt | grep -i ragdoll); do n=$(basename $j .jar); unzip -l $j | awk '{print $4}' | grep -vE 'png|ogg' > out/list-$n.txt; javap -p -cp "$(cat cp.txt)" $(unzip -l $j | awk '{print $4}' | grep -E 'com/raiiiden.*class$' | sed 's/.class$//; s#/#.#g') > out/sig-$n.txt 2>&1; done
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb imagemagick ffmpeg pulseaudio fonts-dejavu-core libgl1-mesa-dri libglx-mesa0 x11-apps libopenal1 > /dev/null
+          export DISPLAY=:7 LIBGL_ALWAYS_SOFTWARE=1
+          Xvfb :7 -screen 0 1280x720x24 +extension GLX & sleep 2
+          run() {
+            [ $1 = upgrade ] || rm -rf run; rm -f run/testdone run/testlog.txt; (timeout 560 gradle runClient $XARGS > out/client-$1.txt 2>&1; echo "exit $?" >> out/client-$1.txt) &
+            for i in $(seq 1 112); do sleep 5; if [ -f run/testdone ] || grep -q '^exit' out/client-$1.txt; then break; fi; done
+            sleep 8; mkdir -p out/$1; cp run/*.mkv run/a.log run/b.log out/$1/ 2>/dev/null || true; cp -r run/crash-reports run/screenshots run/testlog.txt out/$1/ 2>/dev/null || true
+            tail -c 60000 out/client-$1.txt > out/c && mv out/c out/client-$1.txt
+          }
+          export ALSOFT_DRIVERS=null
+          export DEV_MODE=all
+          run none
       - name: Save results
         if: always()
         run: |

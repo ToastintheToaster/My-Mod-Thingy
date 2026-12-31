@@ -114,7 +114,7 @@ public final class LimbMenu {
     /** Left-click an empty spot to fit a prosthetic, right-click a fitted one to take it off. */
     @SubscribeEvent
     public static void onClick(ScreenEvent.MouseButtonPressed.Pre event) {
-        if (!(event.getScreen() instanceof HealthScreen screen) || screen.BGmode || event.getButton() > 1) return;
+        if (!(event.getScreen() instanceof HealthScreen screen) || screen instanceof BodyScreen || screen.BGmode || event.getButton() > 1) return;
         Player viewer = Minecraft.getInstance().player;
         Player target = ((HealthScreenAccessor) screen).injuryAdaptation$getTarget();
         Prosthetics.Holder data = target == null ? null : Prosthetics.data(target).orElse(null);

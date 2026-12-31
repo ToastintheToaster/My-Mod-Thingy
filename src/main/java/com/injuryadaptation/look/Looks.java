@@ -98,11 +98,7 @@ public final class Looks {
                 saved.putInt(limb.name(), state.bandage[i]);
                 saved.putBoolean(limb.name() + "Rag", state.dirty[i]);
             }
-            put(now, limb, Look.Sign.WOUND, (92 - health.getLimbSkinHealth(limb)) / 80);
-            put(now, limb, Look.Sign.BRUISE, (85 - health.getLimbMuscleHealth(limb)) / 75);
-            put(now, limb, Look.Sign.BLOOD, state.blood[i]);
-            put(now, limb, Look.Sign.BURN, Wounds.burn(health, limb) / 100);
-            put(now, limb, Look.Sign.FROST, Wounds.frostbite(health, limb) / 100);
+            wounds(now, limb, health, state);
             put(now, limb, state.dirty[i] ? Look.Sign.DIRTY_BANDAGE : Look.Sign.BANDAGE, state.bandage[i] / (float) BANDAGE_FADES);
         }
         player.getPersistentData().put(TAG, saved);
@@ -110,6 +106,29 @@ public final class Looks {
         if (Arrays.equals(now, state.sent) && (player.tickCount % 200 != 0 || new Look(now).isClean())) return;
         state.sent = now;
         Network.sendLook(player, new Look(now));
+    }
+
+    private static void wounds(byte[] into, Limb limb, PlayerHealthData health, State state) {
+        put(into, limb, Look.Sign.WOUND, (92 - health.getLimbSkinHealth(limb)) / 80);
+        put(into, limb, Look.Sign.BRUISE, (85 - health.getLimbMuscleHealth(limb)) / 75);
+        put(into, limb, Look.Sign.BLOOD, state.blood[limb.ordinal()]);
+        put(into, limb, Look.Sign.BURN, Wounds.burn(health, limb) / 100);
+        put(into, limb, Look.Sign.FROST, Wounds.frostbite(health, limb) / 100);
+    }
+
+    /** With whatever killed them. Their body keeps looking like this. */
+    public static Look atDeath(ServerPlayer player, PlayerHealthData health) {
+        State state = state(player);
+        byte[] now = state.sent.clone();
+        for (Limb limb : Limb.values()) {
+            float bleeding = health.getLimbBleedRate(limb) * PER_MINUTE;
+            if (bleeding > 0.05F) state.blood[limb.ordinal()] = Math.max(state.blood[limb.ordinal()], Math.min(1, 0.3F + bleeding * 0.4F));
+            if (!health.isAmputated(limb)) wounds(now, limb, health, state);
+        }
+        state.sent = now;
+        Look look = new Look(now);
+        Network.sendLook(player, look);
+        return look;
     }
 
     private static void put(byte[] into, Limb limb, Look.Sign sign, float amount) {

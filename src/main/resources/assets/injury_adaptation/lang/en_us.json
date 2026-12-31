@@ -140,5 +140,10 @@
   "gui.injury_adaptation.options.injuries": "Visible Injuries",
   "gui.injury_adaptation.options.injuries.text": "Wounds, blood and bandages on bodies.",
   "gui.injury_adaptation.options.flash": "White Flashes",
-  "gui.injury_adaptation.options.flash.text": "Turn this off if you are sensitive to flashing light."
+  "gui.injury_adaptation.options.flash.text": "Turn this off if you are sensitive to flashing light.",
+  "gui.injury_adaptation.body.dead": "Brain death. Can't be revived",
+  "gui.injury_adaptation.body.died": "%s, %s min ago",
+  "message.injury_adaptation.body.skeleton": "Only bones are left",
+  "message.injury_adaptation.body.unknown": "There's no telling what happened to this one",
+  "message.injury_adaptation.body.too_late": "Brain death. It's too late for a shock"
 }
