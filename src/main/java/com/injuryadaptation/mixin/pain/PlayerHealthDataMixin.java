@@ -106,7 +106,7 @@ public abstract class PlayerHealthDataMixin implements Prosthetics.Holder, Wound
 
     @Inject(method = "handleFallDamage", at = @At("HEAD"), cancellable = true)
     private void injuryAdaptation$landing(float damage, Player player, CallbackInfo ci) {
-        if (player instanceof ServerPlayer faller && Landing.takesOver(faller, damage)) ci.cancel();
+        if (player instanceof ServerPlayer faller && Landing.takesOver(faller)) ci.cancel();
     }
 
     @Inject(method = "updateTemperature", at = @At("RETURN"))

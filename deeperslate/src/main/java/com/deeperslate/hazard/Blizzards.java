@@ -127,7 +127,7 @@ public final class Blizzards {
         for (ServerPlayer player : level.players()) {
             if (player.isSpectator() || Depths.chill(player) <= 0) continue;
             if (storm.age % 3 == 0) settle(level, spot(player, level.random, 10));
-            if (storm.age % 8 == 0) CaveIns.shakeLoose(level, spot(player, level.random, 12), false);
+            if (storm.age % 4 == 0) CaveIns.shakeLoose(level, spot(player, level.random, 12), false);
             if (!ModList.get().isLoaded("injury_adaptation") && player.canFreeze() && !player.isCreative()) {
                 player.setTicksFrozen(Math.min(player.getTicksRequiredToFreeze() + 40, player.getTicksFrozen() + Math.round(4 * blowingOn(player))));
             }

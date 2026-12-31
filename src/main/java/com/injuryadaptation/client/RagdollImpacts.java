@@ -17,7 +17,7 @@ public final class RagdollImpacts {
     private RagdollImpacts() {}
 
     public static void register() {
-        RagdollifiedApi.addCollisionListener(RagdollImpacts::onCollision, Landing.HARMLESS);
+        RagdollifiedApi.addCollisionListener(RagdollImpacts::onCollision, Landing.NOTICED);
     }
 
     private static void onCollision(RagdollCollision hit) {

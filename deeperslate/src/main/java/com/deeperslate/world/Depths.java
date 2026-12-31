@@ -46,7 +46,7 @@ public final class Depths {
     /** How frightening the surroundings are, 0 to 1: a cave-in or a blizzard. Injury Adaptation calls this from 0.8.0 on. */
     public static float dread(Entity entity) {
         if (!(entity.level() instanceof ServerLevel level)) return 0;
-        return Math.max(CaveIns.isNear(level, entity.blockPosition()) ? 1 : 0, Blizzards.strength(level) * chill(entity) * 0.7F);
+        return Math.max(CaveIns.isNear(level, entity.blockPosition()) ? 1 : 0, Blizzards.strength(level) * chill(entity) * 0.5F);
     }
 
     // Superflat worlds also start at the lowest height, but have no layers.

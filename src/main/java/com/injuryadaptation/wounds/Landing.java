@@ -10,86 +10,128 @@ import java.util.WeakHashMap;
 import net.adinvas.prototype_pain.limbs.Limb;
 import net.adinvas.prototype_pain.limbs.PlayerHealthData;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 
 /** Falling while limp hurts whatever hits the ground, instead of always the legs. */
 public final class Landing {
     /** The parts a ragdoll is made of, in Ragdollified's order. */
     public enum Part { TORSO, HEAD, LEFT_LEG, RIGHT_LEG, LEFT_ARM, RIGHT_ARM }
 
-    /** Blocks a second. A fall of three blocks ends a little below this. */
-    public static final float HARMLESS = 9.0F;
+    /** Slower contacts than this, in blocks a second, are only the body rolling about. */
+    public static final float NOTICED = 3.5F;
+    /** Hitting something harmlessly fast, whatever the height: a wall, say. */
+    private static final float HARMLESS_SPEED = 9.0F;
     private static final float FASTEST = 45.0F;
     private static final float DAMAGE_PER_SPEED = 0.85F;
+    private static final float HARMLESS_FALL = 3.5F;
+    private static final float DAMAGE_PER_BLOCK = 0.8F;
+    private static final float MOST_DAMAGE = 40.0F;
     /** Everything that hits within this time belongs to one landing. */
     private static final int ONE_LANDING = 14;
-    /** How long to wait for the body to hit before treating it as an ordinary fall. */
-    private static final int PATIENCE = 12;
+    /** How long a body lies still before the fall counts as over. */
+    private static final int STILL = 7;
 
     private static final class State {
-        int since = -1000;
-        int lastHit = -1000;
-        float worst;
+        /** The highest point since the player last stood or lay somewhere. */
+        double top = Double.NaN;
+        double lastY;
+        int still;
+        int landingSince = -1000;
+        /** Damage of the whole landing, and how much of it has been dealt. */
+        float force;
         float dealt;
         final Set<Part> hit = EnumSet.noneOf(Part.class);
-        float waiting;
-        int waitingSince;
-        boolean letThrough;
     }
 
     private static final Map<ServerPlayer, State> STATES = new WeakHashMap<>();
 
     private Landing() {}
 
-    /** Prototype: Pain is about to hurt the legs. True to stop it, because the body tells better what was hit. */
-    public static boolean takesOver(ServerPlayer player, float damage) {
-        State state = STATES.computeIfAbsent(player, p -> new State());
-        if (state.letThrough || !Ragdolls.wasLimp(player)) return false;
-        if (player.tickCount - state.lastHit > PATIENCE) {
-            state.waiting = Math.max(state.waiting, damage);
-            state.waitingSince = player.tickCount;
-        }
-        return true;
+    private static State state(ServerPlayer player) {
+        return STATES.computeIfAbsent(player, p -> new State());
     }
 
+    /** Prototype: Pain is about to hurt the legs. True to stop it, because the body tells better what was hit. */
+    public static boolean takesOver(ServerPlayer player) {
+        return Config.LIMB_FALLS.get() && Ragdolls.wasLimp(player);
+    }
+
+    /** Every tick: remembers how far the player has fallen, and catches falls whose impact nobody reported. */
     public static void tick(ServerPlayer player) {
-        State state = STATES.get(player);
-        if (state == null || state.waiting <= 0 || player.tickCount - state.waitingSince < PATIENCE) return;
-        float damage = state.waiting;
-        state.waiting = 0;
-        state.letThrough = true;
-        try {
-            Wounds.health(player).ifPresent(health -> health.handleFallDamage(damage, player));
-        } finally {
-            state.letThrough = false;
+        State state = state(player);
+        double y = player.getY();
+        double moved = y - state.lastY;
+        state.lastY = y;
+        boolean limp = Ragdolls.wasLimp(player);
+        if (Double.isNaN(state.top) || Math.abs(moved) > 8 || !limp && player.onGround() || player.isInWater()
+                || player.isFallFlying() || player.getAbilities().flying || player.isPassenger()) {
+            state.top = y;
+            state.still = 0;
+            return;
         }
+        state.top = Math.max(state.top, y);
+        state.still = Math.abs(moved) < 0.08 ? state.still + 1 : 0;
+        if (!limp || state.still < STILL) return;
+        if (fallForce(player, state) > 0) {
+            // The body came down somewhere without a report: let chance decide.
+            Part[] parts = Part.values();
+            land(player, parts[player.getRandom().nextInt(parts.length)], fallForce(player, state));
+        }
+        state.top = y;
+    }
+
+    private static float fallForce(ServerPlayer player, State state) {
+        return (float) Math.max(0, state.top - player.getY() - HARMLESS_FALL) * DAMAGE_PER_BLOCK * softness(player);
+    }
+
+    private static float softness(ServerPlayer player) {
+        BlockState ground = player.level().getBlockState(player.getOnPos());
+        if (ground.is(Blocks.AIR)) ground = player.level().getBlockState(player.blockPosition().below());
+        if (ground.is(Blocks.SLIME_BLOCK)) return 0;
+        if (ground.is(Blocks.HAY_BLOCK) || ground.is(Blocks.HONEY_BLOCK) || ground.is(Blocks.POWDER_SNOW)) return 0.2F;
+        return ground.is(BlockTags.BEDS) || ground.is(BlockTags.WOOL) ? 0.5F : 1;
     }
 
     /** The player's own game saw this part of their limp body hit something. */
     public static void onImpact(ServerPlayer player, Part part, float speed) {
-        if (!Float.isFinite(speed) || speed <= HARMLESS || !Config.LIMB_FALLS.get() || !player.isAlive() || player.isCreative()
-                || player.isSpectator() || !Ragdolls.wasLimp(player)) return;
+        if (!Float.isFinite(speed) || speed < NOTICED || player.isInWater() || !Ragdolls.wasLimp(player)) return;
+        State state = state(player);
+        // In the middle of a fall an arm may brush a wall; that isn't the landing.
+        boolean stopping = player.getY() - state.lastY > -0.35 || lowOver(player);
+        float bySpeed = Math.max(0, Math.min(FASTEST, speed) - HARMLESS_SPEED) * DAMAGE_PER_SPEED;
+        land(player, part, stopping ? Math.max(bySpeed, fallForce(player, state)) : bySpeed);
+    }
+
+    private static boolean lowOver(ServerPlayer player) {
+        return !player.level().noCollision(player, player.getBoundingBox().move(0, -1.2, 0));
+    }
+
+    private static void land(ServerPlayer player, Part part, float force) {
+        if (!Config.LIMB_FALLS.get() || !player.isAlive() || player.isCreative() || player.isSpectator()) return;
         PlayerHealthData health = Wounds.health(player).orElse(null);
         if (health == null) return;
-        State state = STATES.computeIfAbsent(player, p -> new State());
+        State state = state(player);
         int now = player.tickCount;
-        if (now - state.since > ONE_LANDING) {
-            state.since = now;
-            state.worst = state.dealt = 0;
+        if (now - state.landingSince > ONE_LANDING || now < state.landingSince) {
+            if (force <= 0.2F) return;
+            state.landingSince = now;
+            state.force = state.dealt = 0;
             state.hit.clear();
         }
-        state.lastHit = now;
-        state.waiting = 0;
-        if (!state.hit.add(part)) return;
-        float force = (Math.min(FASTEST, speed) - HARMLESS) * DAMAGE_PER_SPEED;
-        state.worst = Math.max(state.worst, force);
-        // The first part takes most of it, the rest of the body shares what is left.
-        float share = Math.min(force * (state.dealt == 0 ? 0.8F : 0.4F), state.worst * 1.3F - state.dealt);
+        state.force = Math.min(MOST_DAMAGE, Math.max(state.force, force));
+        if (state.hit.contains(part)) return;
+        // What lands first takes most of it, the rest of the body shares what is left.
+        float share = Math.min(state.force * (state.hit.isEmpty() ? 0.75F : 0.25F), state.force * 1.25F - state.dealt);
         if (share <= 0.2F) return;
+        state.hit.add(part);
         state.dealt += share;
+        state.top = player.getY();
         hurt(player, health, part, share);
         Fear.startle(health, Math.min(15, share * 1.5F));
         Ragdolls.stayDown(player, 25 + (int) (share * 4));

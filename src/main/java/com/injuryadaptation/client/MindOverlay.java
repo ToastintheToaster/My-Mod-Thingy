@@ -57,6 +57,10 @@ public final class MindOverlay {
         // What is taken away: a little less red, so the edges turn a deep red.
         graphics.setColor(strength * 0.62F, strength, strength, 1);
         graphics.blit(VIGNETTE, 0, 0, -90, 0, 0, graphics.guiWidth(), graphics.guiHeight(), graphics.guiWidth(), graphics.guiHeight());
+        // And a soft red glow, which also shows in the dark.
+        RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
+        graphics.setColor(fear * (0.07F + 0.3F * pulse), 0, 0.01F * fear, 1);
+        graphics.blit(VIGNETTE, 0, 0, -90, 0, 0, graphics.guiWidth(), graphics.guiHeight(), graphics.guiWidth(), graphics.guiHeight());
         RenderSystem.depthMask(true);
         RenderSystem.enableDepthTest();
         graphics.setColor(1, 1, 1, 1);
