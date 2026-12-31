@@ -10,12 +10,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 
 /** Hard landings can knock things out of the player's hands. */
 public final class Fumbles {
     private static final float HARMLESS = 2.0F;
-    private static final float TOO_HARD = 9.0F;
+    private static final float TOO_HARD = 7.0F;
     private static final int ONE_FALL = 20;
     private static final Map<ServerPlayer, Integer> LAST = new WeakHashMap<>();
 
@@ -45,7 +46,13 @@ public final class Fumbles {
         ItemStack stack = slots.get(slot);
         slots.set(slot, ItemStack.EMPTY);
         player.stopUsingItem();
-        player.drop(stack, false, true);
+        ItemEntity item = player.drop(stack, false, true);
+        if (item == null) return;
+        // Skids away, so that the player doesn't pick it up again while lying there.
+        double way = player.getRandom().nextDouble() * Math.PI * 2;
+        double speed = 0.18 + Math.min(0.2, force * 0.012);
+        item.setDeltaMovement(Math.cos(way) * speed, 0.22, Math.sin(way) * speed);
+        item.setPickUpDelay(60);
     }
 
     private static float condition(ServerPlayer player, HumanoidArm side) {
