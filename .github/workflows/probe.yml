@@ -6,12 +6,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          mkdir w out; cd w
+          set +e; mkdir w out; cd w
           M=https://cursemaven.com/curse/maven
-          curl -sfLo r.jar $M/ragdollified-1417732/9437444/ragdollified-1417732-9437444.jar || echo norag
-          curl -sfLo etf.jar $M/entity-texture-features-fabric-568563/7930617/entity-texture-features-fabric-568563-7930617.jar || echo noetf
-          curl -sfLo emf.jar $M/entity-model-features-844662/7647252/entity-model-features-844662-7647252.jar || echo noemf
-          curl -sfLo pack.zip "https://edge.forgecdn.net/files/8317/421/Torturable%20Healthbars%202.4.3.zip" || echo nopack
+          curl -sfLo r.jar $M/ragdollified-1417732/9437444/ragdollified-1417732-9437444.jar || echo norag >> ../out/err.txt
+          curl -sfLo etf.jar $M/entity-texture-features-fabric-568563/7930617/entity-texture-features-fabric-568563-7930617.jar || echo noetf >> ../out/err.txt
+          curl -sfLo emf.jar $M/entity-model-features-844662/7647252/entity-model-features-844662-7647252.jar || echo noemf >> ../out/err.txt
+          curl -sfLo pack.zip "https://edge.forgecdn.net/files/8317/421/Torturable%20Healthbars%202.4.3.zip" || echo nopack >> ../out/err.txt
           ls -la > ../out/ls.txt
           unzip -l pack.zip | grep -iE 'zombie|pack|properties|jem|\.jpm' | awk '{print $4,$5,$6}' | head -150 > ../out/pack.txt
           unzip -p pack.zip '*zombie/zombie.properties' '*zombie*.properties' | head -80 > ../out/props.txt
