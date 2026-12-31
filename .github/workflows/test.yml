@@ -1,0 +1,45 @@
+name: Dev test
+on:
+  push:
+    branches: [dev]
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.8' }
+      - name: Build
+        run: mkdir -p out libs && gradle build -p deeperslate > out/build-deep.txt 2>&1; cp deeperslate/build/libs/*.jar libs/; cp libs/*.jar out/; (gradle build --stacktrace > out/build.txt 2>&1; echo "exit $?" >> out/build.txt; tail -1 out/build.txt | grep -q "exit 0")
+      - name: Run client with and without the mod
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb imagemagick ffmpeg pulseaudio fonts-dejavu-core libgl1-mesa-dri libglx-mesa0 x11-apps libopenal1 > /dev/null
+          export DISPLAY=:7 LIBGL_ALWAYS_SOFTWARE=1
+          Xvfb :7 -screen 0 1280x720x24 +extension GLX & sleep 2
+          run() {
+            [ $1 = upgrade ] || rm -rf run; rm -f run/testdone run/testlog.txt; (timeout 560 gradle runClient $XARGS > out/client-$1.txt 2>&1; echo "exit $?" >> out/client-$1.txt) &
+            for i in $(seq 1 112); do sleep 5; if [ -f run/testdone ] || grep -q '^exit' out/client-$1.txt; then break; fi; done
+            sleep 8; mkdir -p out/$1; cp run/*.mkv run/a.log run/b.log out/$1/ 2>/dev/null || true; cp -r run/crash-reports run/screenshots run/testlog.txt out/$1/ 2>/dev/null || true
+            tail -c 60000 out/client-$1.txt > out/c && mv out/c out/client-$1.txt
+          }
+          export ALSOFT_DRIVERS=null
+          export DEV_MODE=all PARCOOL=9415747
+          run all; pkill -f runClient || true; sleep 5
+          export DEV_MODE=v3 PARCOOL=7760589
+          run v3
+      - name: Save results
+        if: always()
+        run: |
+          cp build/libs/*.jar out/ || true
+          for f in out/deep/*.mkv; do ffmpeg -y -loglevel error -i $f -c:v libx264 -pix_fmt yuv420p -crf 14 -preset medium -c:a aac -b:a 192k ${f%.mkv}.mp4 && rm $f; done || true
+          ls -la out/deep || true
+          cd out && git init -q -b test-results
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Results for ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" test-results
