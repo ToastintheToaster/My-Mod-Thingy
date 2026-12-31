@@ -32,7 +32,6 @@ mixin {
 }
 
 repositories {
-    flatDir { dirs 'libs' }
     mavenCentral()
     maven {
         url = 'https://cursemaven.com'
@@ -43,27 +42,22 @@ repositories {
 configurations { bundled }
 
 dependencies {
-    minecraft 'net.minecraftforge:forge:1.20.1-47.4.23'
+    minecraft 'net.minecraftforge:forge:1.20.1-47.3.0'
     // Prototype: Pain 2.7.2. Used to compile and test; not packed into this mod's jar.
     implementation fg.deobf('curse.maven:prototype-pain-1333811:7393939')
     // Optional at runtime: only compiled against.
-<<<<<<< HEAD
     implementation fg.deobf('curse.maven:ragdollified-1417732:9437444')
     implementation fg.deobf('curse.maven:ragdollified-reactions-1693039:9413045')
-=======
-    compileOnly fg.deobf('curse.maven:ragdollified-1417732:9437444')
-    compileOnly fg.deobf('curse.maven:ragdollified-reactions-1693039:9413045')
->>>>>>> main
-    // Reads MP3 files (LGPL). Packed into the jar under its own package so it can't clash with another mod's copy.
-    minecraftLibrary('javazoom:jlayer:1.0.1') { transitive = false }
-    bundled('javazoom:jlayer:1.0.1') { transitive = false }
+    implementation fg.deobf('curse.maven:ragdollified-player-corpses-1663157:9603713')
     runtimeOnly fg.deobf('curse.maven:zarith-1720181:10047891')
     implementation fg.deobf('curse.maven:minecollapse-1306899:6769288')
     runtimeOnly fg.deobf('curse.maven:flintnpowder-1271448:6827896')
     runtimeOnly fg.deobf('curse.maven:geckolib-388172:5675221')
     implementation fg.deobf('local:deeperslate:0.5.0')
-    implementation fg.deobf('curse.maven:ragdollified-player-corpses-1663157:9603713')
     if (System.getenv('PARCOOL')) runtimeOnly fg.deobf('curse.maven:parcool-482378:' + System.getenv('PARCOOL'))
+    // Reads MP3 files (LGPL). Packed into the jar under its own package so it can't clash with another mod's copy.
+    minecraftLibrary('javazoom:jlayer:1.0.1') { transitive = false }
+    bundled('javazoom:jlayer:1.0.1') { transitive = false }
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 }
 
