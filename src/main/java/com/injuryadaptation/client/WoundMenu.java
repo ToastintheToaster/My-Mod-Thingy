@@ -47,9 +47,9 @@ public final class WoundMenu {
         event.addListener(Button.builder(Component.literal("\u266A"), b -> {
             if (!screen.BGmode) Minecraft.getInstance().setScreen(new SoundsScreen(screen));
         }).bounds(fits ? 260 : 130, fits ? 1 : 86, 16, 16).tooltip(Tooltip.create(Component.translatable("gui.injury_adaptation.sounds.open"))).build());
-        event.addListener(Button.builder(Component.literal(":O"), b -> {
+        event.addListener(Button.builder(Component.translatable("gui.injury_adaptation.faces.button"), b -> {
             if (!screen.BGmode) Minecraft.getInstance().setScreen(new FacesScreen(screen));
-        }).bounds(fits ? 278 : 148, fits ? 1 : 86, 16, 16).tooltip(Tooltip.create(Component.translatable("gui.injury_adaptation.faces.open"))).build());
+        }).bounds(fits ? 278 : 148, fits ? 1 : 86, 42, 16).tooltip(Tooltip.create(Component.translatable("gui.injury_adaptation.faces.open"))).build());
     }
 
     // Before the tooltips LimbMenu draws.

@@ -35,7 +35,7 @@ Everything builds into a single file: `injury_adaptation-0.10.0.jar`.
   head without a helmet damages the brain. Hay, wool, beds and slime soften it.
 - **Fear:** Paranoid, Scared, Panicked, Terrified. Darkness, monsters, danger and pain cause it; drugs, adrenaline and a failing
   body dull it. The heart races, the edges of the view throb, and the last two stages give Speed and a little adrenaline.
-- **Your own fear faces:** the `:O` button in the health menu opens a small paint screen for each stage. You can also add a PNG.
+- **Your own fear faces:** the `Faces` button in the health menu opens a small paint screen for each stage. You can also add a PNG.
   They are saved in `config/injury_adaptation/faces` and only you see them. Scared and Panicked eyes are purely white by default.
 - **Visible injuries:** wounds, bruises, burns, frostbite and blood show on the body where they are, bleeding players drip blood,
   and bandages stay visible for about eight minutes. Armor covers them, and water washes blood off.
