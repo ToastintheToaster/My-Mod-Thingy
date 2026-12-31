@@ -24,6 +24,7 @@ public final class WoundSkin {
         final ResourceLocation location;
         Look look;
         boolean slim;
+        boolean dead;
 
         Painted(Object id) {
             location = Minecraft.getInstance().getTextureManager().register(InjuryAdaptation.MOD_ID + "_wounds_" + (id instanceof UUID ? "" : "body_") + id.toString().replace('-', '_'), texture);
@@ -36,6 +37,7 @@ public final class WoundSkin {
     private static final Map<Object, Painted> SKINS = new HashMap<>();
 
     private static int face;
+    private static boolean subtle;
 
     private WoundSkin() {}
 
@@ -75,17 +77,19 @@ public final class WoundSkin {
     /** Null when there is nothing to see. */
     @Nullable
     public static ResourceLocation of(AbstractClientPlayer player) {
-        return of(player.getUUID(), LOOKS.get(player.getUUID()), player.getModelName().equals("slim"));
+        return of(player.getUUID(), LOOKS.get(player.getUUID()), player.getModelName().equals("slim"), !player.isAlive());
     }
 
-    /** The id is a player's UUID, or a number for a body. */
+    /** The id is a player's UUID, or a number for a body. The living show their injuries more subtly than the dead. */
     @Nullable
-    public static ResourceLocation of(Object id, @Nullable Look look, boolean slim) {
+    public static ResourceLocation of(Object id, @Nullable Look look, boolean slim, boolean dead) {
         if (look == null || look.isClean()) return null;
         Painted painted = SKINS.computeIfAbsent(id, Painted::new);
-        if (painted.look != look || painted.slim != slim) {
+        if (painted.look != look || painted.slim != slim || painted.dead != dead) {
             painted.look = look;
             painted.slim = slim;
+            painted.dead = dead;
+            subtle = !dead;
             // Everyone's face is hurt in different places.
             face = id.hashCode() & 0xFFFF;
             paint(painted.texture.getPixels(), look, slim);
@@ -136,32 +140,40 @@ public final class WoundSkin {
         float grain = hash(x, y, seed);
         int color = 0;
 
-        float bruise = look.get(limb, Sign.BRUISE);
-        if (bruise > 0 && blotch(x + 40, y, seed, 3.6F) < 0.18F + bruise * 0.42F) color = over(color, 0x4A2A52, 0.28F + bruise * 0.3F + grain * 0.08F);
+        // How much of it shows, and how strongly.
+        float spread = subtle ? 0.6F : 1;
+        float strength = subtle ? 0.68F : 1;
+
+        float bruise = shown(look.get(limb, Sign.BRUISE), 0.35F);
+        if (subtle) {
+            if (bruise > 0 && blotch(x + 40, y, seed, 3.6F) < 0.08F + bruise * 0.2F) color = over(color, 0x4A2A52, 0.08F + bruise * 0.14F);
+        } else if (bruise > 0 && blotch(x + 40, y, seed, 3.6F) < 0.18F + bruise * 0.42F) {
+            color = over(color, 0x4A2A52, 0.28F + bruise * 0.3F + grain * 0.08F);
+        }
 
         float frost = look.get(limb, Sign.FROST);
-        if (frost > 0 && blotch(x + 80, y, seed, 2.8F) < 0.2F + frost * 0.65F) {
+        if (frost > 0 && blotch(x + 80, y, seed, 2.8F) < (0.2F + frost * 0.65F) * spread) {
             // White at first; dead tissue turns black.
-            color = frost > 0.6F && blotch(x + 90, y, seed, 2.2F) < frost - 0.35F ? over(color, 0x1C2230, 0.8F) : over(color, 0xC4DCEC, 0.45F + grain * 0.2F);
+            color = frost > 0.6F && blotch(x + 90, y, seed, 2.2F) < frost - 0.35F ? over(color, 0x1C2230, 0.8F * strength) : over(color, 0xC4DCEC, (0.45F + grain * 0.2F) * strength);
         }
 
         float burn = look.get(limb, Sign.BURN);
         if (burn > 0) {
             float spot = blotch(x + 120, y, seed, 2.9F);
-            if (spot < 0.15F + burn * 0.6F) color = over(color, grain > 0.6F ? 0xC2553C : 0x9C3626, 0.6F + burn * 0.2F);
-            if (burn > 0.45F && spot < burn * 0.42F) color = over(color, grain > 0.5F ? 0x2A1814 : 0x3A221B, 0.88F);
+            if (spot < (0.15F + burn * 0.6F) * spread) color = over(color, grain > 0.6F ? 0xC2553C : 0x9C3626, (0.6F + burn * 0.2F) * strength);
+            if (burn > 0.45F && spot < burn * 0.42F * spread) color = over(color, grain > 0.5F ? 0x2A1814 : 0x3A221B, 0.88F * strength);
         }
 
-        float wound = look.get(limb, Sign.WOUND);
+        float wound = shown(look.get(limb, Sign.WOUND), 0.15F);
         if (wound > 0) {
-            float edge = 0.1F + wound * 0.42F;
-            if (patch < edge) color = over(color, grain > 0.72F ? 0xA8342E : 0x7C1616, 0.86F);
-            if (patch < edge * 0.62F) color = over(color, grain > 0.8F ? 0x8E2420 : 0x4A0B0C, 0.95F);
+            float edge = (0.1F + wound * 0.42F) * spread;
+            if (patch < edge) color = over(color, grain > 0.72F ? 0xA8342E : 0x7C1616, 0.86F * strength);
+            if (patch < edge * 0.62F) color = over(color, grain > 0.8F ? 0x8E2420 : 0x4A0B0C, 0.95F * strength);
         }
 
         float bandage = Math.max(look.get(limb, Sign.BANDAGE), look.get(limb, Sign.DIRTY_BANDAGE));
         boolean wrapped = bandage > 0 && isWrapped(limb, y, height);
-        float blood = look.get(limb, Sign.BLOOD);
+        float blood = look.get(limb, Sign.BLOOD) * spread;
         if (wrapped) {
             boolean rag = look.get(limb, Sign.DIRTY_BANDAGE) > 0;
             // Turns overlap at a slant.
@@ -176,9 +188,14 @@ public final class WoundSkin {
             float length = hash(x, 1, seed + 9) * (0.4F + blood) * height;
             float start = hash(x / 2, 2, seed + 3) * height * 0.5F;
             boolean streak = lane < blood * 0.62F && y >= start - 1 && y <= start + length;
-            if (streak || patch < blood * 0.3F) color = over(color, grain > 0.65F ? 0x9E1414 : 0x7A0C0C, 0.72F + grain * 0.2F);
+            if (streak || patch < blood * 0.3F) color = over(color, grain > 0.65F ? 0x9E1414 : 0x7A0C0C, (0.72F + grain * 0.2F) * strength);
         }
         return color;
+    }
+
+    /** Small injuries don't show on the living. */
+    private static float shown(float amount, float least) {
+        return subtle ? Math.max(0, (amount - least) / (1 - least)) : amount;
     }
 
     private static boolean isWrapped(Limb limb, int y, int height) {

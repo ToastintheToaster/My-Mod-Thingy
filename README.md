@@ -2,7 +2,7 @@
 
 A separate add-on that requires Prototype: Pain (built against 2.7.2). Contains none of its code or art.
 
-Everything builds into a single file: `injury_adaptation-0.12.0.jar`.
+Everything builds into a single file: `injury_adaptation-0.12.1.jar`.
 
 ## Features
 
@@ -38,7 +38,7 @@ Everything builds into a single file: `injury_adaptation-0.12.0.jar`.
 - **Your own fear faces:** the `Faces` button in the health menu opens a small paint screen for each stage. You can also add a PNG.
   They are saved in `config/injury_adaptation/faces` and only you see them. Scared and Panicked eyes are purely white by default.
 - **Visible injuries:** wounds, bruises, burns, frostbite and blood show on the body where they are, bleeding players drip blood,
-  and bandages stay visible for about eight minutes. Armor covers them, and water washes blood off.
+  and bandages stay visible for about eight minutes. They are subtle on the living and stronger on the dead. Armor covers them, and water washes blood off.
 - **Bodies:** with Ragdollified, limp bodies keep their wounds, blood and bandages. With Ragdollified Player Corpses so do corpses, and the
   medical check key works on them. They are brain dead, so nothing revives them.
 - **Climbing rope:** two rows of wool, string, wool with an iron ingot on top. 12 uses, 16 blocks a piece. Use throws it, sneak + use lets
