@@ -155,6 +155,11 @@ public class DevTest {
     static void press() { run(() -> ds().mouseClicked(mc.screen.width / 2 + 14 + 80, mc.screen.height / 2 + 6 - 56 + 75, 0)); }
     static void blood(float v) { server(() -> data().setBloodVolume(v)); }
     static void minigame(String n) { run(() -> mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND)); pause(6); run(() -> log(n + " screen " + mc.screen.getClass().getSimpleName())); drag(0, -1); drag(1, 1); shot(n + "_ready"); press(); pause(60); shot(n + "_charging"); hs(n + " charging"); for (int k = 0; k < 14; k++) { pause(4); int kk = k; run(() -> { if (kk == 13) log("waited"); }); } pause(20); shot(n + "_after"); hs(n + " after"); run(() -> mc.screen.onClose()); pause(3); run(() -> mc.setScreen(null)); }
+    static void moodles() {
+        cmd("gamemode creative"); go(0, 200, 0, 3); pause(80); cmd("time set noon"); cmd("fill -10 199 -10 10 199 10 stone"); cmd("tp @s 0.5 200 0.5 0 0"); pause(40); heal(); cmd("gamemode survival"); cmd("gamerule lastStandChance 0"); pause(20);
+        float[] f = {.1F, .3F, .6F, .9F, 1}; for (int k = 0; k < 5; k++) { float v = f[k]; for (int n = 0; n < 3; n++) { server(() -> { data().setBloodVolume(2.95F); data().setOxygen(100); com.injuryadaptation.heart.Heart.setFibrillation(data(), v); }); fearTo(97); pause(3); } shot("mood_" + k); }
+        heal(); pause(30); fearTo(97); pause(4); shot("mood_5"); fearTo(97); pause(5); shot("mood_6"); fearTo(97); pause(5); shot("mood_7");
+    }
     static void heart() {
         cmd("gamemode creative"); go(0, 200, 0, 3); pause(80); cmd("time set noon"); cmd("fill -10 199 -10 10 199 10 stone"); cmd("tp @s 0.5 200 0.5 0 0"); pause(40); heal(); cmd("gamemode survival"); cmd("gamerule lastStandChance 0"); cmd("clear @s"); cmd("give @s injury_adaptation:defibrillator"); cmd("give @s redstone 5"); pause(20);
         sync(() -> log("recipe " + sp().getServer().getRecipeManager().byKey(new net.minecraft.resources.ResourceLocation("injury_adaptation:defibrillator")).isPresent())); run(() -> mc.setScreen(new net.adinvas.prototype_pain.client.gui.HealthScreen(mc.player.getUUID()))); pause(10); shot("menu_ok"); run(() -> mc.screen.onClose());
@@ -217,7 +222,7 @@ public class DevTest {
     }
     static void deep() {
         run(() -> { mc.getWindow().setWindowed(960, 540); mc.options.renderDistance().set(5); mc.options.hideGui = false; });
-        if (System.getenv("PARCOOL") != null) parcool(); if (MODE.equals("all")) heart();
+        if (System.getenv("PARCOOL") != null) parcool(); if (MODE.equals("all")) moodles();
     }
     static void loadLoad() {}
     static net.minecraft.world.entity.decoration.ArmorStand cam;
