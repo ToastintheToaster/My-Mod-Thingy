@@ -17,6 +17,7 @@ public final class Config {
 
     public static final ForgeConfigSpec.IntValue BLIZZARD_MINUTES;
     public static final ForgeConfigSpec.DoubleValue HAZARDS;
+    public static final ForgeConfigSpec.DoubleValue CRATES;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -37,6 +38,7 @@ public final class Config {
         BLIZZARD_MINUTES = c.comment("Minutes spent in the frozen layer, on average, between blizzards. 0 for never.")
                 .defineInRange("blizzardMinutes", 25, 0, 10000);
         HAZARDS = c.comment("How much gas and thin ice new chunks get, compared to normal. 0 for none.").defineInRange("gasAndThinIce", 1.0, 0.0, 1.0);
+        CRATES = c.comment("How many supply crates new chunks get, compared to normal. 0 for none.").defineInRange("supplyCrates", 1.0, 0.0, 1.0);
         COMMON = c.build();
     }
 

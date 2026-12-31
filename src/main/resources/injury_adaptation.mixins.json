@@ -24,6 +24,7 @@
   ],
   "client": [
     "GuiMixin",
+    "SoundEngineMixin",
     "HumanoidModelMixin",
     "PlayerRendererMixin",
     "pain.MoodleMixin",

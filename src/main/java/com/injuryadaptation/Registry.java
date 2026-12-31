@@ -51,6 +51,9 @@ public final class Registry {
     public static final RegistryObject<DefibrillatorItem> DEFIBRILLATOR = ITEMS.register("defibrillator",
             () -> new DefibrillatorItem(new Item.Properties().durability(DefibrillatorItem.CHARGES).setNoRepair()));
 
+    public static final RegistryObject<com.injuryadaptation.fnp.ArmedPillagerEgg> ARMED_PILLAGER_EGG = ITEMS.register("armed_pillager_spawn_egg",
+            () -> new com.injuryadaptation.fnp.ArmedPillagerEgg(new Item.Properties()));
+
     private static final DeferredRegister<ParticleType<?>> PARTICLES =
             DeferredRegister.create(ForgeRegistries.PARTICLE_TYPES, InjuryAdaptation.MOD_ID);
     public static final RegistryObject<SimpleParticleType> BLOOD_DROP = PARTICLES.register("blood_drop", () -> new SimpleParticleType(false));
@@ -77,6 +80,7 @@ public final class Registry {
             event.accept(ROPE);
             event.accept(DEFIBRILLATOR);
         }
+        if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) com.injuryadaptation.fnp.ArmedPillagerEgg.all().forEach(event::accept);
     }
 
     private Registry() {}

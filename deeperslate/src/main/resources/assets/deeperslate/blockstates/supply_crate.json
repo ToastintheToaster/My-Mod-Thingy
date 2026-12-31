@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "cracks=0": {
+   "model": "deeperslate:block/supply_crate_0"
+  },
+  "cracks=1": {
+   "model": "deeperslate:block/supply_crate_1"
+  },
+  "cracks=2": {
+   "model": "deeperslate:block/supply_crate_2"
+  },
+  "cracks=3": {
+   "model": "deeperslate:block/supply_crate_3"
+  }
+ }
+}

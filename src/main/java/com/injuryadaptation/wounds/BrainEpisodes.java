@@ -6,6 +6,7 @@ import com.injuryadaptation.PainBridge;
 import com.injuryadaptation.compat.Ragdolls;
 import java.util.Map;
 import java.util.WeakHashMap;
+import net.minecraft.Util;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -17,7 +18,9 @@ public final class BrainEpisodes {
         /** The view goes white, then comes back in big blurry pixels, with an eerie sound. */
         FLASH,
         /** The view shakes harder and harder until the body gives out. */
-        COLLAPSE
+        COLLAPSE,
+        /** The things the player carries trade places. */
+        SCRAMBLE
     }
 
     private static final class State {
@@ -50,7 +53,8 @@ public final class BrainEpisodes {
         // Every four minutes or so at first, about once a minute when it is really bad.
         double chance = (1 / 240.0 + (DAMAGED - brain) / DAMAGED / 60.0) * Config.BRAIN_EPISODE_RATE.get();
         if (player.getRandom().nextDouble() < chance) {
-            start(player, player.getRandom().nextFloat() < 0.55F ? Kind.FLASH : Kind.COLLAPSE);
+            float roll = player.getRandom().nextFloat();
+            start(player, roll < 0.4F ? Kind.FLASH : roll < 0.7F ? Kind.COLLAPSE : Kind.SCRAMBLE);
         }
     }
 
@@ -58,7 +62,16 @@ public final class BrainEpisodes {
         State state = STATES.computeIfAbsent(player, p -> new State());
         state.nextAllowed = player.tickCount + REST;
         if (kind == Kind.COLLAPSE) state.collapseAt = player.tickCount + SHAKE_TICKS;
+        if (kind == Kind.SCRAMBLE) scramble(player);
         Network.sendEpisode(player, kind);
+    }
+
+    /** Armor and the offhand stay where they are. */
+    private static void scramble(ServerPlayer player) {
+        player.stopUsingItem();
+        Util.shuffle(player.getInventory().items, player.getRandom());
+        player.getInventory().setChanged();
+        player.containerMenu.broadcastChanges();
     }
 
     public static void forget(Player player) {

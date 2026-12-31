@@ -21,6 +21,7 @@ public final class Config {
     public static final ForgeConfigSpec.IntValue RAGDOLL_COOLDOWN;
     public static final ForgeConfigSpec.DoubleValue RAGDOLL_FALL_DAMAGE;
     public static final ForgeConfigSpec.BooleanValue LIMB_FALLS;
+    public static final ForgeConfigSpec.BooleanValue FALLS_DROP_ITEMS;
     public static final ForgeConfigSpec.DoubleValue FEAR;
     public static final ForgeConfigSpec.BooleanValue BLOOD_DRIPS;
     public static final ForgeConfigSpec.IntValue FIBRILLATION_SECONDS;
@@ -85,6 +86,9 @@ public final class Config {
         LIMB_FALLS = b
                 .comment("Long falls make you tumble, and hurt the part of the body that lands first. Needs the same mods as ragdolls.")
                 .define("fallsHurtWhatLands", true);
+        FALLS_DROP_ITEMS = b
+                .comment("Hard falls can knock held items out of the hands, more easily with an injured arm.")
+                .define("fallsDropItems", true);
         FEAR = b
                 .comment("How easily you get frightened. 0 turns fear off.")
                 .defineInRange("fear", 1.0, 0.0, 5.0);

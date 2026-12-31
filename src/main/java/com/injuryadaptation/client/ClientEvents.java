@@ -1,5 +1,9 @@
 package com.injuryadaptation.client;
 
+import com.injuryadaptation.Registry;
+import com.injuryadaptation.fnp.ArmedPillagerEgg;
+import net.minecraftforge.client.event.RegisterColorHandlersEvent;
+import net.minecraftforge.common.MinecraftForge;
 import com.injuryadaptation.InjuryAdaptation;
 import com.injuryadaptation.Network;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -65,8 +69,16 @@ public final class ClientEvents {
             event.enqueueWork(() -> {
                 MoodleController.registerMoodle(new FearMoodle());
                 MoodleController.registerMoodle(new HeartMoodle());
-                if (ModList.get().isLoaded("ragdollified")) RagdollImpacts.register();
+                if (ModList.get().isLoaded("ragdollified")) {
+                    RagdollImpacts.register();
+                    if (ModList.get().isLoaded("entity_model_features")) MinecraftForge.EVENT_BUS.register(PackBodies.class);
+                }
             });
+        }
+
+        @SubscribeEvent
+        public static void onItemColors(RegisterColorHandlersEvent.Item event) {
+            event.register(ArmedPillagerEgg::color, Registry.ARMED_PILLAGER_EGG.get());
         }
 
         private ModBus() {}

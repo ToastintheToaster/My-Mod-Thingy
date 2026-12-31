@@ -5,7 +5,8 @@
   "deeperslate:gravel",
   "deeperslate:spikes",
   "deeperslate:hazards",
-  "deeperslate:frost"
+  "deeperslate:frost",
+  "deeperslate:crates"
  ],
  "step": "top_layer_modification"
 }

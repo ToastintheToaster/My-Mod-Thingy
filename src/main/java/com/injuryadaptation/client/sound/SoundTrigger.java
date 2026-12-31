@@ -27,8 +27,9 @@ public enum SoundTrigger {
     ADRENALINE(h -> h.getAdrenaline() > 65, h -> h.getAdrenaline() > 25),
     INFECTION(h -> h.getMaxInfection() > 50, h -> h.getMaxInfection() > 40),
     WITHDRAWAL(h -> h.getNetOpiodids() < -20, h -> h.getNetOpiodids() < -12),
-    FEAR(h -> Fear.stage(h).ordinal() >= 2, h -> Fear.stage(h).ordinal() >= 1),
-    BROKEN_BONE(null, null);
+    FEAR(h -> Fear.stage(h).ordinal() >= 2, h -> Fear.stage(h).ordinal() >= 1);
+
+    private static final java.util.Set<SoundTrigger> BLEEDING = java.util.EnumSet.of(LARGE_BLOOD_LOSS, BLOOD_LOSS, HEAVY_BLEEDING);
 
     @Nullable private final Predicate<PlayerHealthData> starts;
     @Nullable private final Predicate<PlayerHealthData> continues;
@@ -47,6 +48,11 @@ public enum SoundTrigger {
     boolean applies(PlayerHealthData health, boolean alreadyActive) {
         Predicate<PlayerHealthData> test = alreadyActive ? continues : starts;
         return test != null && test.test(health);
+    }
+
+    /** Sounds for bleeding play along with whatever else is wrong. */
+    boolean isBleeding() {
+        return BLEEDING.contains(this);
     }
 
     public String id() {
