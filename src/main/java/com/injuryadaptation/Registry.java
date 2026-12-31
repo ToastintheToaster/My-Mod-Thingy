@@ -6,6 +6,8 @@ import com.injuryadaptation.prosthetic.WoodenProstheticRecipe;
 import com.injuryadaptation.rope.RopeEntity;
 import com.injuryadaptation.rope.RopeItem;
 import com.injuryadaptation.rope.ThrownRope;
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -45,7 +47,12 @@ public final class Registry {
             () -> EntityType.Builder.<ThrownRope>of(ThrownRope::new, MobCategory.MISC).sized(0.25F, 0.25F)
                     .clientTrackingRange(4).updateInterval(2).build("thrown_rope"));
 
+    private static final DeferredRegister<ParticleType<?>> PARTICLES =
+            DeferredRegister.create(ForgeRegistries.PARTICLE_TYPES, InjuryAdaptation.MOD_ID);
+    public static final RegistryObject<SimpleParticleType> BLOOD_DROP = PARTICLES.register("blood_drop", () -> new SimpleParticleType(false));
+
     static void register(IEventBus modBus) {
+        PARTICLES.register(modBus);
         ENTITIES.register(modBus);
         ITEMS.register(modBus);
         RECIPES.register(modBus);

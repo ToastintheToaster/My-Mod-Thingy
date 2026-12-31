@@ -35,6 +35,15 @@ Everything builds into a single file: `injury_adaptation-0.9.0.jar`.
   head without a helmet damages the brain. Hay, wool, beds and slime soften it.
 - **Fear:** Paranoid, Scared, Panicked, Terrified. Darkness, monsters, danger and pain cause it; drugs, adrenaline and a failing
   body dull it. The heart races, the edges of the view throb, and the last two stages give Speed and a little adrenaline.
+- **Your own fear faces:** the `:O` button in the health menu opens a small paint screen for each stage. You can also add a PNG.
+  They are saved in `config/injury_adaptation/faces` and only you see them. Scared and Panicked eyes are purely white by default.
+- **Visible injuries:** wounds, bruises, burns, frostbite and blood show on the body where they are, bleeding players drip blood,
+  and bandages stay visible for about eight minutes. Armor covers them, and water washes blood off.
+- **Climbing rope:** two rows of wool, string, wool with an iron ingot on top. 12 uses, 16 blocks a piece. Use throws it, sneak + use lets
+  it down over an edge, using it on a rope adds 16 blocks (up to 64), sneak + use on a rope takes it back. Jump at a rope to grab it;
+  forward and back climb, left and right swing, jump leaps off, sneak lets go. Damage can knock you off.
+- **Moodles** shake with their severity; the worst ones float up and down and trail a red ribbon.
+- **ParCool** 3.4 and 4.0: its landing roll keeps you on your feet and isn't interrupted by the tumbling.
 - **Adrenaline:** surprise hits and explosions release it, and it keeps you from passing out. Someone knocked out by a blast
   wakes up full of it.
 - **Passed out:** a circle shows brain health and heartbeat. It turns red and closes in as the brain dies. Holding the
@@ -88,6 +97,7 @@ Everything builds into a single file: `injury_adaptation-0.9.0.jar`.
 
 MIT
 - `fear`: 1.0, 0 turns it off
+- `bloodDrips`: true
 - `fallsHurtWhatLands`: true
 - `brainEpisodeRate`: 1.0, 0 turns the brain damage episodes off
 - `whiteFlash` (client config): turn off if bright flashes bother you
