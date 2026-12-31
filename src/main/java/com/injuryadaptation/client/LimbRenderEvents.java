@@ -68,6 +68,11 @@ public final class LimbRenderEvents {
             event.registerEntityRenderer(Registry.THROWN_ROPE.get(), ThrownItemRenderer::new);
         }
 
+        @SubscribeEvent
+        public static void onParticles(net.minecraftforge.client.event.RegisterParticleProvidersEvent event) {
+            event.registerSpriteSet(Registry.BLOOD_DROP.get(), BloodDrop.Provider::new);
+        }
+
         private ModBus() {}
     }
 

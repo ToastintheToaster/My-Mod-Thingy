@@ -2,6 +2,7 @@ package com.injuryadaptation.look;
 
 import com.injuryadaptation.Config;
 import com.injuryadaptation.Network;
+import com.injuryadaptation.Registry;
 import com.injuryadaptation.prosthetic.Prosthetics;
 import com.injuryadaptation.wounds.Wounds;
 import java.util.Arrays;
@@ -9,7 +10,6 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import net.adinvas.prototype_pain.limbs.Limb;
 import net.adinvas.prototype_pain.limbs.PlayerHealthData;
-import net.adinvas.prototype_pain.visual.particles.ModParticles;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -138,7 +138,7 @@ public final class Looks {
             if (player.getRandom().nextFloat() >= chance) continue;
             Vec3 at = where(player, limb);
             int drops = 1 + (int) Math.min(3, bleeding * 1.2F);
-            player.serverLevel().sendParticles(ModParticles.BLOOD_PARTICLE.get(), at.x, at.y, at.z, drops, 0.07, 0.05, 0.07, 0);
+            player.serverLevel().sendParticles(Registry.BLOOD_DROP.get(), at.x, at.y, at.z, drops, 0.07, 0.05, 0.07, 0);
         }
     }
 
