@@ -60,15 +60,15 @@ public final class MoodleMotion {
         float height = RIBBON * (0.8F + 0.2F * (float) Math.sin(time * 2.1 + own));
         float flash = 0.5F + 0.5F * (float) Math.sin(time * 5.2 + own);
         float light = 0.8F + 0.55F * flash;
-        float strength = 0.4F + 0.6F * flash;
+        float strength = 0.55F + 0.6F * flash;
         var pose = graphics.pose();
         for (int row = 0; row < RIBBON; row++) {
             float fade = (float) Math.pow(1 - row / (float) RIBBON, 1.25) * strength;
             pose.pushPose();
             pose.translate(middle, bottom - (row + 1) * height / RIBBON, 0);
             pose.scale(1, height / RIBBON, 1);
-            strip(graphics, -HALF + 1, HALF - 1, shade(red, green, blue, light, fade * 0.72F));
-            int hem = shade(red, green, blue, light * 0.55F, fade * 0.9F);
+            strip(graphics, -HALF + 1, HALF - 1, shade(red, green, blue, light, fade * 0.95F));
+            int hem = shade(red, green, blue, light * 0.55F, fade * 1.1F);
             strip(graphics, -HALF, -HALF + 1, hem);
             strip(graphics, HALF - 1, HALF, hem);
             pose.popPose();
