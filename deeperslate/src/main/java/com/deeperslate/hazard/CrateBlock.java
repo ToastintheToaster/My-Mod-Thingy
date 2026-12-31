@@ -132,10 +132,14 @@ public class CrateBlock extends Block {
 
     /** Vials and kits keep their contents in the stack, and Prototype: Pain has a method that fills new ones. */
     private static void fill(ItemStack stack) {
-        try {
-            stack.getItem().getClass().getMethod("setupDefaults", ItemStack.class).invoke(stack.getItem(), stack);
-        } catch (ReflectiveOperationException e) {
-            // Nothing to fill.
+        // Bottles and dressings call it differently, and so do versions of the mod.
+        for (String name : new String[] {"setupDefault", "setupDefaults"}) {
+            try {
+                stack.getItem().getClass().getMethod(name, ItemStack.class).invoke(stack.getItem(), stack);
+                break;
+            } catch (ReflectiveOperationException e) {
+                // Nothing to fill, or the other name.
+            }
         }
         stack.setCount(Math.min(stack.getCount(), stack.getMaxStackSize()));
     }
