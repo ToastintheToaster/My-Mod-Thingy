@@ -11,14 +11,20 @@ import net.minecraftforge.fml.ModList;
 /** The third cave layer of the Deeperslate mod, when it is installed. */
 public final class FrozenLayer {
     private static final float COLD = 18.0F;
-    private static final MethodHandle CHILL = find();
+    private static final MethodHandle CHILL = find("chill");
+    /** Both only from Deeperslate 0.5.0 on. */
+    private static final MethodHandle STORM = find("storm");
+    private static final MethodHandle DREAD = find("dread");
+    /** Degrees a minute that the worst blizzard takes from an unprotected body. */
+    private static final float STORM_COLD = 4.5F;
+    private static final float COLDEST_BODY = 24.0F;
 
     private FrozenLayer() {}
 
-    private static MethodHandle find() {
+    private static MethodHandle find(String name) {
         if (!ModList.get().isLoaded("deeperslate")) return null;
         try {
-            return MethodHandles.publicLookup().findStatic(Class.forName("com.deeperslate.world.Depths"), "chill",
+            return MethodHandles.publicLookup().findStatic(Class.forName("com.deeperslate.world.Depths"), name,
                     MethodType.methodType(float.class, Entity.class));
         } catch (ReflectiveOperationException e) {
             return null;
@@ -34,5 +40,31 @@ public final class FrozenLayer {
         } catch (Throwable e) {
             return ambient;
         }
+    }
+
+    private static float ask(MethodHandle question, Player player) {
+        if (question == null) return 0;
+        try {
+            return (float) question.invoke((Entity) player);
+        } catch (Throwable e) {
+            return 0;
+        }
+    }
+
+    public static boolean isDeep(Player player) {
+        return ask(CHILL, player) > 0;
+    }
+
+    public static float dread(Player player) {
+        return ask(DREAD, player);
+    }
+
+    /** Body temperature after another tick in the wind. Clothes slow it down, a fire nearby stops it. */
+    public static float blizzard(Player player, float body, float insulation) {
+        if (player.isCreative() || player.isSpectator() || body <= COLDEST_BODY) return body;
+        float storm = ask(STORM, player);
+        if (storm <= 0.3F || HeatSources.warmth(player) >= 5) return body;
+        float kept = Mth.clamp(insulation * 0.05F, 0, 0.75F);
+        return Math.max(COLDEST_BODY, body - STORM_COLD / 1200 * storm * (1 - kept));
     }
 }

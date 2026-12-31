@@ -5,6 +5,7 @@ import com.injuryadaptation.prosthetic.Prosthetics;
 import com.injuryadaptation.client.BrainEffects;
 import com.injuryadaptation.wounds.Amputation;
 import com.injuryadaptation.wounds.BrainEpisodes;
+import com.injuryadaptation.wounds.Landing;
 import java.util.Optional;
 import java.util.function.Supplier;
 import net.adinvas.prototype_pain.limbs.Limb;
@@ -25,7 +26,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class Network {
-    private static final String VERSION = "5";
+    private static final String VERSION = "6";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(InjuryAdaptation.MOD_ID, "main"),
             () -> VERSION, VERSION::equals, VERSION::equals);
@@ -44,6 +45,9 @@ public final class Network {
 
     /** A brain damage episode starts on this player's screen. */
     public record Episode(BrainEpisodes.Kind kind) {}
+
+    /** Part of the sender's own ragdoll hit something, in blocks a second. */
+    public record Impact(Landing.Part part, float speed) {}
 
     public static void register() {
         CHANNEL.registerMessage(0, SwitchHandRequest.class,
@@ -79,6 +83,17 @@ public final class Network {
                     ctx.get().setPacketHandled(true);
                 },
                 Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(6, Impact.class,
+                (msg, buf) -> buf.writeEnum(msg.part).writeFloat(msg.speed),
+                buf -> new Impact(buf.readEnum(Landing.Part.class), buf.readFloat()),
+                (msg, ctx) -> {
+                    ctx.get().enqueueWork(() -> {
+                        ServerPlayer player = ctx.get().getSender();
+                        if (player != null) Landing.onImpact(player, msg.part, msg.speed);
+                    });
+                    ctx.get().setPacketHandled(true);
+                },
+                Optional.of(NetworkDirection.PLAY_TO_SERVER));
     }
 
     private static void handleSwitchRequest(SwitchHandRequest msg, Supplier<NetworkEvent.Context> ctx) {
@@ -170,6 +185,10 @@ public final class Network {
 
     public static void sendProgressTo(ServerPlayer player, BlockPos pos, float progress) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new BlockProgress(pos, progress));
+    }
+
+    public static void sendImpact(Landing.Part part, float speed) {
+        CHANNEL.sendToServer(new Impact(part, speed));
     }
 
     private Network() {}

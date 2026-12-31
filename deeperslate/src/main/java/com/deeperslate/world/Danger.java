@@ -4,7 +4,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 
-/** Which parts of the bottom layer are dangerous ground: patches a hundred blocks or so across, full of hazards. */
+/**
+ * Patches a hundred blocks or so across where the ground is unstable, the only places with cave-ins.
+ * In the bottom layer they are also full of hazards.
+ */
 public final class Danger {
     private static final double WIDTH = 150;
     private static final double HEIGHT = 70;
@@ -17,7 +20,10 @@ public final class Danger {
     private Danger() {}
 
     public static boolean isDangerous(long seed, BlockPos pos) {
-        if (pos.getY() >= Depths.COLD_TOP) return false;
+        return pos.getY() < Depths.COLD_TOP && isUnstable(seed, pos);
+    }
+
+    public static boolean isUnstable(long seed, BlockPos pos) {
         Map now = map;
         if (now == null || now.seed != seed) map = now = new Map(seed, new SimplexNoise(new LegacyRandomSource(seed ^ 0x6A5DEE9L)));
         return now.noise.getValue(pos.getX() / WIDTH, pos.getY() / HEIGHT, pos.getZ() / WIDTH) > THRESHOLD;

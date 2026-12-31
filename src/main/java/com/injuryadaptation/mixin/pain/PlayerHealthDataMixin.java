@@ -1,10 +1,14 @@
 package com.injuryadaptation.mixin.pain;
 
 import com.injuryadaptation.burnt.BurntSmoke;
+import com.injuryadaptation.mind.Adrenaline;
+import com.injuryadaptation.mind.Fear;
+import com.injuryadaptation.mind.Mind;
 import com.injuryadaptation.prosthetic.ProstheticItem;
 import com.injuryadaptation.prosthetic.Prosthetics;
 import com.injuryadaptation.temperature.FrozenLayer;
 import com.injuryadaptation.temperature.HeatSources;
+import com.injuryadaptation.wounds.Landing;
 import com.injuryadaptation.wounds.Wounds;
 import java.util.Arrays;
 import java.util.EnumMap;
@@ -30,7 +34,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** Stores fitted prosthetics and makes a fitted limb behave as a working one that can't be injured. */
 @Mixin(value = PlayerHealthData.class, remap = false)
-public abstract class PlayerHealthDataMixin implements Prosthetics.Holder, Wounds.Holder {
+public abstract class PlayerHealthDataMixin implements Prosthetics.Holder, Wounds.Holder, Mind {
     @Unique
     private static final String INJURY_ADAPTATION$TAG = "InjuryAdaptationProsthetics";
 
@@ -55,6 +59,60 @@ public abstract class PlayerHealthDataMixin implements Prosthetics.Holder, Wound
     @Shadow private boolean isBreathing;
     @Shadow private float temperature;
     @Shadow float envTemp;
+    @Shadow private float BPM;
+    @Shadow private float contiousness;
+    @Shadow private float contiousnessCap;
+
+    @Unique
+    private float injuryAdaptation$fear;
+
+    /** Consciousness at the end of the last tick, before anything hit the player. */
+    @Unique
+    private float injuryAdaptation$awake = 100;
+
+    @Unique
+    private boolean injuryAdaptation$blasted;
+
+    @Override
+    public float injuryAdaptation$fear() {
+        return injuryAdaptation$fear;
+    }
+
+    @Override
+    public void injuryAdaptation$setFear(float fear) {
+        injuryAdaptation$fear = fear;
+    }
+
+    @Override
+    public void injuryAdaptation$knockOut() {
+        injuryAdaptation$blasted = true;
+    }
+
+    // Adrenaline keeps those who are still awake from passing out, unless a blast did it.
+    @Inject(method = "recalculateConsciousness", at = @At("RETURN"))
+    private void injuryAdaptation$holdOn(CallbackInfo ci) {
+        if (injuryAdaptation$awake > Adrenaline.PASSED_OUT && !injuryAdaptation$blasted) {
+            float least = Math.min(contiousnessCap, Adrenaline.holdsOn((PlayerHealthData) (Object) this));
+            if (contiousness < least) contiousness = least;
+        }
+        injuryAdaptation$blasted = false;
+        injuryAdaptation$awake = contiousness;
+    }
+
+    @Inject(method = "calculateBPM", at = @At("RETURN"))
+    private void injuryAdaptation$racingHeart(CallbackInfo ci) {
+        if (BPM > 0) BPM = Math.min(200, BPM + Fear.stage((PlayerHealthData) (Object) this).heartRate);
+    }
+
+    @Inject(method = "handleFallDamage", at = @At("HEAD"), cancellable = true)
+    private void injuryAdaptation$landing(float damage, Player player, CallbackInfo ci) {
+        if (player instanceof ServerPlayer faller && Landing.takesOver(faller, damage)) ci.cancel();
+    }
+
+    @Inject(method = "updateTemperature", at = @At("RETURN"))
+    private void injuryAdaptation$blizzard(Player player, CallbackInfo ci) {
+        temperature = FrozenLayer.blizzard(player, temperature, ThermalArmorHandler.getArmorInsulation(player));
+    }
 
     @Shadow
     private LimbStatistics ensureLimb(Limb limb) {
@@ -182,12 +240,15 @@ public abstract class PlayerHealthDataMixin implements Prosthetics.Holder, Wound
     private void injuryAdaptation$copyWounds(PlayerHealthData other, CallbackInfo ci) {
         System.arraycopy(((Wounds.Holder) other).injuryAdaptation$burns(), 0, injuryAdaptation$burns, 0, injuryAdaptation$burns.length);
         System.arraycopy(((Wounds.Holder) other).injuryAdaptation$frostbite(), 0, injuryAdaptation$frostbite, 0, injuryAdaptation$frostbite.length);
+        injuryAdaptation$fear = ((Mind) other).injuryAdaptation$fear();
     }
 
     @Inject(method = "resetToDefaults", at = @At("RETURN"))
     private void injuryAdaptation$clearWounds(CallbackInfo ci) {
         Arrays.fill(injuryAdaptation$burns, 0);
         Arrays.fill(injuryAdaptation$frostbite, 0);
+        injuryAdaptation$fear = 0;
+        injuryAdaptation$awake = 100;
     }
 
     // Insulation slows every temperature change; without this, warm clothes would keep a freezing player cold.
@@ -210,10 +271,12 @@ public abstract class PlayerHealthDataMixin implements Prosthetics.Holder, Wound
             if (injuryAdaptation$frostbite[limb.ordinal()] > 0) wounds.putFloat("Frost" + limb.name(), injuryAdaptation$frostbite[limb.ordinal()]);
         }
         tag.put(INJURY_ADAPTATION$WOUNDS, wounds);
+        tag.putFloat("InjuryAdaptationFear", injuryAdaptation$fear);
     }
 
     @Inject(method = "deserializeNBT", at = @At("HEAD"))
     private void injuryAdaptation$load(CompoundTag tag, CallbackInfo ci) {
+        if (tag.contains("InjuryAdaptationFear")) injuryAdaptation$fear = tag.getFloat("InjuryAdaptationFear");
         if (tag.contains(INJURY_ADAPTATION$WOUNDS)) {
             CompoundTag wounds = tag.getCompound(INJURY_ADAPTATION$WOUNDS);
             for (Limb limb : Limb.values()) {

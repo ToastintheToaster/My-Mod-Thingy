@@ -3,16 +3,20 @@ package com.injuryadaptation;
 import com.injuryadaptation.burnt.BurntSmoke;
 import com.injuryadaptation.compat.CaveGas;
 import com.injuryadaptation.compat.Ragdolls;
+import com.injuryadaptation.mind.Adrenaline;
+import com.injuryadaptation.mind.Fear;
 import com.injuryadaptation.prosthetic.Prosthetics;
 import com.injuryadaptation.temperature.Insulation;
 import com.injuryadaptation.wounds.BrainEpisodes;
 import com.injuryadaptation.wounds.HeadBlow;
+import com.injuryadaptation.wounds.Landing;
 import com.injuryadaptation.wounds.Wounds;
 import net.adinvas.prototype_pain.limbs.Limb;
 import net.adinvas.prototype_pain.limbs.ThermalArmorHandler;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.TagsUpdatedEvent;
 import net.minecraftforge.event.TickEvent;
@@ -91,6 +95,9 @@ public final class CommonEvents {
         if (event.phase == TickEvent.Phase.END && event.player instanceof ServerPlayer player) {
             BrainEpisodes.tick(player);
             Ragdolls.tick(player);
+            Landing.tick(player);
+            Adrenaline.tick(player);
+            if (player.tickCount % 20 == 0 && player.isAlive()) Fear.tick(player);
         }
     }
 
@@ -99,6 +106,7 @@ public final class CommonEvents {
     public static void onHurt(LivingHurtEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         Ragdolls.onHurt(player, event.getSource(), event.getAmount());
+        Adrenaline.onHurt(player, event.getSource(), event.getAmount());
         if (event.getSource().is(DamageTypeTags.DAMAGES_HELMET)) event.setAmount(HeadBlow.hit(player, event.getAmount()));
         if (event.getSource().is(DamageTypeTags.IS_FREEZING)) {
             Wounds.health(player).ifPresent(health -> {
@@ -112,6 +120,7 @@ public final class CommonEvents {
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         Ragdolls.forget(event.getEntity());
         BrainEpisodes.forget(event.getEntity());
+        Adrenaline.forget(event.getEntity());
     }
 
     /** Smoke already takes the player's oxygen, so BURNT's own choking damage would count it twice. */
@@ -119,6 +128,11 @@ public final class CommonEvents {
     public static void onAttack(LivingAttackEvent event) {
         if (event.getEntity() instanceof ServerPlayer && event.getSource().is(BurntSmoke.SMOKE_DAMAGE)
                 && Config.SMOKE_BLOCKS_BREATHING.get()) {
+            event.setCanceled(true);
+        }
+        // A limp body hitting a wall is already counted by the part that hit it.
+        if (event.getEntity() instanceof ServerPlayer player && event.getSource().is(DamageTypes.FLY_INTO_WALL)
+                && Config.LIMB_FALLS.get() && Ragdolls.wasLimp(player)) {
             event.setCanceled(true);
         }
     }

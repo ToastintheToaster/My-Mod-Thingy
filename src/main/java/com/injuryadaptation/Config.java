@@ -20,6 +20,8 @@ public final class Config {
     public static final ForgeConfigSpec.DoubleValue RAGDOLL_DAMAGE;
     public static final ForgeConfigSpec.IntValue RAGDOLL_COOLDOWN;
     public static final ForgeConfigSpec.DoubleValue RAGDOLL_FALL_DAMAGE;
+    public static final ForgeConfigSpec.BooleanValue LIMB_FALLS;
+    public static final ForgeConfigSpec.DoubleValue FEAR;
     public static final ForgeConfigSpec.IntValue WOOD_STRENGTH;
     public static final ForgeConfigSpec.IntValue IRON_STRENGTH;
     public static final ForgeConfigSpec.IntValue NETHERITE_STRENGTH;
@@ -77,6 +79,12 @@ public final class Config {
         RAGDOLL_FALL_DAMAGE = b
                 .comment("Fall damage that knocks you over.")
                 .defineInRange("ragdollFallDamage", 3.0, 0.5, 100.0);
+        LIMB_FALLS = b
+                .comment("Long falls make you tumble, and hurt the part of the body that lands first. Needs the same mods as ragdolls.")
+                .define("fallsHurtWhatLands", true);
+        FEAR = b
+                .comment("How easily you get frightened. 0 turns fear off.")
+                .defineInRange("fear", 1.0, 0.0, 5.0);
         SPEC = b.build();
     }
 

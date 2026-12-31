@@ -2,6 +2,7 @@ package com.deeperslate.client;
 
 import com.deeperslate.Config;
 import com.deeperslate.Deeperslate;
+import com.deeperslate.hazard.CaveIns;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -11,7 +12,7 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** The ground trembling during a cave-in: builds up, holds, and dies down. */
+/** The ground trembling: barely at first, worse through the warning, hard during the cave-in itself. */
 @Mod.EventBusSubscriber(modid = Deeperslate.ID, value = Dist.CLIENT)
 public final class Shaking {
     private static final RandomSource RANDOM = RandomSource.create();
@@ -40,7 +41,9 @@ public final class Shaking {
         oldRoll = roll;
         float now = 0;
         if (age >= 0 && mc.level != null && ++age < length) {
-            now = strength * Mth.clamp(Math.min(age, length - age) / (float) FADE, 0, 1) * Config.SHAKE.get().floatValue();
+            float level = age < CaveIns.WARNING ? 0.04F + 0.26F * Mth.square(age / (float) CaveIns.WARNING)
+                    : Math.min(1, 0.3F + (age - CaveIns.WARNING) / 30.0F);
+            now = strength * Math.min(level, (length - age) / (float) FADE) * Config.SHAKE.get().floatValue();
         } else {
             age = -1;
         }

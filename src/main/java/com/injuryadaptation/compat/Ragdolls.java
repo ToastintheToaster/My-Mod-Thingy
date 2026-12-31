@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.CombatRules;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -30,6 +31,8 @@ public final class Ragdolls {
         int nextTry;
         boolean ours;
         Vec3 launch = Vec3.ZERO;
+        int lastLimp = Integer.MIN_VALUE / 2;
+        Vec3 lastPosition;
     }
 
     private static final Map<Player, State> STATES = new WeakHashMap<>();
@@ -60,7 +63,7 @@ public final class Ragdolls {
         int now = player.tickCount;
 
         if (source.is(DamageTypeTags.IS_FALL)) {
-            if (amount >= Config.RAGDOLL_FALL_DAMAGE.get()) goLimp(player, state, SHORT + (int) (amount * 4), source, amount);
+            if (amount >= Config.RAGDOLL_FALL_DAMAGE.get() && !wasLimp(player)) goLimp(player, state, SHORT + (int) (amount * 4), source, amount);
             return;
         }
         // Something heavy landing on you always knocks you over.
@@ -90,6 +93,30 @@ public final class Ragdolls {
         return true;
     }
 
+    /** Limp now, or a moment ago. */
+    public static boolean wasLimp(ServerPlayer player) {
+        State state = STATES.get(player);
+        return state != null && player.tickCount - state.lastLimp < 15;
+    }
+
+    /** Keeps someone who has just hit the ground lying there. */
+    public static void stayDown(ServerPlayer player, int ticks) {
+        State state = STATES.get(player);
+        if (state != null) state.limpUntil = Math.max(state.limpUntil, player.tickCount + Math.min(LONGEST, ticks));
+    }
+
+    /** Long falls make the body tumble, so it can land on any side. */
+    private static void tumble(ServerPlayer player, State state) {
+        Vec3 now = player.position();
+        Vec3 moved = state.lastPosition == null ? Vec3.ZERO : now.subtract(state.lastPosition);
+        state.lastPosition = now;
+        if (!Config.LIMB_FALLS.get() || player.fallDistance < Config.RAGDOLL_FALL_DAMAGE.get() + 3 || player.onGround() || player.isCreative()
+                || player.isFallFlying() || player.isInWater() || player.getAbilities().flying || player.isPassenger()
+                || player.hasEffect(MobEffects.SLOW_FALLING) || moved.y > -0.3 || moved.lengthSqr() > 25) return;
+        if (player.tickCount >= state.limpUntil) state.launch = moved.scale(20);
+        state.limpUntil = Math.max(state.limpUntil, player.tickCount + SHORT);
+    }
+
     private static void goLimp(ServerPlayer player, State state, int ticks, DamageSource source, float damage) {
         state.limpUntil = Math.max(state.limpUntil, player.tickCount + Math.min(LONGEST, ticks));
         Vec3 push = Vec3.ZERO;
@@ -106,11 +133,13 @@ public final class Ragdolls {
         State state = STATES.get(player);
         boolean unconscious = player.isAlive() && !player.isCreative() && PainBridge.isUnconscious(player);
         if (state == null) {
-            if (!unconscious) return;
+            if (!unconscious && player.fallDistance < 1) return;
             state = new State();
             STATES.put(player, state);
         }
         boolean limp = ReactionsBridge.isRagdolled(player);
+        if (limp) state.lastLimp = player.tickCount;
+        tumble(player, state);
         // Conscious and pressed the get-up key: let them.
         if (state.ours && !limp && !unconscious) {
             state.ours = false;

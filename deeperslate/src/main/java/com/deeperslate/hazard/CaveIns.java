@@ -4,6 +4,7 @@ import com.deeperslate.Config;
 import com.deeperslate.Deeperslate;
 import com.deeperslate.Network;
 import com.deeperslate.compat.Supports;
+import com.deeperslate.world.Danger;
 import com.deeperslate.world.Depths;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,14 +41,16 @@ import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** Caves that shake and drop rocks: now and then on their own, and sometimes after an explosion. */
+/** Caves in unstable areas that shake and drop rocks: rarely on their own, and sometimes after an explosion. */
 @Mod.EventBusSubscriber(modid = Deeperslate.ID)
 public final class CaveIns {
     /** Rock that belongs to a cave, so houses and mines lined with planks don't come down. */
     private static final TagKey<Block> CAVE_ROCK = TagKey.create(Registries.BLOCK, new ResourceLocation(Deeperslate.ID, "cave_rock"));
 
-    /** Shaking only, so there is time to run. */
-    private static final int WARNING = 50;
+    /** Half a minute of rumbling and creaking that gets worse, so there is time to run. */
+    public static final int WARNING = 600;
+    /** After a cave-in, a player is safe from another one starting on its own for this long. */
+    private static final int REST = 20 * 60 * 10;
     private static final int SHORTEST = 200;
     private static final int LONGEST = 320;
     private static final int RADIUS = 11;
@@ -60,7 +63,9 @@ public final class CaveIns {
 
     private static final class CaveIn {
         final BlockPos centre;
+        /** Including the warning. */
         final int length;
+        int nextRumble;
         int age;
 
         CaveIn(BlockPos centre, int length) {
@@ -71,17 +76,28 @@ public final class CaveIns {
 
     private static final Map<ServerLevel, List<CaveIn>> ACTIVE = new WeakHashMap<>();
 
+    private static final Map<ServerPlayer, Long> LAST = new WeakHashMap<>();
+
     private CaveIns() {}
+
+    /** Whether a cave-in, or the rumbling before it, can be felt here. */
+    public static boolean isNear(ServerLevel level, BlockPos pos) {
+        List<CaveIn> active = ACTIVE.get(level);
+        if (active == null) return false;
+        for (CaveIn caveIn : active) if (caveIn.centre.closerThan(pos, FELT_WITHIN)) return true;
+        return false;
+    }
 
     public static boolean start(ServerLevel level, BlockPos centre) {
         List<CaveIn> active = ACTIVE.computeIfAbsent(level, l -> new ArrayList<>());
         for (CaveIn other : active) {
             if (other.centre.closerThan(centre, APART)) return false;
         }
-        CaveIn caveIn = new CaveIn(centre.immutable(), SHORTEST + level.random.nextInt(LONGEST - SHORTEST));
+        CaveIn caveIn = new CaveIn(centre.immutable(), WARNING + SHORTEST + level.random.nextInt(LONGEST - SHORTEST));
         active.add(caveIn);
         for (ServerPlayer player : level.players()) {
             double distance = Math.sqrt(player.distanceToSqr(centre.getCenter()));
+            if (distance < FELT_WITHIN) LAST.put(player, level.getGameTime());
             if (distance < FELT_WITHIN) Network.shake(player, (float) (1 - distance / FELT_WITHIN * 0.7), caveIn.length);
         }
         return true;
@@ -99,15 +115,23 @@ public final class CaveIns {
     private static void tick(ServerLevel level, CaveIn caveIn) {
         RandomSource random = level.random;
         int age = caveIn.age++;
-        if (age % 22 == 0) {
-            level.playSound(null, caveIn.centre, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.BLOCKS, 1.6F, 0.5F);
-            level.playSound(null, caveIn.centre, SoundEvents.DEEPSLATE_BREAK, SoundSource.BLOCKS, 3.0F, 0.5F);
+        float worse = Math.min(1, age / (float) WARNING);
+        if (age >= caveIn.nextRumble) {
+            // From one far rumble every six seconds to one a second.
+            caveIn.nextRumble = age + (int) (120 - 98 * worse) + random.nextInt(8);
+            level.playSound(null, caveIn.centre, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.BLOCKS, 0.7F + 1.3F * worse, 0.5F);
+            level.playSound(null, caveIn.centre, SoundEvents.DEEPSLATE_BREAK, SoundSource.BLOCKS, 1.5F + 2 * worse, 0.5F);
+            if (random.nextInt(2) == 0) creak(level, around(caveIn.centre, random), 1 + worse);
         }
-        if (age % 2 == 0) trickle(level, around(caveIn.centre, random));
+        if (random.nextFloat() < 0.08F + 0.42F * worse * worse) trickle(level, around(caveIn.centre, random));
         if (age < WARNING || age > caveIn.length - 30) return;
         if (age % 4 == 0) dropRock(level, caveIn, nearSomeone(level, caveIn.centre, random));
         if (age % 6 == 0) dropRock(level, caveIn, around(caveIn.centre, random));
         for (int i = 0; i < 4; i++) shakeLoose(level, around(caveIn.centre, random));
+    }
+
+    private static void creak(ServerLevel level, BlockPos at, float volume) {
+        level.playSound(null, at, level.random.nextBoolean() ? SoundEvents.GRAVEL_FALL : SoundEvents.DEEPSLATE_PLACE, SoundSource.BLOCKS, volume, 0.5F);
     }
 
     private static BlockPos around(BlockPos centre, RandomSource random) {
@@ -156,10 +180,14 @@ public final class CaveIns {
 
     /** Real blocks that were barely holding on: gravel in the roof, stalactites, stalagmites. */
     private static void shakeLoose(ServerLevel level, BlockPos from) {
+        shakeLoose(level, from, true);
+    }
+
+    static void shakeLoose(ServerLevel level, BlockPos from, boolean gravelToo) {
         BlockPos roof = roof(level, from);
         if (roof != null && !Supports.holds(level, roof)) {
             BlockState state = level.getBlockState(roof);
-            if (state.getBlock() instanceof FallingBlock && !state.is(BlockTags.ANVIL)) {
+            if (gravelToo && state.getBlock() instanceof FallingBlock && !state.is(BlockTags.ANVIL)) {
                 FallingBlockEntity.fall(level, roof, state).setHurtsEntities(HeavyGravelBlock.DAMAGE_PER_BLOCK, HeavyGravelBlock.MOST_DAMAGE);
             } else if (SpikeBlock.isHanging(state)) {
                 BlockPos top = roof;
@@ -189,29 +217,40 @@ public final class CaveIns {
         return false;
     }
 
+    private static boolean isUnstable(ServerLevel level, BlockPos pos) {
+        return Danger.isUnstable(level.getSeed(), pos) && inCave(level, pos);
+    }
+
     @SubscribeEvent
     public static void onExplosion(ExplosionEvent.Detonate event) {
         if (!(event.getLevel() instanceof ServerLevel level) || !Config.CAVE_INS.get()) return;
         Entity source = event.getExplosion().getDirectSourceEntity();
         if (!(source instanceof Creeper || source instanceof PrimedTnt || source instanceof MinecartTNT)) return;
         BlockPos at = BlockPos.containing(event.getExplosion().getPosition()).above();
-        if (level.random.nextDouble() < Config.EXPLOSION_CHANCE.get() && inCave(level, at)) start(level, at);
+        if (level.random.nextDouble() < Config.EXPLOSION_CHANCE.get() && isUnstable(level, at)) start(level, at);
     }
 
     static void afterGas(ServerLevel level, BlockPos at) {
-        if (Config.CAVE_INS.get() && level.random.nextDouble() < Config.GAS_CAVE_IN_CHANCE.get() && inCave(level, at)) start(level, at);
+        if (Config.CAVE_INS.get() && level.random.nextDouble() < Config.EXPLOSION_CHANCE.get() && isUnstable(level, at)) start(level, at);
     }
 
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player) || player.tickCount % 20 != 0) return;
-        int minutes = Config.RANDOM_MINUTES.get();
-        if (!Config.CAVE_INS.get() || minutes == 0 || player.isCreative() || player.isSpectator()) return;
-        // The deeper, the less stable.
-        double chance = 1.0 / (minutes * 60) * (player.getY() < Depths.COLD_TOP ? 1.5 : 1);
-        if (player.getRandom().nextDouble() < chance && inCave(player.serverLevel(), player.blockPosition().above())) {
-            start(player.serverLevel(), player.blockPosition().above());
+        if (!Config.CAVE_INS.get() || player.isCreative() || player.isSpectator()) return;
+        ServerLevel level = player.serverLevel();
+        BlockPos at = player.blockPosition().above();
+        if (!isUnstable(level, at)) return;
+        // The rock gives itself away now and then.
+        if (player.getRandom().nextInt(25) == 0) {
+            BlockPos spot = around(at, player.getRandom());
+            creak(level, spot, 0.8F);
+            for (int i = 0; i < 4; i++) trickle(level, around(at, player.getRandom()));
         }
+        int minutes = Config.RANDOM_MINUTES.get();
+        Long last = LAST.get(player);
+        if (minutes == 0 || last != null && level.getGameTime() - last < REST) return;
+        if (player.getRandom().nextDouble() < 1.0 / (minutes * 60)) start(level, at);
     }
 
     @SubscribeEvent

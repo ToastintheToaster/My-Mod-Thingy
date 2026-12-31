@@ -12,6 +12,9 @@ import net.minecraftforge.event.level.ChunkEvent;
 import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.adinvas.prototype_pain.client.moodles.MoodleController;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import org.lwjgl.glfw.GLFW;
 
 @Mod.EventBusSubscriber(modid = InjuryAdaptation.MOD_ID, value = Dist.CLIENT)
@@ -46,6 +49,14 @@ public final class ClientEvents {
         @SubscribeEvent
         public static void onRegisterKeys(RegisterKeyMappingsEvent event) {
             event.register(SWITCH_HAND);
+        }
+
+        @SubscribeEvent
+        public static void onSetup(FMLClientSetupEvent event) {
+            event.enqueueWork(() -> {
+                MoodleController.registerMoodle(new FearMoodle());
+                if (ModList.get().isLoaded("ragdollified")) RagdollImpacts.register();
+            });
         }
 
         private ModBus() {}

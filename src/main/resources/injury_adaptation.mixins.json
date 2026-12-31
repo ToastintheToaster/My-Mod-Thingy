@@ -24,7 +24,8 @@
     "HumanoidArmorLayerMixin",
     "pain.HealthScreenAccessor",
     "SkeletonModelMixin",
-    "pain.HealthInfoBoxMixin"
+    "pain.HealthInfoBoxMixin",
+    "pain.PassedOutOverlayMixin"
   ],
   "injectors": {
     "defaultRequire": 1

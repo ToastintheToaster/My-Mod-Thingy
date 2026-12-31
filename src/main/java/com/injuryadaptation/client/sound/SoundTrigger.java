@@ -1,5 +1,6 @@
 package com.injuryadaptation.client.sound;
 
+import com.injuryadaptation.mind.Fear;
 import java.util.Locale;
 import java.util.function.Predicate;
 import net.adinvas.prototype_pain.limbs.PlayerHealthData;
@@ -13,10 +14,20 @@ public enum SoundTrigger {
     BRAIN_FLASH(null, null),
     BRAIN_DEATH(h -> h.getBrainHealth() < 30, h -> h.getBrainHealth() < 35),
     LOW_OXYGEN(h -> h.getOxygen() < 40, h -> h.getOxygen() < 55),
+    OVERDOSE(h -> h.getNetOpiodids() > 90, h -> h.getNetOpiodids() > 75),
+    LARGE_BLOOD_LOSS(h -> h.getBloodVolume() < 2.8F, h -> h.getBloodVolume() < 3.0F),
+    SHOCK(h -> h.getShock() > 0.5F, h -> h.getShock() > 0.35F),
     UNCONSCIOUS(h -> h.getContiousness() <= 10, h -> h.getContiousness() <= 15),
     BLOOD_LOSS(h -> h.getBloodVolume() < 3.5F, h -> h.getBloodVolume() < 3.8F),
+    HEAVY_BLEEDING(h -> h.getCombinedBleed() * 1200 > 0.8F, h -> h.getCombinedBleed() * 1200 > 0.5F),
+    HEATSTROKE(h -> h.getTemperature() > 40, h -> h.getTemperature() > 39.3F),
     INTENSE_PAIN(h -> h.getTotalPain() > 75, h -> h.getTotalPain() > 55),
     FREEZING(h -> h.getTemperature() < 33, h -> h.getTemperature() < 34),
+    TERROR(h -> Fear.stage(h).ordinal() >= 4, h -> Fear.stage(h).ordinal() >= 3),
+    ADRENALINE(h -> h.getAdrenaline() > 65, h -> h.getAdrenaline() > 25),
+    INFECTION(h -> h.getMaxInfection() > 50, h -> h.getMaxInfection() > 40),
+    WITHDRAWAL(h -> h.getNetOpiodids() < -20, h -> h.getNetOpiodids() < -12),
+    FEAR(h -> Fear.stage(h).ordinal() >= 2, h -> Fear.stage(h).ordinal() >= 1),
     BROKEN_BONE(null, null);
 
     @Nullable private final Predicate<PlayerHealthData> starts;
