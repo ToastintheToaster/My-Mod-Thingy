@@ -1,0 +1,23 @@
+name: Probe
+on: {push: {branches: [probe]}}
+permissions: {contents: write}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          mkdir w out; cd w
+          M=https://cursemaven.com/curse/maven
+          curl -sfLo r.jar $M/ragdollified-1417732/9437444/ragdollified-1417732-9437444.jar || echo norag
+          curl -sfLo etf.jar $M/entity-texture-features-fabric-568563/7930617/entity-texture-features-fabric-568563-7930617.jar || echo noetf
+          curl -sfLo emf.jar $M/entity-model-features-844662/7647252/entity-model-features-844662-7647252.jar || echo noemf
+          curl -sfLo pack.zip "https://edge.forgecdn.net/files/8317/421/Torturable%20Healthbars%202.4.3.zip" || echo nopack
+          ls -la > ../out/ls.txt
+          unzip -l pack.zip | grep -iE 'zombie|pack|properties|jem|\.jpm' | awk '{print $4,$5,$6}' | head -150 > ../out/pack.txt
+          unzip -p pack.zip '*zombie/zombie.properties' '*zombie*.properties' | head -80 > ../out/props.txt
+          mkdir p; cd p; unzip -qo ../pack.zip || true; cat pack.mcmeta > ../../out/mcmeta.txt; find . -iname 'zombie*.jem' | head -5 | while read f; do echo "== $f"; head -c 1500 "$f"; done > ../../out/jem.txt; cd ..
+          mkdir r; cd r; unzip -qo ../r.jar; find . -name '*.class' | sort > ../../out/classes.txt
+          for c in $(find . -path '*client*' -name '*Render*.class') ; do echo "=== $c"; javap -p "$c"; done > ../../out/sig.txt
+          for c in $(find . -path '*client*' -name '*Render*.class' -o -name 'ClientRagdoll.class' -o -path '*mixin*' -name '*.class'); do echo "=== $c"; javap -p -c "$c" | grep -E '^  [a-z].*\(|Method|InterfaceMethod' | sed -E 's/^ +[0-9]+: (invoke[a-z]+) +#[0-9]+(, +[0-9]+)? +\/\/ /    /'; done > ../../out/calls.txt
+          cd ..; mkdir e; cd e; unzip -qo ../etf.jar; javap -p -cp . traben.entity_texture_features.features.ETFRenderContext > ../../out/etfctx.txt; unzip -p ../emf.jar META-INF/mods.toml > ../../out/emf.toml; javap -p -cp . traben.entity_texture_features.features.state.ETFEntityRenderState >> ../../out/etfctx.txt; find . -iname '*mixin*.class' >> ../../out/etfctx.txt
+          cd ../../out; git init -qb x; git config user.name b; git config user.email b@b; git add .; git commit -qm probe; git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" x:test-results
