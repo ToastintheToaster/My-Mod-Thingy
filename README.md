@@ -17,6 +17,7 @@ Everything builds into a single file: `injury_adaptation-0.13.0.jar`.
   iron ingot, glass, iron nugget makes a syringe. Both start empty.
 - **Flint'N'Powder (optional, 1.0.0):** dispensers fire all its bullets, using one gunpowder from the
   dispenser per shot. Some skeletons, strays and pillagers carry its guns and reload after every shot.
+  The creative spawn egg tab has a pillager for each of its guns.
 - **BURNT (optional):** its smoke stops you breathing, like water. Gas masks protect.
 - **Heat:** campfires, lit furnaces, fire, lava, torches and switched-on modded heaters warm cold surroundings.
   Add blocks with the `injury_adaptation:heat_sources` block tag.
@@ -27,12 +28,16 @@ Everything builds into a single file: `injury_adaptation-0.13.0.jar`.
   below 30 C. A limb with 30% or less recovers by itself; more than that needs a fire or treatment. Heat packs treat frostbite, ice packs treat burns, and
   bruise kits and relief cream treat both.
 - **Brain damage:** below 80% brain health, the screen sometimes flashes white and turns pixelated with a cave noise
-  (replaceable in the sound menu), or shakes before you collapse.
+  (replaceable in the sound menu), shakes before you collapse, or mixes up the inventory (not armor or the offhand).
 - **Muscle only:** only muscle health decides whether a hand can hold things, and how fast you swing and mine.
   Prototype: Pain itself limits muscle to 50 while a limb is broken or dislocated.
 - **Cave gas (Deeperslate mod):** stops breathing, hurts chest and head, and damages the chest. Breathing masks protect.
 - **Falls:** with Ragdollified, long falls make you tumble, and the part that lands first takes the damage. Landing on your
   head without a helmet damages the brain. Hay, wool, beds and slime soften it.
+- **Dropping things:** hard falls can knock held items out of the hands, more easily with an injured arm.
+- **Bows and crossbows:** can't be drawn with a broken arm or hand. With a hand at 100% frostbite the arrow barely flies and a finger breaks.
+- **Hotbar static:** the frames around the held items turn red and noisy with the damage of the hand holding them, and static covers
+  the hotbar as consciousness fades.
 - **Fear:** Paranoid, Scared, Panicked, Terrified. Darkness, monsters, danger and pain cause it; drugs, adrenaline and a failing
   body dull it. The heart races, the edges of the view throb, and the last two stages give Speed and a little adrenaline.
 - **Your own fear faces:** the `Faces` button in the health menu opens a small paint screen for each stage. You can also add a PNG.
@@ -63,9 +68,12 @@ Everything builds into a single file: `injury_adaptation-0.13.0.jar`.
   give-up key (K) still works.
 - **Falling blocks:** hit the head hard and knock you down. A helmet helps a little.
 - **Amputation:** drag a sword onto an arm, hand, leg or foot in the health menu, then move it side to side.
-- **Your own sounds:** the note button in the health menu. MP3 or OGG, kept in `config/injury_adaptation/sounds`.
+- **Your own sounds:** the note button in the health menu. MP3 or OGG, kept in `config/injury_adaptation/sounds`. Sounds for bleeding
+  play along with all others. Minecraft's own music fades out meanwhile, and during strong pain (`Options` in the health menu).
 - **Ragdollified + Ragdollified Reactions (optional):** heavy hits (15 s cooldown), falls, explosions and passing out
   make you go limp. Ragdolls lack missing limbs, and cut-off arms and legs drop to the ground.
+- **Resource packs on ragdolls:** with Entity Texture and Entity Model Features, dead and limp mobs keep the pack's model and its
+  layers, such as the wounds of Torturable Healthbars.
 - **Deeperslate (optional, in `deeperslate/`):** its frozen layer cools the body.
 - **Unconscious:** the health menu can be opened but not used.
 
@@ -112,7 +120,7 @@ MIT
 - `fear`: 1.0, 0 turns it off
 - `bloodDrips`: true
 - `fibrillationSeconds`: 60, 0 turns it off; `fibrillationBlood`: 3.0 liters
-- `fallsHurtWhatLands`: true
+- `fallsHurtWhatLands`, `fallsDropItems`: true
 - `brainEpisodeRate`: 1.0, 0 turns the brain damage episodes off
 - `whiteFlash` (client config): turn off if bright flashes bother you
 - `burnRate`, `frostbiteRate`: 1.0 each, 0 turns that injury off

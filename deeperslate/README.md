@@ -21,6 +21,8 @@ new chunks get the full depth. Superflat worlds are not converted.
   when disturbed, and explodes near torches, flames, burning things, explosions and Flint'N'Powder bullets. Lanterns are safe.
 - **Thin ice:** covers pits with stalagmites. It breaks almost at once when stepped on; leather boots give 1.5 seconds.
 - **Dangerous ground:** about a sixth of the bottom layer has most of the gas and thin ice.
+- **Supply crates:** in low, narrow passages. Four critical hits with an axe (jump and strike on the way down) break one, for one to
+  three of Prototype: Pain's supplies. Without that mod they hold a few ordinary things.
 - **Structures:** dark oak mineshafts, monster rooms, geodes and fossils also generate in the bottom layer. Minecraft's own
   mineshafts and strongholds can lie at any depth.
 
@@ -31,6 +33,7 @@ New blocks and structures only appear in newly generated chunks.
 - `caveIns`, `unstableAreaCaveInMinutes` (40), `unstableAreaExplosionChance` (0.05), `fallingRockDamage`
 - `blizzardMinutes` (25)
 - `gasAndThinIce` (1.0, 0 for none, new chunks only)
+- `supplyCrates` (1.0, 0 for none, new chunks only)
 - `screenShake` (client config)
 
 To move a layer or the bottom of the world, change `Depths.java` only; the build and older worlds follow it.
