@@ -32,6 +32,7 @@ mixin {
 }
 
 repositories {
+    flatDir { dirs 'libs' }
     mavenCentral()
     maven {
         url = 'https://cursemaven.com'
@@ -42,7 +43,7 @@ repositories {
 configurations { bundled }
 
 dependencies {
-    minecraft 'net.minecraftforge:forge:1.20.1-47.3.0'
+    minecraft 'net.minecraftforge:forge:1.20.1-47.4.23'
     // Prototype: Pain 2.7.2. Used to compile and test; not packed into this mod's jar.
     implementation fg.deobf('curse.maven:prototype-pain-1333811:7393939')
     // Optional at runtime: only compiled against.
