@@ -24,6 +24,7 @@ public final class WoundedBodies {
     private static final Map<ClientRagdoll, Look> DEAD = new WeakHashMap<>();
     private static Object id;
     private static Look look;
+    private static boolean dead;
     private static boolean drawing;
 
     private WoundedBodies() {}
@@ -34,8 +35,10 @@ public final class WoundedBodies {
         look = DEAD.get(ragdoll);
         if (look != null) {
             id = -1 - ragdoll.getId();
+            dead = true;
             return;
         }
+        dead = false;
         look = WoundSkin.lookOf(owner);
         var level = Minecraft.getInstance().level;
         Player player = level == null || owner == null ? null : level.getPlayerByUUID(owner);
@@ -44,6 +47,7 @@ public final class WoundedBodies {
 
     public static void beginCorpse(int entityId) {
         id = entityId;
+        dead = true;
         look = WoundSkin.lookOfBody(entityId);
     }
 
@@ -53,7 +57,7 @@ public final class WoundedBodies {
 
     public static void draw(PoseStack pose, MultiBufferSource buffers, int light, double distance, RagdollTransform[] parts, boolean slim, float value) {
         if (drawing || look == null || !SoundConfig.SHOW_INJURIES.get()) return;
-        ResourceLocation wounds = WoundSkin.of(id, look, slim);
+        ResourceLocation wounds = WoundSkin.of(id, look, slim, dead);
         if (wounds == null) return;
         drawing = true;
         try {
