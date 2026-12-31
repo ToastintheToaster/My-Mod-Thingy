@@ -146,6 +146,14 @@ public class DevTest {
     static void use(float yaw, float pitch) { run(() -> { mc.player.setYRot(yaw); mc.player.setXRot(pitch); }); pause(4); run(() -> mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND)); pause(3); }
     static void ropeState(String n) { sync(() -> { var r = rope(); log(n + ": ropes " + com.injuryadaptation.rope.Ropes.in(sp().level()).size() + (r == null ? "" : " length " + r.length() + " at " + r.position()) + " used " + uses() + " y " + String.format("%.2f", sp().getY()) + " holding " + com.injuryadaptation.rope.Ropes.isHolding(sp()) + " client " + com.injuryadaptation.client.RopeClimbing.isClimbing() + " limp " + limp()); }); }
     static void face(float yaw, float pitch) { run(() -> { mc.player.setYRot(yaw); mc.player.setXRot(pitch); mc.player.yHeadRot = mc.player.yBodyRot = yaw; }); }
+    static void vitals(float brain, float oxygen, float blood) { server(() -> { data().setContiousness(0); data().setBrainHealth(brain); data().setOxygen(oxygen); data().setBloodVolume(blood); }); }
+    static void beats(String n) { StringBuilder b = new StringBuilder(); for (int k = 0; k < 20; k++) { pause(4); run(() -> b.append(Heartbeat.beats()).append(' ')); } run(() -> log(n + " beats " + b)); }
+    static void monitor() {
+        cmd("gamemode creative"); go(0, 200, 0, 3); pause(80); cmd("time set noon"); cmd("fill -10 199 -10 10 199 10 stone"); cmd("gamerule doImmediateRespawn false"); cmd("tp @s 0.5 200 0.5 0 0"); pause(40); heal(); cmd("gamemode survival"); cmd("gamerule lastStandChance 0"); pause(20);
+        for (int k = 0; k < 10; k++) { vitals(80, 100, 5); pause(8); } shot("mon_1"); vitals(80, 100, 5); beats("80%"); shot("mon_2");
+        for (int k = 0; k < 6; k++) { vitals(26, 60, 5); pause(8); } shot("mon_3"); for (int k = 0; k < 3; k++) { vitals(14, 0, 5); pause(8); } run(() -> log("brain " + cdata().getBrainHealth() + " oxygen " + cdata().getOxygen())); shot("mon_4"); vitals(14, 0, 5); beats("arrest"); vitals(14, 0, 5); shot("mon_5"); vitals(0, 0, 5); pause(25); run(() -> log("alive " + mc.player.isAlive() + " screen " + mc.screen)); shot("mon_6"); pause(140); shot("mon_7");
+        run(() -> { mc.player.respawn(); mc.setScreen(null); }); pause(60); run(() -> log("respawned " + mc.player.isAlive())); heal(); pause(20); shot("mon_8");
+    }
     static void ropes() {
         cmd("time set noon"); cmd("weather clear"); cmd("gamemode creative"); cmd("tp @s 0.5 200 0.5"); go(0, 200, 0, 3); cmd("fill -10 199 -10 10 199 10 stone"); cmd("kill @e[type=injury_adaptation:hanging_rope]"); cmd("fill -3 212 3 3 212 6 stone"); cmd("clear @s"); cmd("give @s injury_adaptation:climbing_rope"); heal(); cmd("gamemode survival"); cmd("tp @s 0.5 200 0.5"); pause(40);
         use(0, -72); pause(30); ropeState("THROWN at ceiling 12 up"); pause(20); run(() -> { double least = 9e9, most = -9e9; var b = ropeC(); if (b != null) log("client rope points " + b.body.points() + " end " + b.body.at(b.body.points() - 1, 1)); });
@@ -193,7 +201,7 @@ public class DevTest {
     }
     static void deep() {
         run(() -> { mc.getWindow().setWindowed(960, 540); mc.options.renderDistance().set(5); mc.options.hideGui = false; });
-        if (System.getenv("PARCOOL") != null) parcool(); if (MODE.equals("all")) { ropes(); for (int n = 0; n < 5; n++) { cmd("gamemode creative"); cmd("tp @s 20.5 241 3.5"); heal(); pause(40); cmd("gamemode survival"); cmd("give @s injury_adaptation:climbing_rope"); cmd("setblock 20 240 3 stone"); face(90, 30); pause(6); if (n == 0) { hold(mc.options.keyShift, true); pause(6); run(() -> mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND)); pause(10); hold(mc.options.keyShift, false); } pause(20); int h = 2 + n * 2; server(() -> { var r = rope(); if (r != null) sp().teleportTo(r.getX() - .1, 240 - 14 + h, r.getZ()); }); pause(40); ropeState("CATCH " + n); run(() -> mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND)); pause(40); ropeState("  after"); } }
+        if (System.getenv("PARCOOL") != null) parcool(); if (MODE.equals("all")) monitor();
     }
     static void loadLoad() {}
     static net.minecraft.world.entity.decoration.ArmorStand cam;
