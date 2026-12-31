@@ -109,7 +109,7 @@ public final class LedgeHanging {
         if (Double.isNaN(top) || !player.level().noCollision(player, player.getBoundingBox().move(0, top - HANG - player.getY(), 0))) return;
         wall = ahead;
         edge = top;
-        player.playSound(SoundEvents.LEATHER_STEP, 0.7F, 0.8F);
+        player.playSound(SoundEvents.ARMOR_EQUIP_LEATHER, 0.7F, 0.8F);
         Network.sendHang(true);
     }
 
@@ -144,7 +144,7 @@ public final class LedgeHanging {
         if (jumped) {
             boolean away = facing < -0.2;
             Vec3 speed = away ? new Vec3(look.x * 0.36, 0.44, look.z * 0.36) : new Vec3(0, JUMP, 0);
-            player.playSound(SoundEvents.LEATHER_STEP, 0.8F, 1.1F);
+            player.playSound(SoundEvents.ARMOR_EQUIP_LEATHER, 0.8F, 1.1F);
             letGo(10);
             player.setDeltaMovement(speed);
             if (!away) {
@@ -169,7 +169,7 @@ public final class LedgeHanging {
             shuffled += move.length();
             if (shuffled > 0.55) {
                 shuffled = 0;
-                player.playSound(SoundEvents.LEATHER_STEP, 0.35F, 0.9F);
+                player.playSound(SoundEvents.ARMOR_EQUIP_LEATHER, 0.35F, 0.9F);
             }
         }
         player.setDeltaMovement(move.x + towards.x * 0.06, Mth.clamp(edge - HANG - player.getY(), -0.3, 0.3), move.z + towards.z * 0.06);

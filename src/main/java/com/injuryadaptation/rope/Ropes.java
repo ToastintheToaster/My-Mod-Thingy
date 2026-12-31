@@ -117,7 +117,7 @@ public final class Ropes {
 
     /** The rope a player looks at, or is climbing. The server only knows roughly how it swings. */
     @Nullable
-    static RopeEntity aimedAt(Player player) {
+    public static RopeEntity aimedAt(Player player) {
         RopeEntity held = HELD.get(player);
         if (held != null && held.isAlive()) return held;
         Vec3 eyes = player.getEyePosition();
