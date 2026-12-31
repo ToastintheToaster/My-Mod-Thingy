@@ -84,7 +84,7 @@
   "message.injury_adaptation.rope.miss": "The hook didn't catch",
   "message.injury_adaptation.rope.long": "This rope can't get any longer",
   "message.injury_adaptation.rope.no_edge": "Stand at an edge to let a rope down",
-  "gui.injury_adaptation.faces.open": "Your fear faces",
+  "gui.injury_adaptation.faces.open": "Paint your own fear faces",
   "gui.injury_adaptation.faces.title": "Your Fear Faces",
   "gui.injury_adaptation.faces.help": "Left paints, right erases, middle picks a color. You can also drop a PNG here.",
   "gui.injury_adaptation.faces.erase": "Eraser",
@@ -122,5 +122,6 @@
   "gui.injury_adaptation.heart.flatline": "Flatline",
   "gui.injury_adaptation.heart.flatline.text": "The heart has stopped. The brain is running out of oxygen.",
   "gui.injury_adaptation.heart.normal": "Healthy Heart",
-  "gui.injury_adaptation.heart.normal.text": ""
+  "gui.injury_adaptation.heart.normal.text": "",
+  "gui.injury_adaptation.faces.button": "Faces"
 }
