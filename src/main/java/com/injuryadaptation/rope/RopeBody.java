@@ -78,7 +78,7 @@ public final class RopeBody {
         if (count != now.length) resize(anchor, count);
         age++;
         double way = level.getGameTime() / 700.0 + anchor.x * 0.7 + anchor.z;
-        double strength = (0.0016 + wind * 0.02) * (0.35 + Math.min(3, length / 16));
+        double strength = (0.0034 + wind * 0.02) * (0.35 + Math.min(3, length / 16));
         for (int i = 1; i < count; i++) {
             double gust = 0.55 + 0.45 * Math.sin(age * 0.045 + i * 0.09) + 0.35 * Math.sin(age * 0.021 + anchor.x);
             Vec3 moved = now[i].subtract(old[i]).scale(DRAG);
