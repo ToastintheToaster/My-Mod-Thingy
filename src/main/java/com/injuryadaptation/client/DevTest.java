@@ -323,7 +323,7 @@ public class DevTest {
     }
     static List<String> tip(ItemStack i) { return i.getTooltipLines(null, TooltipFlag.NORMAL).stream().map(c -> c.getString()).toList(); }
     static void vials() { run(() -> { for (String n : new String[] {"morphine_vial", "naloxone_vial", "opium_vial", "saline", "alcohol", "antiseptic", "painkillers", "antibiotics", "relief_cream", "syringe", "ceftriaxone"}) { var i = new ItemStack(ForgeRegistries.ITEMS.getValue(new ResourceLocation("prototype_pain", n))); if (i.isEmpty()) { log("VIAL " + n + " not there"); continue; } String before = tip(i).toString(); StringBuilder b = new StringBuilder(); for (var m : i.getItem().getClass().getMethods()) if (m.getName().equals("setupDefault")) { b.append(m); try { Object r = m.invoke(i.getItem(), i); b.append(" ok -> " + r); if (r instanceof ItemStack q) i = q; } catch (Throwable t) { b.append(" " + t + " " + t.getCause()); } } log("VIAL " + n + " before " + before + " | " + b + " | after " + tip(i) + " tag " + i.save(new net.minecraft.nbt.CompoundTag())); } }); sync(() -> { for (int k = 0; k < 6; k++) for (var i : com.deeperslate.hazard.CrateBlock.supplies(sp().getRandom())) log("CRATE GIVES " + i + " " + i.save(new net.minecraft.nbt.CompoundTag())); }); }
-    static void newstuff() { vials(); music(); }
+    static void newstuff() { vials(); crates(); falls(); bows(); eggs(); music(); pack(); }
     static void deep() {
         run(() -> { mc.getWindow().setWindowed(960, 540); mc.options.renderDistance().set(5); mc.options.hideGui = false; });
         if (System.getenv("PARCOOL") != null) parcool(); if (MODE.equals("all")) { newstuff(); }
