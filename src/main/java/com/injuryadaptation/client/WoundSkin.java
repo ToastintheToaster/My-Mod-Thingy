@@ -1,0 +1,189 @@
+package com.injuryadaptation.client;
+
+import com.injuryadaptation.InjuryAdaptation;
+import com.injuryadaptation.look.Look;
+import com.injuryadaptation.look.Look.Sign;
+import com.mojang.blaze3d.platform.NativeImage;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import net.adinvas.prototype_pain.limbs.Limb;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import org.jetbrains.annotations.Nullable;
+
+/** Paints a player's injuries onto a see-through skin that is drawn over their own. Repainted only when they change. */
+public final class WoundSkin {
+    private static final int SIZE = 64;
+
+    private static final class Painted {
+        final DynamicTexture texture = new DynamicTexture(SIZE, SIZE, true);
+        final ResourceLocation location;
+        Look look;
+        boolean slim;
+
+        Painted(UUID id) {
+            location = Minecraft.getInstance().getTextureManager().register(InjuryAdaptation.MOD_ID + "_wounds_" + id.toString().replace('-', '_'), texture);
+        }
+    }
+
+    private static final Map<UUID, Look> LOOKS = new HashMap<>();
+    private static final Map<UUID, Painted> SKINS = new HashMap<>();
+
+    private WoundSkin() {}
+
+    public static void set(int entityId, Look look) {
+        var level = Minecraft.getInstance().level;
+        if (level != null && level.getEntity(entityId) instanceof AbstractClientPlayer player) LOOKS.put(player.getUUID(), look);
+    }
+
+    static void clear() {
+        LOOKS.clear();
+        SKINS.values().forEach(painted -> Minecraft.getInstance().getTextureManager().release(painted.location));
+        SKINS.clear();
+    }
+
+    /** Null when there is nothing to see. */
+    @Nullable
+    public static ResourceLocation of(AbstractClientPlayer player) {
+        Look look = LOOKS.get(player.getUUID());
+        if (look == null || look.isClean()) return null;
+        boolean slim = player.getModelName().equals("slim");
+        Painted painted = SKINS.computeIfAbsent(player.getUUID(), Painted::new);
+        if (painted.look != look || painted.slim != slim) {
+            painted.look = look;
+            painted.slim = slim;
+            paint(painted.texture.getPixels(), look, slim);
+            painted.texture.upload();
+        }
+        return painted.location;
+    }
+
+    private static void paint(NativeImage image, Look look, boolean slim) {
+        image.fillRect(0, 0, SIZE, SIZE, 0);
+        int arm = slim ? 3 : 4;
+        // Every part has a second, slightly larger layer for clothes, which would hide wounds on the first.
+        box(image, look, 0, 0, 32, 0, 8, 8, 8, Limb.HEAD, Limb.HEAD, 99);
+        box(image, look, 16, 16, 16, 32, 8, 12, 4, Limb.CHEST, Limb.CHEST, 99);
+        box(image, look, 40, 16, 40, 32, arm, 12, 4, Limb.RIGHT_ARM, Limb.RIGHT_HAND, 9);
+        box(image, look, 32, 48, 48, 48, arm, 12, 4, Limb.LEFT_ARM, Limb.LEFT_HAND, 9);
+        box(image, look, 0, 16, 0, 32, 4, 12, 4, Limb.RIGHT_LEG, Limb.RIGHT_FOOT, 9);
+        box(image, look, 16, 48, 0, 48, 4, 12, 4, Limb.LEFT_LEG, Limb.LEFT_FOOT, 9);
+    }
+
+    private static void box(NativeImage image, Look look, int u, int v, int u2, int v2, int w, int h, int d, Limb upper, Limb lower, int lowerFrom) {
+        int around = 2 * (w + d);
+        for (int y = 0; y < h; y++) {
+            Limb limb = y >= lowerFrom ? lower : upper;
+            for (int x = 0; x < around; x++) put(image, u + x, v + d + y, u2 + x, v2 + d + y, color(look, limb, x, y, h, around, d));
+        }
+        // The top continues the first row, the bottom the last one.
+        for (int x = 0; x < w; x++) {
+            for (int z = 0; z < d; z++) {
+                put(image, u + d + x, v + z, u2 + d + x, v2 + z, color(look, upper, d + x, -1 - z, h, around, d));
+                put(image, u + d + w + x, v + z, u2 + d + w + x, v2 + z, color(look, lowerFrom < h ? lower : upper, d + x, h - 1, h, around, d));
+            }
+        }
+    }
+
+    private static void put(NativeImage image, int x, int y, int x2, int y2, int argb) {
+        if (argb >>> 24 == 0) return;
+        // Images store blue and red the other way round.
+        int abgr = argb & 0xFF00FF00 | (argb & 0xFF) << 16 | argb >> 16 & 0xFF;
+        image.setPixelRGBA(x, y, abgr);
+        image.setPixelRGBA(x2, y2, abgr);
+    }
+
+    /** What one spot looks like. x runs around the limb and y down it. */
+    private static int color(Look look, Limb limb, int x, int y, int height, int around, int depth) {
+        int seed = limb.ordinal() * 131 + 17;
+        float patch = blotch(x, y, seed, 3.1F);
+        float grain = hash(x, y, seed);
+        int color = 0;
+
+        float bruise = look.get(limb, Sign.BRUISE);
+        if (bruise > 0 && blotch(x + 40, y, seed, 3.6F) < 0.18F + bruise * 0.42F) color = over(color, 0x4A2A52, 0.28F + bruise * 0.3F + grain * 0.08F);
+
+        float frost = look.get(limb, Sign.FROST);
+        if (frost > 0 && blotch(x + 80, y, seed, 2.8F) < 0.2F + frost * 0.65F) {
+            // White at first; dead tissue turns black.
+            color = frost > 0.6F && blotch(x + 90, y, seed, 2.2F) < frost - 0.35F ? over(color, 0x1C2230, 0.8F) : over(color, 0xC4DCEC, 0.45F + grain * 0.2F);
+        }
+
+        float burn = look.get(limb, Sign.BURN);
+        if (burn > 0) {
+            float spot = blotch(x + 120, y, seed, 2.9F);
+            if (spot < 0.15F + burn * 0.6F) color = over(color, grain > 0.6F ? 0xC2553C : 0x9C3626, 0.6F + burn * 0.2F);
+            if (burn > 0.45F && spot < burn * 0.42F) color = over(color, grain > 0.5F ? 0x2A1814 : 0x3A221B, 0.88F);
+        }
+
+        float wound = look.get(limb, Sign.WOUND);
+        if (wound > 0) {
+            float edge = 0.1F + wound * 0.42F;
+            if (patch < edge) color = over(color, grain > 0.72F ? 0xA8342E : 0x7C1616, 0.86F);
+            if (patch < edge * 0.62F) color = over(color, grain > 0.8F ? 0x8E2420 : 0x4A0B0C, 0.95F);
+        }
+
+        float bandage = Math.max(look.get(limb, Sign.BANDAGE), look.get(limb, Sign.DIRTY_BANDAGE));
+        boolean wrapped = bandage > 0 && isWrapped(limb, y, height);
+        float blood = look.get(limb, Sign.BLOOD);
+        if (wrapped) {
+            boolean rag = look.get(limb, Sign.DIRTY_BANDAGE) > 0;
+            // Turns overlap at a slant.
+            boolean seam = Math.floorMod(y * 2 + x / 2, 5) == 0;
+            int cloth = rag ? seam ? 0x7F6E52 : grain > 0.7F ? 0x988468 : 0xA69275 : seam ? 0xB9B2A2 : grain > 0.8F ? 0xD8D2C4 : 0xE6E1D5;
+            color = over(color, cloth, Math.min(1, bandage * 1.2F));
+            float soaked = Math.max(blood, wound * 0.5F);
+            if (soaked > 0.1F && patch < soaked * 0.4F) color = over(color, 0x8C1B1B, 0.55F + soaked * 0.3F);
+        } else if (blood > 0) {
+            // Runs down in streaks of different lengths, from about where the wound is.
+            float lane = hash(x, 0, seed + 5);
+            float length = hash(x, 1, seed + 9) * (0.4F + blood) * height;
+            float start = hash(x / 2, 2, seed + 3) * height * 0.5F;
+            boolean streak = lane < blood * 0.62F && y >= start - 1 && y <= start + length;
+            if (streak || patch < blood * 0.3F) color = over(color, grain > 0.65F ? 0x9E1414 : 0x7A0C0C, 0.72F + grain * 0.2F);
+        }
+        return color;
+    }
+
+    private static boolean isWrapped(Limb limb, int y, int height) {
+        return switch (limb) {
+            case HEAD -> y >= 1 && y <= 2;
+            case CHEST -> y >= 3 && y <= 8;
+            case LEFT_HAND, RIGHT_HAND, LEFT_FOOT, RIGHT_FOOT -> y >= 9;
+            default -> y >= 2 && y <= 7;
+        };
+    }
+
+    private static int over(int below, int rgb, float alpha) {
+        float a = Mth.clamp(alpha, 0, 1);
+        float under = (below >>> 24) / 255.0F * (1 - a);
+        float all = a + under;
+        if (all <= 0) return 0;
+        int out = Math.round(all * 255) << 24;
+        for (int shift = 0; shift <= 16; shift += 8) {
+            out |= Math.round(((rgb >> shift & 255) * a + (below >> shift & 255) * under) / all) << shift;
+        }
+        return out;
+    }
+
+    private static float hash(int x, int y, int seed) {
+        int h = x * 374761393 + y * 668265263 + seed * 1274126177;
+        h = (h ^ h >>> 13) * 1103515245;
+        return ((h ^ h >>> 16) & 0xFFFF) / 65535.0F;
+    }
+
+    /** Smooth patches, 0 to 1, a few pixels across. */
+    private static float blotch(int x, int y, int seed, float size) {
+        float fx = x / size;
+        float fy = y / size;
+        int ix = Mth.floor(fx);
+        int iy = Mth.floor(fy);
+        float tx = fx - ix;
+        float ty = fy - iy;
+        return Mth.lerp(ty, Mth.lerp(tx, hash(ix, iy, seed), hash(ix + 1, iy, seed)), Mth.lerp(tx, hash(ix, iy + 1, seed), hash(ix + 1, iy + 1, seed)));
+    }
+}

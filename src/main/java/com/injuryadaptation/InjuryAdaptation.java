@@ -23,6 +23,7 @@ public class InjuryAdaptation {
         Registry.register(FMLJavaModLoadingContext.get().getModEventBus());
         FMLJavaModLoadingContext.get().getModEventBus().addListener(this::commonSetup);
         Network.register();
+        Network.registerMore();
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {

@@ -112,7 +112,7 @@ public final class Ragdolls {
         state.lastPosition = now;
         if (!Config.LIMB_FALLS.get() || player.fallDistance < Config.RAGDOLL_FALL_DAMAGE.get() + 3 || player.onGround() || player.isCreative()
                 || player.isFallFlying() || player.isInWater() || player.getAbilities().flying || player.isPassenger()
-                || player.hasEffect(MobEffects.SLOW_FALLING) || moved.y > -0.3 || moved.lengthSqr() > 25) return;
+                || player.hasEffect(MobEffects.SLOW_FALLING) || moved.y > -0.3 || moved.lengthSqr() > 25 || ParCoolBridge.isInControl(player)) return;
         if (player.tickCount >= state.limpUntil) state.launch = moved.scale(20);
         state.limpUntil = Math.max(state.limpUntil, player.tickCount + SHORT);
     }

@@ -2,6 +2,7 @@ package com.injuryadaptation.client;
 
 import com.injuryadaptation.InjuryAdaptation;
 import com.injuryadaptation.PainBridge;
+import com.injuryadaptation.client.face.FacesScreen;
 import com.injuryadaptation.client.sound.SoundsScreen;
 import com.injuryadaptation.mixin.pain.HealthScreenAccessor;
 import com.injuryadaptation.wounds.Amputation;
@@ -46,6 +47,9 @@ public final class WoundMenu {
         event.addListener(Button.builder(Component.literal("\u266A"), b -> {
             if (!screen.BGmode) Minecraft.getInstance().setScreen(new SoundsScreen(screen));
         }).bounds(fits ? 260 : 130, fits ? 1 : 86, 16, 16).tooltip(Tooltip.create(Component.translatable("gui.injury_adaptation.sounds.open"))).build());
+        event.addListener(Button.builder(Component.literal(":O"), b -> {
+            if (!screen.BGmode) Minecraft.getInstance().setScreen(new FacesScreen(screen));
+        }).bounds(fits ? 278 : 148, fits ? 1 : 86, 16, 16).tooltip(Tooltip.create(Component.translatable("gui.injury_adaptation.faces.open"))).build());
     }
 
     // Before the tooltips LimbMenu draws.

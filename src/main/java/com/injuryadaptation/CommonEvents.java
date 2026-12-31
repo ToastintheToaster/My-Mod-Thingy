@@ -5,7 +5,9 @@ import com.injuryadaptation.compat.CaveGas;
 import com.injuryadaptation.compat.Ragdolls;
 import com.injuryadaptation.mind.Adrenaline;
 import com.injuryadaptation.mind.Fear;
+import com.injuryadaptation.look.Looks;
 import com.injuryadaptation.prosthetic.Prosthetics;
+import com.injuryadaptation.rope.Ropes;
 import com.injuryadaptation.temperature.Insulation;
 import com.injuryadaptation.wounds.BrainEpisodes;
 import com.injuryadaptation.wounds.HeadBlow;
@@ -51,7 +53,10 @@ public final class CommonEvents {
     // The client rebuilds its player on respawn and dimension change, so it has to be told again.
     @SubscribeEvent
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) Network.sendHandToAll(player);
+        if (event.getEntity() instanceof ServerPlayer player) {
+            Network.sendHandToAll(player);
+            if (!event.isEndConquered()) Looks.reset(player);
+        }
     }
 
     @SubscribeEvent
@@ -95,7 +100,9 @@ public final class CommonEvents {
         if (event.phase == TickEvent.Phase.END && event.player instanceof ServerPlayer player) {
             BrainEpisodes.tick(player);
             Ragdolls.tick(player);
+            Ropes.tick(player);
             Landing.tick(player);
+            Looks.tick(player);
             Adrenaline.tick(player);
             if (player.tickCount % 20 == 0 && player.isAlive()) Fear.tick(player);
         }
@@ -106,6 +113,7 @@ public final class CommonEvents {
     public static void onHurt(LivingHurtEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         Ragdolls.onHurt(player, event.getSource(), event.getAmount());
+        Ropes.onHurt(player, event.getAmount());
         Adrenaline.onHurt(player, event.getSource(), event.getAmount());
         if (event.getSource().is(DamageTypeTags.DAMAGES_HELMET)) event.setAmount(HeadBlow.hit(player, event.getAmount()));
         if (event.getSource().is(DamageTypeTags.IS_FREEZING)) {
@@ -121,6 +129,7 @@ public final class CommonEvents {
         Ragdolls.forget(event.getEntity());
         BrainEpisodes.forget(event.getEntity());
         Adrenaline.forget(event.getEntity());
+        Looks.forget(event.getEntity());
     }
 
     /** Smoke already takes the player's oxygen, so BURNT's own choking damage would count it twice. */

@@ -3,6 +3,7 @@ package com.injuryadaptation.wounds;
 import com.injuryadaptation.Config;
 import com.injuryadaptation.compat.Ragdolls;
 import com.injuryadaptation.mind.Fear;
+import com.injuryadaptation.rope.Ropes;
 import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
@@ -70,7 +71,7 @@ public final class Landing {
         state.lastY = y;
         boolean limp = Ragdolls.wasLimp(player);
         if (Double.isNaN(state.top) || Math.abs(moved) > 8 || !limp && player.onGround() || player.isInWater()
-                || player.isFallFlying() || player.getAbilities().flying || player.isPassenger()) {
+                || player.isFallFlying() || player.getAbilities().flying || player.isPassenger() || Ropes.isHolding(player)) {
             state.top = y;
             state.still = 0;
             return;

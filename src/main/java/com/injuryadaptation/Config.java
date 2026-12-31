@@ -22,6 +22,7 @@ public final class Config {
     public static final ForgeConfigSpec.DoubleValue RAGDOLL_FALL_DAMAGE;
     public static final ForgeConfigSpec.BooleanValue LIMB_FALLS;
     public static final ForgeConfigSpec.DoubleValue FEAR;
+    public static final ForgeConfigSpec.BooleanValue BLOOD_DRIPS;
     public static final ForgeConfigSpec.IntValue WOOD_STRENGTH;
     public static final ForgeConfigSpec.IntValue IRON_STRENGTH;
     public static final ForgeConfigSpec.IntValue NETHERITE_STRENGTH;
@@ -85,6 +86,9 @@ public final class Config {
         FEAR = b
                 .comment("How easily you get frightened. 0 turns fear off.")
                 .defineInRange("fear", 1.0, 0.0, 5.0);
+        BLOOD_DRIPS = b
+                .comment("Bleeding players drip blood, more the worse it is.")
+                .define("bloodDrips", true);
         SPEC = b.build();
     }
 

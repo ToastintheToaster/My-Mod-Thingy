@@ -1,11 +1,13 @@
 package com.injuryadaptation.client;
 
 import com.injuryadaptation.InjuryAdaptation;
+import com.injuryadaptation.Registry;
 import com.injuryadaptation.prosthetic.Prosthetics;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.HumanoidArm;
@@ -53,8 +55,17 @@ public final class LimbRenderEvents {
         public static void onAddLayers(EntityRenderersEvent.AddLayers event) {
             for (String skin : event.getSkins()) {
                 LivingEntityRenderer<?, ?> found = event.getSkin(skin);
-                if (found instanceof PlayerRenderer renderer) renderer.addLayer(new LimbLayer(renderer));
+                if (found instanceof PlayerRenderer renderer) {
+                    renderer.addLayer(new WoundLayer(renderer));
+                    renderer.addLayer(new LimbLayer(renderer));
+                }
             }
+        }
+
+        @SubscribeEvent
+        public static void onRenderers(EntityRenderersEvent.RegisterRenderers event) {
+            event.registerEntityRenderer(Registry.HANGING_ROPE.get(), RopeRenderer::new);
+            event.registerEntityRenderer(Registry.THROWN_ROPE.get(), ThrownItemRenderer::new);
         }
 
         private ModBus() {}

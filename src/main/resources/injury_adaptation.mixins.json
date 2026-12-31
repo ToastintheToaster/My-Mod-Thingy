@@ -9,6 +9,8 @@
     "InventoryMixin",
     "PillagerMixin",
     "PlayerMixin",
+    "ServerGamePacketListenerMixin",
+    "pain.BandageMixin",
     "ServerPlayerGameModeMixin",
     "pain.LimbStatisticsAccessor",
     "pain.PlayerHealthDataMixin",
@@ -20,6 +22,8 @@
   ],
   "client": [
     "GuiMixin",
+    "PlayerRendererMixin",
+    "pain.MoodleMixin",
     "MultiPlayerGameModeMixin",
     "HumanoidArmorLayerMixin",
     "pain.HealthScreenAccessor",

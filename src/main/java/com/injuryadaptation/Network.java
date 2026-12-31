@@ -3,6 +3,11 @@ package com.injuryadaptation;
 import com.injuryadaptation.client.ClientState;
 import com.injuryadaptation.prosthetic.Prosthetics;
 import com.injuryadaptation.client.BrainEffects;
+import com.injuryadaptation.client.RopeClimbing;
+import com.injuryadaptation.client.WoundSkin;
+import com.injuryadaptation.look.Look;
+import com.injuryadaptation.rope.RopeEntity;
+import com.injuryadaptation.rope.Ropes;
 import com.injuryadaptation.wounds.Amputation;
 import com.injuryadaptation.wounds.BrainEpisodes;
 import com.injuryadaptation.wounds.Landing;
@@ -26,7 +31,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class Network {
-    private static final String VERSION = "6";
+    private static final String VERSION = "7";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(InjuryAdaptation.MOD_ID, "main"),
             () -> VERSION, VERSION::equals, VERSION::equals);
@@ -48,6 +53,15 @@ public final class Network {
 
     /** Part of the sender's own ragdoll hit something, in blocks a second. */
     public record Impact(Landing.Part part, float speed) {}
+
+    /** The sender grabs a rope, or lets go with -1. */
+    public record Hold(int ropeId) {}
+
+    /** Knocked off the rope. */
+    public record Slip() {}
+
+    /** How injured a player looks. */
+    public record Appearance(int entityId, Look look) {}
 
     public static void register() {
         CHANNEL.registerMessage(0, SwitchHandRequest.class,
@@ -94,6 +108,52 @@ public final class Network {
                     ctx.get().setPacketHandled(true);
                 },
                 Optional.of(NetworkDirection.PLAY_TO_SERVER));
+    }
+
+    /** Second half of the messages. */
+    static void registerMore() {
+        CHANNEL.registerMessage(7, Hold.class,
+                (msg, buf) -> buf.writeVarInt(msg.ropeId),
+                buf -> new Hold(buf.readVarInt()),
+                (msg, ctx) -> {
+                    ctx.get().enqueueWork(() -> {
+                        ServerPlayer player = ctx.get().getSender();
+                        if (player != null) Ropes.hold(player, player.level().getEntity(msg.ropeId) instanceof RopeEntity rope ? rope : null);
+                    });
+                    ctx.get().setPacketHandled(true);
+                },
+                Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(8, Slip.class,
+                (msg, buf) -> {},
+                buf -> new Slip(),
+                (msg, ctx) -> {
+                    ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> RopeClimbing::slip));
+                    ctx.get().setPacketHandled(true);
+                },
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(9, Appearance.class,
+                (msg, buf) -> {
+                    buf.writeVarInt(msg.entityId);
+                    msg.look.write(buf);
+                },
+                buf -> new Appearance(buf.readVarInt(), Look.read(buf)),
+                (msg, ctx) -> {
+                    ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> WoundSkin.set(msg.entityId, msg.look)));
+                    ctx.get().setPacketHandled(true);
+                },
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+    }
+
+    public static void sendHold(int ropeId) {
+        CHANNEL.sendToServer(new Hold(ropeId));
+    }
+
+    public static void sendSlip(ServerPlayer player) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new Slip());
+    }
+
+    public static void sendLook(ServerPlayer player, Look look) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player), new Appearance(player.getId(), look));
     }
 
     private static void handleSwitchRequest(SwitchHandRequest msg, Supplier<NetworkEvent.Context> ctx) {

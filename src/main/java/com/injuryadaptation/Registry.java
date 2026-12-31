@@ -3,6 +3,11 @@ package com.injuryadaptation;
 import com.injuryadaptation.prosthetic.ProstheticItem;
 import com.injuryadaptation.prosthetic.ProstheticTier;
 import com.injuryadaptation.prosthetic.WoodenProstheticRecipe;
+import com.injuryadaptation.rope.RopeEntity;
+import com.injuryadaptation.rope.RopeItem;
+import com.injuryadaptation.rope.ThrownRope;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -18,6 +23,9 @@ public final class Registry {
     private static final DeferredRegister<RecipeSerializer<?>> RECIPES =
             DeferredRegister.create(ForgeRegistries.RECIPE_SERIALIZERS, InjuryAdaptation.MOD_ID);
 
+    private static final DeferredRegister<EntityType<?>> ENTITIES =
+            DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, InjuryAdaptation.MOD_ID);
+
     public static final RegistryObject<ProstheticItem> WOODEN = ITEMS.register("wooden_prosthetic",
             () -> new ProstheticItem(ProstheticTier.WOOD, new Item.Properties().stacksTo(1)));
     public static final RegistryObject<ProstheticItem> IRON = ITEMS.register("iron_prosthetic",
@@ -28,7 +36,17 @@ public final class Registry {
     public static final RegistryObject<RecipeSerializer<WoodenProstheticRecipe>> WOODEN_PROSTHETIC_RECIPE =
             RECIPES.register("wooden_prosthetic", WoodenProstheticRecipe.Serializer::new);
 
+    public static final RegistryObject<RopeItem> ROPE = ITEMS.register("climbing_rope",
+            () -> new RopeItem(new Item.Properties().durability(RopeItem.USES).setNoRepair()));
+    public static final RegistryObject<EntityType<RopeEntity>> HANGING_ROPE = ENTITIES.register("hanging_rope",
+            () -> EntityType.Builder.<RopeEntity>of(RopeEntity::new, MobCategory.MISC).sized(0.2F, 0.2F).fireImmune()
+                    .clientTrackingRange(10).updateInterval(20).build("hanging_rope"));
+    public static final RegistryObject<EntityType<ThrownRope>> THROWN_ROPE = ENTITIES.register("thrown_rope",
+            () -> EntityType.Builder.<ThrownRope>of(ThrownRope::new, MobCategory.MISC).sized(0.25F, 0.25F)
+                    .clientTrackingRange(4).updateInterval(2).build("thrown_rope"));
+
     static void register(IEventBus modBus) {
+        ENTITIES.register(modBus);
         ITEMS.register(modBus);
         RECIPES.register(modBus);
         modBus.addListener(Registry::addToCreativeTab);
@@ -39,6 +57,7 @@ public final class Registry {
             event.accept(WOODEN);
             event.accept(IRON);
             event.accept(NETHERITE);
+            event.accept(ROPE);
         }
     }
 

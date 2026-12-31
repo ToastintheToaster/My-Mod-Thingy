@@ -42,10 +42,10 @@ public final class FrozenLayer {
         }
     }
 
-    private static float ask(MethodHandle question, Player player) {
+    private static float ask(MethodHandle question, Entity entity) {
         if (question == null) return 0;
         try {
-            return (float) question.invoke((Entity) player);
+            return (float) question.invoke(entity);
         } catch (Throwable e) {
             return 0;
         }
@@ -53,6 +53,11 @@ public final class FrozenLayer {
 
     public static boolean isDeep(Player player) {
         return ask(CHILL, player) > 0;
+    }
+
+    /** How hard a blizzard blows on something, 0 to 1. Server side. */
+    public static float storm(Entity entity) {
+        return ask(STORM, entity);
     }
 
     public static float dread(Player player) {

@@ -41,7 +41,10 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void onLevelUnload(LevelEvent.Unload event) {
-        if (event.getLevel().isClientSide()) ClientState.clear();
+        if (event.getLevel().isClientSide()) {
+            ClientState.clear();
+            Minecraft.getInstance().execute(WoundSkin::clear);
+        }
     }
 
     @Mod.EventBusSubscriber(modid = InjuryAdaptation.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
