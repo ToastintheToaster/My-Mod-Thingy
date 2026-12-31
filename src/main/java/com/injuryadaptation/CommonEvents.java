@@ -24,6 +24,7 @@ import net.minecraftforge.event.TagsUpdatedEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingFallEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.level.BlockEvent;
@@ -130,6 +131,12 @@ public final class CommonEvents {
         BrainEpisodes.forget(event.getEntity());
         Adrenaline.forget(event.getEntity());
         Looks.forget(event.getEntity());
+    }
+
+    /** ParCool cancels falls that end in a roll. */
+    @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
+    public static void onFall(LivingFallEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) Landing.onLanded(player);
     }
 
     /** Smoke already takes the player's oxygen, so BURNT's own choking damage would count it twice. */

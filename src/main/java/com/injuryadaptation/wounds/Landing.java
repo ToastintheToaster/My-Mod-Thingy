@@ -63,6 +63,11 @@ public final class Landing {
         return Config.LIMB_FALLS.get() && Ragdolls.wasLimp(player);
     }
 
+    /** Landed standing up, perhaps with a roll: that hurt already, or didn't. Falling over afterwards isn't another fall. */
+    public static void onLanded(ServerPlayer player) {
+        if (!Ragdolls.wasLimp(player)) state(player).top = player.getY();
+    }
+
     /** Every tick: remembers how far the player has fallen, and catches falls whose impact nobody reported. */
     public static void tick(ServerPlayer player) {
         State state = state(player);
