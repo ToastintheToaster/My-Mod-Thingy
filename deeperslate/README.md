@@ -11,8 +11,11 @@ new chunks get the full depth. Superflat worlds are not converted.
 - **Deeperslate gravel:** falls. One makes gravel, four in a square make two flint.
 - **Suspicious deeperslate:** mines a little faster, but breaking one block breaks the whole connected vein.
 - **Spikes:** stalactites fall when disturbed.
-- **Cave-ins:** at random underground, or sometimes after an explosion. The ground shakes, then rocks, gravel and spikes fall.
-  The rocks vanish when it ends.
+- **Cave-ins:** only in unstable areas, patches of about a sixth of all caves where the rock creaks and dust falls. They start
+  rarely on their own, and after 5% of explosions there. Half a minute of rumbling comes first, then rocks, gravel and
+  spikes fall. The rocks vanish when it ends.
+- **Blizzards:** in the frozen layer. The wind rises for a minute, then snow, fog and deadly cold last one to three minutes.
+  Spikes fall. Walls and fires protect.
 - **MineCollapse (optional):** deeperslate collapses and slides like its other stone, and its support beams stop falling rocks.
 - **Cave gas:** lies in low spots and in pockets inside the rock. It smothers and hurts whoever breathes it, sinks and thins out
   when disturbed, and explodes near torches, flames, burning things, explosions and Flint'N'Powder bullets. Lanterns are safe.
@@ -25,8 +28,9 @@ New blocks and structures only appear in newly generated chunks.
 
 ## Config
 
-- `caveIns`, `randomCaveInMinutes` (20), `explosionCaveInChance` (0.35), `fallingRockDamage`
-- `gasAndThinIce` (1.0, 0 for none, new chunks only), `gasCaveInChance` (0.08)
+- `caveIns`, `unstableAreaCaveInMinutes` (40), `unstableAreaExplosionChance` (0.05), `fallingRockDamage`
+- `blizzardMinutes` (25)
+- `gasAndThinIce` (1.0, 0 for none, new chunks only)
 - `screenShake` (client config)
 
 To move a layer or the bottom of the world, change `Depths.java` only; the build and older worlds follow it.

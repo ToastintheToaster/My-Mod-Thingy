@@ -105,7 +105,7 @@ public final class Landing {
         // In the middle of a fall an arm may brush a wall; that isn't the landing.
         boolean stopping = player.getY() - state.lastY > -0.35 || lowOver(player);
         float bySpeed = Math.max(0, Math.min(FASTEST, speed) - HARMLESS_SPEED) * DAMAGE_PER_SPEED;
-        land(player, part, stopping ? Math.max(bySpeed, fallForce(player, state)) : bySpeed);
+        land(player, part, stopping ? Math.max(bySpeed * softness(player), fallForce(player, state)) : bySpeed);
     }
 
     private static boolean lowOver(ServerPlayer player) {

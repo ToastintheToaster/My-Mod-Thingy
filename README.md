@@ -31,6 +31,14 @@ Everything builds into a single file: `injury_adaptation-0.8.0.jar`.
 - **Muscle only:** only muscle health decides whether a hand can hold things, and how fast you swing and mine.
   Prototype: Pain itself limits muscle to 50 while a limb is broken or dislocated.
 - **Cave gas (Deeperslate mod):** stops breathing, hurts chest and head, and damages the chest. Breathing masks protect.
+- **Falls:** with Ragdollified, long falls make you tumble, and the part that lands first takes the damage. Landing on your
+  head without a helmet damages the brain. Hay, wool, beds and slime soften it.
+- **Fear:** Paranoid, Scared, Panicked, Terrified. Darkness, monsters, danger and pain cause it; drugs, adrenaline and a failing
+  body dull it. The heart races, the edges of the view throb, and the last two stages give Speed and a little adrenaline.
+- **Adrenaline:** surprise hits and explosions release it, and it keeps you from passing out. Someone knocked out by a blast
+  wakes up full of it.
+- **Passed out:** a circle shows brain health and heartbeat. It turns red and closes in as the brain dies. Holding the
+  give-up key (K) still works.
 - **Falling blocks:** hit the head hard and knock you down. A helmet helps a little.
 - **Amputation:** drag a sword onto an arm, hand, leg or foot in the health menu, then move it side to side.
 - **Your own sounds:** the note button in the health menu. MP3 or OGG, kept in `config/injury_adaptation/sounds`.
@@ -79,6 +87,8 @@ Everything builds into a single file: `injury_adaptation-0.8.0.jar`.
 ## License
 
 MIT
+- `fear`: 1.0, 0 turns it off
+- `fallsHurtWhatLands`: true
 - `brainEpisodeRate`: 1.0, 0 turns the brain damage episodes off
 - `whiteFlash` (client config): turn off if bright flashes bother you
 - `burnRate`, `frostbiteRate`: 1.0 each, 0 turns that injury off
