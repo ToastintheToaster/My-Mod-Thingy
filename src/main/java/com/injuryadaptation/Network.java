@@ -3,6 +3,8 @@ package com.injuryadaptation;
 import com.injuryadaptation.client.ClientState;
 import com.injuryadaptation.prosthetic.Prosthetics;
 import com.injuryadaptation.client.BrainEffects;
+import com.injuryadaptation.client.DefibrillatorScreen;
+import com.injuryadaptation.heart.Shocks;
 import com.injuryadaptation.client.RopeClimbing;
 import com.injuryadaptation.client.WoundSkin;
 import com.injuryadaptation.look.Look;
@@ -31,7 +33,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class Network {
-    private static final String VERSION = "7";
+    private static final String VERSION = "8";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(InjuryAdaptation.MOD_ID, "main"),
             () -> VERSION, VERSION::equals, VERSION::equals);
@@ -62,6 +64,12 @@ public final class Network {
 
     /** How injured a player looks. */
     public record Appearance(int entityId, Look look) {}
+
+    /** The sender's defibrillator starts charging, or stops. */
+    public record Charge(int targetId, InteractionHand hand, boolean start) {}
+
+    /** A defibrillator went off. */
+    public record Shocked(int userId, int targetId, Shocks.Result result) {}
 
     public static void register() {
         CHANNEL.registerMessage(0, SwitchHandRequest.class,
@@ -142,6 +150,42 @@ public final class Network {
                     ctx.get().setPacketHandled(true);
                 },
                 Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+    }
+
+    /** Third part of the messages. */
+    static void registerHeart() {
+        CHANNEL.registerMessage(10, Charge.class,
+                (msg, buf) -> buf.writeVarInt(msg.targetId).writeEnum(msg.hand).writeBoolean(msg.start),
+                buf -> new Charge(buf.readVarInt(), buf.readEnum(InteractionHand.class), buf.readBoolean()),
+                (msg, ctx) -> {
+                    ctx.get().enqueueWork(() -> {
+                        ServerPlayer player = ctx.get().getSender();
+                        if (player == null) return;
+                        if (!msg.start) Shocks.stop(player);
+                        else if (player.level().getEntity(msg.targetId) instanceof Player target) Shocks.start(player, target, msg.hand);
+                    });
+                    ctx.get().setPacketHandled(true);
+                },
+                Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(11, Shocked.class,
+                (msg, buf) -> buf.writeVarInt(msg.userId).writeVarInt(msg.targetId).writeEnum(msg.result),
+                buf -> new Shocked(buf.readVarInt(), buf.readVarInt(), buf.readEnum(Shocks.Result.class)),
+                (msg, ctx) -> {
+                    ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                            () -> () -> DefibrillatorScreen.onShock(msg.userId, msg.targetId, msg.result)));
+                    ctx.get().setPacketHandled(true);
+                },
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+    }
+
+    public static void sendCharge(Player target, InteractionHand hand, boolean start) {
+        CHANNEL.sendToServer(new Charge(target.getId(), hand, start));
+    }
+
+    public static void sendShocked(ServerPlayer user, Player target, Shocks.Result result) {
+        Shocked message = new Shocked(user.getId(), target.getId(), result);
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> user), message);
+        if (target != user && target instanceof ServerPlayer patient) CHANNEL.send(PacketDistributor.PLAYER.with(() -> patient), message);
     }
 
     public static void sendHold(int ropeId) {

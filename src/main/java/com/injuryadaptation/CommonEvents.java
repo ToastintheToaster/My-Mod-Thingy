@@ -3,6 +3,7 @@ package com.injuryadaptation;
 import com.injuryadaptation.burnt.BurntSmoke;
 import com.injuryadaptation.compat.CaveGas;
 import com.injuryadaptation.compat.Ragdolls;
+import com.injuryadaptation.heart.Shocks;
 import com.injuryadaptation.mind.Adrenaline;
 import com.injuryadaptation.mind.Fear;
 import com.injuryadaptation.look.Looks;
@@ -102,6 +103,7 @@ public final class CommonEvents {
             BrainEpisodes.tick(player);
             Ragdolls.tick(player);
             Ropes.tick(player);
+            Shocks.tick(player);
             Landing.tick(player);
             Looks.tick(player);
             Adrenaline.tick(player);
@@ -131,6 +133,7 @@ public final class CommonEvents {
         BrainEpisodes.forget(event.getEntity());
         Adrenaline.forget(event.getEntity());
         Looks.forget(event.getEntity());
+        Shocks.stop(event.getEntity());
     }
 
     /** ParCool cancels falls that end in a roll. */

@@ -11,6 +11,8 @@
     "PlayerMixin",
     "ServerGamePacketListenerMixin",
     "pain.BandageMixin",
+    "pain.CPRPacketAccessor",
+    "pain.CPRPacketMixin",
     "ServerPlayerGameModeMixin",
     "pain.LimbStatisticsAccessor",
     "pain.PlayerHealthDataMixin",

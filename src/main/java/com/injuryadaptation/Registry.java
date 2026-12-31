@@ -1,5 +1,6 @@
 package com.injuryadaptation;
 
+import com.injuryadaptation.heart.DefibrillatorItem;
 import com.injuryadaptation.prosthetic.ProstheticItem;
 import com.injuryadaptation.prosthetic.ProstheticTier;
 import com.injuryadaptation.prosthetic.WoodenProstheticRecipe;
@@ -47,6 +48,9 @@ public final class Registry {
             () -> EntityType.Builder.<ThrownRope>of(ThrownRope::new, MobCategory.MISC).sized(0.25F, 0.25F)
                     .clientTrackingRange(4).updateInterval(2).build("thrown_rope"));
 
+    public static final RegistryObject<DefibrillatorItem> DEFIBRILLATOR = ITEMS.register("defibrillator",
+            () -> new DefibrillatorItem(new Item.Properties().durability(DefibrillatorItem.CHARGES).setNoRepair()));
+
     private static final DeferredRegister<ParticleType<?>> PARTICLES =
             DeferredRegister.create(ForgeRegistries.PARTICLE_TYPES, InjuryAdaptation.MOD_ID);
     public static final RegistryObject<SimpleParticleType> BLOOD_DROP = PARTICLES.register("blood_drop", () -> new SimpleParticleType(false));
@@ -65,6 +69,7 @@ public final class Registry {
             event.accept(IRON);
             event.accept(NETHERITE);
             event.accept(ROPE);
+            event.accept(DEFIBRILLATOR);
         }
     }
 

@@ -58,6 +58,7 @@ public final class ClientEvents {
         public static void onSetup(FMLClientSetupEvent event) {
             event.enqueueWork(() -> {
                 MoodleController.registerMoodle(new FearMoodle());
+                MoodleController.registerMoodle(new HeartMoodle());
                 if (ModList.get().isLoaded("ragdollified")) RagdollImpacts.register();
             });
         }
