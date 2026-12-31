@@ -30,8 +30,7 @@ jobs:
           export ALSOFT_DRIVERS=null
           export DEV_MODE=all PARCOOL=9415747
           run all; pkill -f runClient || true; sleep 5
-          export DEV_MODE=v3 PARCOOL=7760589
-          run v3
+          unset PARCOOL; run none
       - name: Save results
         if: always()
         run: |
