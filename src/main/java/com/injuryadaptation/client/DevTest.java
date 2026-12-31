@@ -193,7 +193,7 @@ public class DevTest {
     }
     static void deep() {
         run(() -> { mc.getWindow().setWindowed(960, 540); mc.options.renderDistance().set(5); mc.options.hideGui = false; });
-        if (System.getenv("PARCOOL") != null) parcool(); if (MODE.equals("all")) { looks(); ropes(); }
+        if (System.getenv("PARCOOL") != null) parcool(); if (MODE.equals("all")) { ropes(); for (int n = 0; n < 5; n++) { cmd("gamemode creative"); cmd("tp @s 20.5 241 3.5"); heal(); pause(40); cmd("gamemode survival"); cmd("give @s injury_adaptation:climbing_rope"); cmd("setblock 20 240 3 stone"); face(90, 30); pause(6); if (n == 0) { hold(mc.options.keyShift, true); pause(6); run(() -> mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND)); pause(10); hold(mc.options.keyShift, false); } pause(20); int h = 2 + n * 2; server(() -> { var r = rope(); if (r != null) sp().teleportTo(r.getX() - .1, 240 - 14 + h, r.getZ()); }); pause(40); ropeState("CATCH " + n); run(() -> mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND)); pause(40); ropeState("  after"); } }
     }
     static void loadLoad() {}
     static net.minecraft.world.entity.decoration.ArmorStand cam;
