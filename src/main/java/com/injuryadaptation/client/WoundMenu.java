@@ -37,11 +37,15 @@ import org.jetbrains.annotations.Nullable;
 public final class WoundMenu {
     private static final int INFECTION_WORTH_CUTTING = 60;
 
+    @Nullable private static HealthScreen shown;
+
     private WoundMenu() {}
 
     @SubscribeEvent
     public static void onInit(ScreenEvent.Init.Post event) {
         if (!(event.getScreen() instanceof HealthScreen screen)) return;
+        shown = screen;
+        HeartSection.makeRoom(screen);
         // Right of the working hand button, or below it when the window is too narrow.
         boolean fits = screen.width >= 360;
         event.addListener(Button.builder(Component.literal("\u266A"), b -> {
@@ -50,6 +54,10 @@ public final class WoundMenu {
         event.addListener(Button.builder(Component.translatable("gui.injury_adaptation.faces.button"), b -> {
             if (!screen.BGmode) Minecraft.getInstance().setScreen(new FacesScreen(screen));
         }).bounds(fits ? 278 : 148, fits ? 1 : 86, 42, 16).tooltip(Tooltip.create(Component.translatable("gui.injury_adaptation.faces.open"))).build());
+        boolean wide = screen.width >= 376;
+        event.addListener(Button.builder(Component.translatable("gui.injury_adaptation.options.button"), b -> {
+            if (!screen.BGmode) Minecraft.getInstance().setScreen(new OptionsScreen(screen));
+        }).bounds(wide ? 322 : 130, wide ? 1 : 104, 48, 16).build());
     }
 
     // Before the tooltips LimbMenu draws.
@@ -63,14 +71,14 @@ public final class WoundMenu {
         LimbWidget hovered = null;
         for (GuiEventListener child : screen.children()) {
             if (!(child instanceof LimbWidget widget) || widget.isAmputated()) continue;
-            drawStatic(graphics, widget, WoundStatic.Kind.BURN, Wounds.burn(health, widget.getLimb()));
-            drawStatic(graphics, widget, WoundStatic.Kind.FROST, Wounds.frostbite(health, widget.getLimb()));
             if (widget.isMouseOver(event.getMouseX(), event.getMouseY())) hovered = widget;
         }
         for (GuiEventListener child : screen.children()) {
             if (child instanceof LimbInBox box && box.injuryAdaptation$shownLimb() != null) {
+                graphics.pose().pushPose();
+                graphics.pose().translate(0, HeartSection.HEIGHT, 0);
                 CapBars.draw(graphics, health, box.injuryAdaptation$shownLimb());
-                HeartRate.draw(graphics, health);
+                graphics.pose().popPose();
             }
         }
         if (screen.BGmode || hovered == null) return;
@@ -98,10 +106,31 @@ public final class WoundMenu {
         }
     }
 
+    /** The minigames draw the menu behind them, so this can't rely on it being the open screen. */
+    public static void drawStatic(GuiGraphics graphics) {
+        Player target = shown == null ? null : ((HealthScreenAccessor) shown).injuryAdaptation$getTarget();
+        PlayerHealthData health = target == null ? null : Wounds.health(target).orElse(null);
+        if (health == null) return;
+        for (GuiEventListener child : shown.children()) {
+            if (!(child instanceof LimbWidget widget) || widget.isAmputated()) continue;
+            drawStatic(graphics, widget, WoundStatic.Kind.BURN, Wounds.burn(health, widget.getLimb()));
+            drawStatic(graphics, widget, WoundStatic.Kind.FROST, Wounds.frostbite(health, widget.getLimb()));
+        }
+    }
+
+    @Nullable
+    static Player target() {
+        return shown == null ? null : ((HealthScreenAccessor) shown).injuryAdaptation$getTarget();
+    }
+
     private static void drawStatic(GuiGraphics graphics, LimbWidget widget, WoundStatic.Kind kind, float severity) {
         if (severity < 1) return;
-        WoundStatic.drawOnLimb(graphics, kind, widget.getX() + 1, widget.getY() + 1, widget.getWidth() - 2, widget.getHeight() - 2,
-                severity, widget.getLimb().ordinal() * 13 + kind.ordinal() * 7);
+        int salt = widget.getLimb().ordinal() * 13 + kind.ordinal() * 7;
+        if (widget.getLimb() == Limb.HEAD) {
+            WoundStatic.drawOnFace(graphics, kind, widget.getX() + 2, widget.getY() + 2, widget.getWidth() - 4, widget.getHeight() - 4, severity, salt);
+        } else {
+            WoundStatic.drawOnLimb(graphics, kind, widget.getX() + 1, widget.getY() + 1, widget.getWidth() - 2, widget.getHeight() - 2, severity, salt);
+        }
     }
 
     /** Letting go of a sword over a limb starts the minigame. */

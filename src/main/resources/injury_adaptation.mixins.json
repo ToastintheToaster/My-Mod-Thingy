@@ -27,6 +27,8 @@
     "HumanoidModelMixin",
     "PlayerRendererMixin",
     "pain.MoodleMixin",
+    "pain.MoodleControllerMixin",
+    "pain.LimbWidgetMixin",
     "MultiPlayerGameModeMixin",
     "HumanoidArmorLayerMixin",
     "pain.HealthScreenAccessor",

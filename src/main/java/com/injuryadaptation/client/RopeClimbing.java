@@ -3,16 +3,20 @@ package com.injuryadaptation.client;
 import com.injuryadaptation.InjuryAdaptation;
 import com.injuryadaptation.Network;
 import com.injuryadaptation.PainBridge;
+import com.injuryadaptation.Registry;
 import com.injuryadaptation.rope.RopeEntity;
 import com.injuryadaptation.rope.Ropes;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.Input;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.MovementInputUpdateEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -47,11 +51,11 @@ public final class RopeClimbing {
         return false;
     }
 
-    private static float arms(LocalPlayer player) {
+    static float arms(LocalPlayer player) {
         return Math.max(PainBridge.armMuscle(player, HumanoidArm.LEFT), PainBridge.armMuscle(player, HumanoidArm.RIGHT));
     }
 
-    private static boolean canHold(LocalPlayer player) {
+    static boolean canHold(LocalPlayer player) {
         return player.isAlive() && !player.isSpectator() && !player.getAbilities().flying && !player.isPassenger() && !player.isFallFlying()
                 && !PainBridge.isUnconscious(player) && arms(player) > WEAKEST;
     }
@@ -81,14 +85,52 @@ public final class RopeClimbing {
         for (RopeEntity near : Ropes.in(player.level())) {
             float spot = near.body.closest(hands, REACH);
             if (spot < 0.4F) continue;
-            rope = near;
-            along = spot;
-            // The rope takes over the speed the player came with.
-            near.body.push(spot, player.getDeltaMovement().multiply(0.7, 0, 0.7));
-            player.playSound(SoundEvents.WOOL_STEP, 0.8F, 0.8F);
-            Network.sendHold(near.getId());
+            hold(player, near, spot);
             return;
         }
+    }
+
+    /** Use on a rope grabs it, also while standing next to it or above it. */
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void onUse(InputEvent.InteractionKeyMappingTriggered event) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (!event.isUseItem() || player == null) return;
+        if (rope != null) {
+            // The rope item can still make it longer.
+            if (player.getMainHandItem().is(Registry.ROPE.get()) || player.getOffhandItem().is(Registry.ROPE.get())) return;
+        } else {
+            if (player.getMainHandItem().is(Registry.ROPE.get()) || player.isShiftKeyDown() || cooldown > 0 || !canHold(player)) return;
+            RopeEntity aimed = Ropes.aimedAt(player);
+            float spot = aimed == null ? -1 : aimed.body.closest(player.position().add(0, HANDS, 0), 2.4);
+            if (spot < 0) return;
+            hold(player, aimed, Math.max(0.5F, spot));
+            // Off the floor, so it doesn't count as having climbed down.
+            along = Math.max(0.5F, along - 0.3F);
+        }
+        event.setSwingHand(false);
+        event.setCanceled(true);
+    }
+
+    private static void hold(LocalPlayer player, RopeEntity near, float spot) {
+        rope = near;
+        along = spot;
+        // The rope takes over the speed the player came with.
+        near.body.push(spot, player.getDeltaMovement().multiply(0.7, 0, 0.7));
+        player.playSound(SoundEvents.WOOL_STEP, 0.8F, 0.8F);
+        Network.sendHold(near.getId());
+    }
+
+    /** Ropes hang close to walls, so the body goes to the free side of it. */
+    private static Vec3 clear(LocalPlayer player, Vec3 at) {
+        var size = player.getDimensions(player.getPose());
+        if (player.level().noCollision(player, size.makeBoundingBox(at))) return at;
+        for (double aside = 0.12; aside < 0.6; aside += 0.12) {
+            for (Direction way : Direction.Plane.HORIZONTAL) {
+                Vec3 there = at.add(way.getStepX() * aside, 0, way.getStepZ() * aside);
+                if (player.level().noCollision(player, size.makeBoundingBox(there))) return there;
+            }
+        }
+        return at;
     }
 
     private static void climb(LocalPlayer player, Input input, boolean jumped) {
@@ -120,8 +162,12 @@ public final class RopeClimbing {
         if (side != 0 && along > 1) rope.body.push(along, new Vec3(look.z, 0, -look.x).scale(side * 0.02));
 
         Vec3 hands = along >= 0 ? rope.body.along(along) : rope.position().add(0, -along, 0);
-        Vec3 way = hands.add(0, -HANDS, 0).subtract(player.position());
-        if (way.length() > 2.6) {
+        Vec3 to = clear(player, hands.add(0, -HANDS, 0));
+        Vec3 way = to.subtract(player.position());
+        // From the top of a ledge: first past the edge, then down.
+        if (way.y < -0.3 && way.horizontalDistance() > 0.05
+                && !player.level().noCollision(player, player.getBoundingBox().move(0, -0.4, 0))) way = new Vec3(way.x, 0, way.z);
+        if (way.length() > 2.8) {
             letGo(15);
             return;
         }
@@ -145,6 +191,7 @@ public final class RopeClimbing {
 
     /** Knocked off by the server. */
     public static void slip() {
+        LedgeHanging.slip();
         rope = null;
         cooldown = 45;
     }

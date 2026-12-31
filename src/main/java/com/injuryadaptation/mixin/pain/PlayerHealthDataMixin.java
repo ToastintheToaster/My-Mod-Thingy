@@ -74,6 +74,9 @@ public abstract class PlayerHealthDataMixin implements Prosthetics.Holder, Wound
     private float injuryAdaptation$fibrillation;
 
     @Unique
+    private boolean injuryAdaptation$overheated;
+
+    @Unique
     private int injuryAdaptation$time;
 
     /** Consciousness at the end of the last tick, before anything hit the player. */
@@ -91,6 +94,16 @@ public abstract class PlayerHealthDataMixin implements Prosthetics.Holder, Wound
     @Override
     public void injuryAdaptation$setFibrillation(float progress) {
         injuryAdaptation$fibrillation = progress;
+    }
+
+    @Override
+    public boolean injuryAdaptation$isOverheated() {
+        return injuryAdaptation$overheated;
+    }
+
+    @Override
+    public void injuryAdaptation$setOverheated(boolean overheated) {
+        injuryAdaptation$overheated = overheated;
     }
 
     // The last stand brings the heart back along with everything else.
@@ -134,7 +147,7 @@ public abstract class PlayerHealthDataMixin implements Prosthetics.Holder, Wound
     @Inject(method = "calculateBPM", at = @At("RETURN"))
     private void injuryAdaptation$racingHeart(CallbackInfo ci) {
         if (BPM > 0) BPM = Math.min(200, BPM + Fear.stage((PlayerHealthData) (Object) this).heartRate);
-        if (BPM > 0) BPM = Heart.rate(BPM, injuryAdaptation$fibrillation, injuryAdaptation$time);
+        if (BPM > 0) BPM = Heart.rate(BPM, injuryAdaptation$fibrillation, injuryAdaptation$time) * Heart.warmth(temperature);
     }
 
     @Inject(method = "handleFallDamage", at = @At("HEAD"), cancellable = true)
@@ -309,11 +322,13 @@ public abstract class PlayerHealthDataMixin implements Prosthetics.Holder, Wound
         tag.put(INJURY_ADAPTATION$WOUNDS, wounds);
         tag.putFloat("InjuryAdaptationFear", injuryAdaptation$fear);
         tag.putFloat("InjuryAdaptationFibrillation", injuryAdaptation$fibrillation);
+        tag.putBoolean("InjuryAdaptationOverheated", injuryAdaptation$overheated);
     }
 
     @Inject(method = "deserializeNBT", at = @At("HEAD"))
     private void injuryAdaptation$load(CompoundTag tag, CallbackInfo ci) {
         if (tag.contains("InjuryAdaptationFibrillation")) injuryAdaptation$fibrillation = tag.getFloat("InjuryAdaptationFibrillation");
+        injuryAdaptation$overheated = tag.getBoolean("InjuryAdaptationOverheated");
         if (tag.contains("InjuryAdaptationFear")) injuryAdaptation$fear = tag.getFloat("InjuryAdaptationFear");
         if (tag.contains(INJURY_ADAPTATION$WOUNDS)) {
             CompoundTag wounds = tag.getCompound(INJURY_ADAPTATION$WOUNDS);

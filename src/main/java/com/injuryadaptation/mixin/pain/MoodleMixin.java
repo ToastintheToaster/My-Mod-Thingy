@@ -21,7 +21,7 @@ public abstract class MoodleMixin {
     @Inject(method = "render", at = @At("HEAD"))
     private void injuryAdaptation$move(Player target, GuiGraphics graphics, float partialTicks, int x, int y, CallbackInfo ci) {
         graphics.pose().pushPose();
-        MoodleMotion.move(graphics, getMoodleStatus(), x);
+        MoodleMotion.move(graphics, getMoodleStatus(), x, y);
     }
 
     @Inject(method = "render", at = @At("RETURN"))

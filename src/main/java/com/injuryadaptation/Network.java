@@ -5,9 +5,11 @@ import com.injuryadaptation.prosthetic.Prosthetics;
 import com.injuryadaptation.client.BrainEffects;
 import com.injuryadaptation.client.DefibrillatorScreen;
 import com.injuryadaptation.heart.Shocks;
+import com.injuryadaptation.client.LedgeHanging;
 import com.injuryadaptation.client.RopeClimbing;
 import com.injuryadaptation.client.WoundSkin;
 import com.injuryadaptation.look.Look;
+import com.injuryadaptation.rope.Ledges;
 import com.injuryadaptation.rope.RopeEntity;
 import com.injuryadaptation.rope.Ropes;
 import com.injuryadaptation.wounds.Amputation;
@@ -33,7 +35,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class Network {
-    private static final String VERSION = "8";
+    private static final String VERSION = "9";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(InjuryAdaptation.MOD_ID, "main"),
             () -> VERSION, VERSION::equals, VERSION::equals);
@@ -70,6 +72,12 @@ public final class Network {
 
     /** A defibrillator went off. */
     public record Shocked(int userId, int targetId, Shocks.Result result) {}
+
+    /** The sender hangs on to a ledge, or lets go. */
+    public record Hang(boolean hanging) {}
+
+    /** Someone else does. */
+    public record Hanging(int entityId, boolean hanging) {}
 
     public static void register() {
         CHANNEL.registerMessage(0, SwitchHandRequest.class,
@@ -176,6 +184,36 @@ public final class Network {
                     ctx.get().setPacketHandled(true);
                 },
                 Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+    }
+
+    static void registerLedges() {
+        CHANNEL.registerMessage(12, Hang.class,
+                (msg, buf) -> buf.writeBoolean(msg.hanging),
+                buf -> new Hang(buf.readBoolean()),
+                (msg, ctx) -> {
+                    ctx.get().enqueueWork(() -> {
+                        ServerPlayer player = ctx.get().getSender();
+                        if (player != null) Ledges.set(player, msg.hanging);
+                    });
+                    ctx.get().setPacketHandled(true);
+                },
+                Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(13, Hanging.class,
+                (msg, buf) -> buf.writeVarInt(msg.entityId).writeBoolean(msg.hanging),
+                buf -> new Hanging(buf.readVarInt(), buf.readBoolean()),
+                (msg, ctx) -> {
+                    ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> LedgeHanging.setOther(msg.entityId, msg.hanging)));
+                    ctx.get().setPacketHandled(true);
+                },
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+    }
+
+    public static void sendHang(boolean hanging) {
+        CHANNEL.sendToServer(new Hang(hanging));
+    }
+
+    public static void sendHanging(ServerPlayer player, boolean hanging) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY.with(() -> player), new Hanging(player.getId(), hanging));
     }
 
     public static void sendCharge(Player target, InteractionHand hand, boolean start) {

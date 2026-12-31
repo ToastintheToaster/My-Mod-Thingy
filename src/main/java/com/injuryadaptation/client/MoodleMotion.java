@@ -1,5 +1,6 @@
 package com.injuryadaptation.client;
 
+import com.injuryadaptation.client.sound.SoundConfig;
 import net.adinvas.prototype_pain.client.moodles.MoodleStatus;
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
@@ -11,15 +12,19 @@ public final class MoodleMotion {
     /** Half its width. */
     private static final float HALF = 7;
 
+    /** While the icons stand in a column, everything points to the right instead of up. */
+    static boolean sideways;
+
     private MoodleMotion() {}
 
-    public static void move(GuiGraphics graphics, MoodleStatus status, int x) {
-        if (status == null) return;
+    public static void move(GuiGraphics graphics, MoodleStatus status, int x, int y) {
+        if (status == null || !SoundConfig.MOODLES_MOVE.get()) return;
         double time = Util.getMillis() / 1000.0;
         // Each icon keeps its own rhythm.
-        double own = x * 1.7;
+        double own = (x + y) * 1.7;
         if (status == MoodleStatus.CRITICAL) {
-            graphics.pose().translate(0, Math.sin(time * 2.1 + own) * 2.2 - 1, 0);
+            double sway = Math.sin(time * 2.1 + own) * 2.2;
+            graphics.pose().translate(sideways ? sway + 2 : 0, sideways ? 0 : sway - 1, 0);
             return;
         }
         double shake = switch (status) {
@@ -32,10 +37,23 @@ public final class MoodleMotion {
                 (Math.sin(time * 20 + own * 3) + Math.sin(time * 29 + own)) * shake * 0.5, 0);
     }
 
-    /** A straight banner above the icon that flashes, and rises and sinks. */
+    /** A straight banner that flashes, and grows and shrinks: above the icon, or to its right in a column. */
     public static void ribbon(GuiGraphics graphics, float middle, int bottom, int color) {
+        var pose = graphics.pose();
+        pose.pushPose();
+        if (sideways) {
+            // The middle of the icon, then a quarter turn.
+            pose.translate(middle, bottom + 5, 0);
+            pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(90));
+            banner(graphics, 0, -3, color, bottom * 0.9);
+        } else {
+            banner(graphics, middle, bottom, color, middle * 0.9);
+        }
+        pose.popPose();
+    }
+
+    private static void banner(GuiGraphics graphics, float middle, int bottom, int color, double own) {
         double time = Util.getMillis() / 1000.0;
-        double own = middle * 0.9;
         int red = color >> 16 & 255;
         int green = color >> 8 & 255;
         int blue = color & 255;

@@ -18,12 +18,24 @@ public final class Heart {
         float injuryAdaptation$fibrillation();
 
         void injuryAdaptation$setFibrillation(float progress);
+
+        /** Whether heat alone caused it. */
+        boolean injuryAdaptation$isOverheated();
+
+        void injuryAdaptation$setOverheated(boolean overheated);
     }
 
     public enum Stage { NORMAL, FLUTTERING, FIBRILLATING, QUIVERING, FAILING, FLATLINE }
 
     /** With enough blood again it calms down by itself, but only slowly. */
     private static final float CALMS = 1 / (20.0F * 240);
+    /** Below the first the heart slows down, at the second it stops. */
+    private static final float COLD = 32.5F;
+    private static final float FROZEN = 27;
+    /** From the first on heat makes it fibrillate, below the second that stops again within half a minute. */
+    private static final float HOT = 41;
+    private static final float COOLED = 40.5F;
+    private static final float COOLS = 1 / (20.0F * 30);
     /** Compressions alone can't get lower than this while there is too little blood. */
     private static final float CPR_LIMIT = 0.25F;
 
@@ -52,6 +64,19 @@ public final class Heart {
         return health.getBloodVolume() <= Config.FIBRILLATION_BLOOD.get();
     }
 
+    /** 1 while warm enough, 0 when frozen to a standstill. */
+    public static float warmth(float temperature) {
+        return Mth.clamp((temperature - FROZEN) / (COLD - FROZEN), 0, 1);
+    }
+
+    public static boolean isFrozen(PlayerHealthData health) {
+        return health.getTemperature() <= FROZEN;
+    }
+
+    public static boolean isTooHot(PlayerHealthData health) {
+        return health.getTemperature() >= HOT;
+    }
+
     public static void tick(ServerPlayer player, PlayerHealthData health) {
         float progress = fibrillation(health);
         int seconds = Config.FIBRILLATION_SECONDS.get();
@@ -61,8 +86,21 @@ public final class Heart {
         }
         // The auto pump does the heart's work.
         if (progress >= 1 || health.getLifeSupportTimer() > 0) return;
-        if (lacksBlood(health)) setFibrillation(health, progress + 1 / (20.0F * seconds));
-        else if (progress > 0) setFibrillation(health, progress - CALMS);
+        Holder heart = (Holder) health;
+        float step = 1 / (20.0F * seconds);
+        if (isFrozen(health)) {
+            setFibrillation(health, 1);
+        } else if (lacksBlood(health)) {
+            heart.injuryAdaptation$setOverheated(false);
+            setFibrillation(health, progress + step);
+        } else if (isTooHot(health)) {
+            if (progress <= 0) heart.injuryAdaptation$setOverheated(true);
+            // Faster the hotter it is.
+            setFibrillation(health, progress + step * Mth.clamp(0.6F + (health.getTemperature() - HOT) * 0.6F, 0.6F, 1.5F));
+        } else if (progress > 0) {
+            boolean heat = heart.injuryAdaptation$isOverheated();
+            if (!heat || health.getTemperature() < COOLED) setFibrillation(health, progress - (heat ? COOLS : CALMS));
+        }
     }
 
     /** What the heart rate becomes. Races, turns chaotic, then fades. */
