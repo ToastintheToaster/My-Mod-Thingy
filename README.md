@@ -46,7 +46,8 @@ Everything builds into a single file: `injury_adaptation-0.9.1.jar`.
 - **ParCool** 3.4 and 4.0: its landing roll keeps you on your feet and isn't interrupted by the tumbling.
 - **Adrenaline:** surprise hits and explosions release it, and it keeps you from passing out. Someone knocked out by a blast
   wakes up full of it.
-- **Passed out:** a circle shows brain health and heartbeat. It turns red and closes in as the brain dies. Holding the
+- **Passed out:** a pixelated circle shows brain health, with a heart monitor inside that beats at your real heart rate and
+  flatlines when your heart stops. It turns red and closes in as the brain dies. Holding the
   give-up key (K) still works.
 - **Falling blocks:** hit the head hard and knock you down. A helmet helps a little.
 - **Amputation:** drag a sword onto an arm, hand, leg or foot in the health menu, then move it side to side.
