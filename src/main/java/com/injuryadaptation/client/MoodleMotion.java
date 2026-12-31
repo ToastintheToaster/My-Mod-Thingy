@@ -5,9 +5,11 @@ import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.util.Mth;
 
-/** How status icons move, and the ribbon that streams up from critical ones. */
+/** How status icons move, and the banner above critical ones. */
 public final class MoodleMotion {
     private static final int RIBBON = 30;
+    /** Half its width. */
+    private static final float HALF = 7;
 
     private MoodleMotion() {}
 
@@ -21,46 +23,36 @@ public final class MoodleMotion {
             return;
         }
         double shake = switch (status) {
-            case LIGHT -> 0.18;
-            case NORMAL -> 0.4;
-            case HEAVY -> 0.8;
+            case LIGHT -> 0.06;
+            case NORMAL -> 0.14;
+            case HEAVY -> 0.28;
             default -> 0;
         };
-        graphics.pose().translate((Math.sin(time * 31 + own) + Math.sin(time * 47 + own * 2)) * shake * 0.5,
-                (Math.sin(time * 37 + own * 3) + Math.sin(time * 53 + own)) * shake * 0.5, 0);
+        graphics.pose().translate((Math.sin(time * 17 + own) + Math.sin(time * 26 + own * 2)) * shake * 0.5,
+                (Math.sin(time * 20 + own * 3) + Math.sin(time * 29 + own)) * shake * 0.5, 0);
     }
 
-    /** Wide where it leaves the icon, thinner and fainter the higher it gets, waving all the way up. */
+    /** A straight banner above the icon that flashes, and rises and sinks. */
     public static void ribbon(GuiGraphics graphics, float middle, int bottom, int color) {
         double time = Util.getMillis() / 1000.0;
         double own = middle * 0.9;
         int red = color >> 16 & 255;
         int green = color >> 8 & 255;
         int blue = color & 255;
+        float height = RIBBON * (0.8F + 0.2F * (float) Math.sin(time * 2.1 + own));
+        float flash = 0.5F + 0.5F * (float) Math.sin(time * 5.2 + own);
+        float light = 0.8F + 0.55F * flash;
+        float strength = 0.4F + 0.6F * flash;
         var pose = graphics.pose();
         for (int row = 0; row < RIBBON; row++) {
-            float up = row / (float) RIBBON;
-            double wave = Math.sin(row * 0.33 - time * 3.4 + own) * up * 3.2 + Math.sin(row * 0.13 - time * 1.7 + own) * up * 1.6;
-            float half = Mth.lerp(up, 7.2F, 2.6F);
-            float fade = (float) Math.pow(1 - up, 1.25);
-            // Bands of light run up the cloth.
-            float light = 1.05F + 0.4F * (float) Math.sin(row * 0.5 - time * 6 + own);
-            int body = shade(red, green, blue, light, fade * 0.72F);
+            float fade = (float) Math.pow(1 - row / (float) RIBBON, 1.25) * strength;
+            pose.pushPose();
+            pose.translate(middle, bottom - (row + 1) * height / RIBBON, 0);
+            pose.scale(1, height / RIBBON, 1);
+            strip(graphics, -HALF + 1, HALF - 1, shade(red, green, blue, light, fade * 0.72F));
             int hem = shade(red, green, blue, light * 0.55F, fade * 0.9F);
-            pose.pushPose();
-            pose.translate(middle + wave, bottom - row - 1, 0);
-            strip(graphics, -half, half, body);
-            strip(graphics, -half, -half + 1, hem);
-            strip(graphics, half - 1, half, hem);
-            pose.popPose();
-        }
-        // Sparks that come loose from it.
-        for (int i = 0; i < 4; i++) {
-            double life = (time * 0.55 + i * 0.27 + own * 0.1) % 1;
-            float alpha = (float) (Math.sin(life * Math.PI) * 0.8);
-            pose.pushPose();
-            pose.translate(middle + Math.sin(i * 2.4 + life * 5) * (3 + life * 5), bottom - 4 - life * (RIBBON + 8), 0);
-            graphics.fill(0, 0, 1, 1, shade(red, green, blue, 1.9F, alpha));
+            strip(graphics, -HALF, -HALF + 1, hem);
+            strip(graphics, HALF - 1, HALF, hem);
             pose.popPose();
         }
     }

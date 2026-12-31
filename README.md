@@ -42,7 +42,7 @@ Everything builds into a single file: `injury_adaptation-0.10.0.jar`.
 - **Climbing rope:** two rows of wool, string, wool with an iron ingot on top. 12 uses, 16 blocks a piece. Use throws it, sneak + use lets
   it down over an edge, using it on a rope adds 16 blocks (up to 64), sneak + use on a rope takes it back. Jump at a rope to grab it;
   forward and back climb, left and right swing, jump leaps off, sneak lets go. Damage can knock you off.
-- **Moodles** shake with their severity; the worst ones float up and down and trail a red ribbon.
+- **Moodles** tremble softly with their severity; the worst ones float up and down under a flashing red banner.
 - **ParCool** 3.4 and 4.0: its landing roll keeps you on your feet and isn't interrupted by the tumbling.
 - **Adrenaline:** surprise hits and explosions release it, and it keeps you from passing out. Someone knocked out by a blast
   wakes up full of it.
