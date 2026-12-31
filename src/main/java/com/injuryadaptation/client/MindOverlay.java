@@ -15,6 +15,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import org.jetbrains.annotations.Nullable;
 
 /** The edges of the view throbbing with fear, and the circle that shows how the brain and heart hold out while passed out. */
 @Mod.EventBusSubscriber(modid = InjuryAdaptation.MOD_ID, value = Dist.CLIENT)
@@ -37,11 +38,12 @@ public final class MindOverlay {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
         PlayerHealthData health = Wounds.health(mc.player).orElse(null);
-        if (health == null) return;
+        boolean alive = mc.player.isAlive();
+        // The game drops this data soon after death.
+        if (health == null && alive) return;
         GuiGraphics graphics = event.getGuiGraphics();
         float pulse = Heartbeat.pulse(event.getPartialTick());
         if (Heartbeat.fear() > 0.05F) edges(graphics, Heartbeat.fear() / 4, pulse);
-        boolean alive = mc.player.isAlive();
         if (alive) lastAlive = Util.getMillis();
         // Dying while passed out leaves the flat line for a while.
         boolean out = alive ? PainBridge.isUnconscious(mc.player) : shown > 0 && Util.getMillis() - lastAlive < FLATLINE;
@@ -77,7 +79,7 @@ public final class MindOverlay {
         RenderSystem.disableBlend();
     }
 
-    private static void circle(GuiGraphics graphics, PlayerHealthData health, boolean alive, float pulse) {
+    private static void circle(GuiGraphics graphics, @Nullable PlayerHealthData health, boolean alive, float pulse) {
         float brain = alive ? Mth.clamp(health.getBrainHealth() / 100, 0, 1) : 0;
         boolean dying = !alive || health.getOxygen() <= 4 || health.getBrainHealth() < 30;
         redness = Mth.lerp(0.06F, redness, dying ? 1 : 0);

@@ -36,6 +36,8 @@ public final class Heartbeat {
         PlayerHealthData health = mc.player == null ? null : Wounds.health(mc.player).orElse(null);
         if (health == null) {
             fear = 0;
+            progress = 0;
+            sinceBeat = 1000;
             return;
         }
         if (ModList.get().isLoaded("ragdollified")) RagdollImpacts.send();
