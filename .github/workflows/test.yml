@@ -28,8 +28,7 @@ jobs:
             tail -c 60000 out/client-$1.txt > out/c && mv out/c out/client-$1.txt
           }
           export ALSOFT_DRIVERS=null
-          export DEV_MODE=all PARCOOL=9415747
-          run all; pkill -f runClient || true; sleep 5
+          export DEV_MODE=all
           unset PARCOOL; run none
       - name: Save results
         if: always()
