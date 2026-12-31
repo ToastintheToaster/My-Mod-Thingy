@@ -13,6 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.event.TickEvent;
@@ -79,17 +80,40 @@ public final class HotbarStatic {
         int bottom = graphics.guiHeight();
         HumanoidArm main = mc.options.mainHand().get();
         boolean offhand = !player.getInventory().offhand.get(0).isEmpty();
-        int offhandLeft = main == HumanoidArm.RIGHT ? middle - 120 : middle + 98;
+        int offhandLeft = offhandLeft(middle);
 
         graphics.pose().pushPose();
         graphics.pose().translate(0, 0, ABOVE_ITEMS);
         frame(graphics, middle - 92 + player.getInventory().selected * 20, bottom - 23, 24, 22, damage(player, main), 11);
         if (offhand) frame(graphics, offhandLeft, bottom - 23, 22, 22, damage(player, main.getOpposite()), 23);
-        float fading = Math.max(fading(player), scramble / (float) SCRAMBLE_TICKS);
-        if (fading > 0) {
-            noise(graphics, middle - 91, bottom - 22, 182, 22, fading, 37, 1, 1, 1, 1);
-            if (offhand) noise(graphics, offhandLeft, bottom - 22, 22, 22, fading, 41, 1, 1, 1, 1);
-        }
+        graphics.pose().popPose();
+    }
+
+    private static int offhandLeft(int middle) {
+        return Minecraft.getInstance().options.mainHand().get() == HumanoidArm.RIGHT ? middle - 120 : middle + 98;
+    }
+
+    /** After the darkness of passing out, which would swallow it. */
+    @SubscribeEvent
+    public static void onHud(RenderGuiEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (player == null || player.isSpectator() || mc.options.hideGui) return;
+        float awake = fading(player);
+        float fading = Math.max(awake, scramble / (float) SCRAMBLE_TICKS);
+        if (fading <= 0) return;
+        GuiGraphics graphics = event.getGuiGraphics();
+        int middle = graphics.guiWidth() / 2;
+        int bottom = graphics.guiHeight();
+        // Dimmer along with the rest of the world.
+        float light = 1 - 0.55F * awake;
+        graphics.flush();
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, ABOVE_ITEMS);
+        RenderSystem.disableDepthTest();
+        noise(graphics, middle - 91, bottom - 22, 182, 22, fading, 37, light, light, light, 1);
+        if (!player.getInventory().offhand.get(0).isEmpty()) noise(graphics, offhandLeft(middle), bottom - 22, 22, 22, fading, 41, light, light, light, 1);
+        RenderSystem.enableDepthTest();
         graphics.pose().popPose();
     }
 
