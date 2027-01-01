@@ -23,13 +23,17 @@ public final class BodyCalm {
     /** Arms and legs compared to the chest, in the air. */
     private static final float FLAILS = 5;
     private static final float TURNS_IN_AIR = 5;
-    private static final float DRIFTS = 0.93F;
+    private static final float DRIFTS = 0.9F;
 
-    private static final float THROWN = 20;
+    /** From a blow, and from an explosion, which is recognised by being much faster. */
+    private static final float KNOCKED = 6;
+    private static final float BLASTED = 14;
+    private static final float BLAST = 16;
     private static final int TRIES = 6;
 
     /** Where the chest last was with air around it. */
     private Vector3f open;
+    private boolean blasted;
     private int buried;
     private int rescued;
     private final BlockPos.MutableBlockPos spot = new BlockPos.MutableBlockPos();
@@ -42,7 +46,10 @@ public final class BodyCalm {
         if (keepOutOfTheGround(body)) return;
         boolean fresh = body.getTicksExisted() < FREE_FOR;
         body.ragdollParts.get(0).getLinearVelocity(torso);
-        if (fresh && !body.isPlayer()) limit(torso, THROWN);
+        if (fresh && !body.isPlayer()) {
+            blasted |= torso.length() > BLAST;
+            limit(torso, blasted ? BLASTED : KNOCKED);
+        }
         boolean air = fresh || Math.abs(torso.y) > FALLS;
         // Someone who was thrown keeps flying.
         float drift = air && !fresh && !body.isPlayer() ? DRIFTS : 1;
@@ -50,7 +57,7 @@ public final class BodyCalm {
             part.getLinearVelocity(speed);
             if (air) {
                 speed.sub(torso);
-                limit(speed, fresh ? FLAILS * 2 : FLAILS);
+                limit(speed, fresh ? FLAILS * 1.4F : FLAILS);
                 speed.x += torso.x * drift;
                 speed.y += torso.y;
                 speed.z += torso.z * drift;
