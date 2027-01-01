@@ -31,7 +31,8 @@ public final class Carcass {
     private static final double FOLDED = 1.15;
     private static final double APART = 0.5;
     private static final int CURLS_FOR = 50;
-    private static final int RESTS_AFTER = 150;
+    private static final int RESTS_AFTER = 80;
+    private static final int TIPS_FOR = 25;
     private static final double STANDS = 0.7;
     /** Slower than this, friction holds it. */
     private static final double STICKS = 0.045;
@@ -103,7 +104,7 @@ public final class Carcass {
             Vec3 middle = now[CHEST].lerp(now[HIPS], ATTACHED[i / 2]);
             if (now[KNEE + i].y - middle.y < STANDS) continue;
             Vec3 side = now[CHEST].subtract(now[HIPS]).multiply(1, 0, 1).normalize();
-            double way = i % 2 == 0 ? 0.05 : -0.05;
+            double way = age > TIPS_FOR ? 0 : i % 2 == 0 ? 0.05 : -0.05;
             now[KNEE + i] = now[KNEE + i].add(side.z * way, -0.03, -side.x * way);
         }
         for (int pass = 0; pass < PASSES; pass++) {
