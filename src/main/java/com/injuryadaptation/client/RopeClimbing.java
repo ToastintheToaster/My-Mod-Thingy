@@ -112,8 +112,8 @@ public final class RopeClimbing {
     public static void onUse(InputEvent.InteractionKeyMappingTriggered event) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (!event.isUseItem() || player == null) return;
-        if (rope == null && player.isShiftKeyDown() && Ropes.hookAimedAt(player) != null) {
-            // Nothing else happens there while the hook is being taken out.
+        if (taken || rope == null && player.isShiftKeyDown() && Ropes.hookAimedAt(player) != null) {
+            // Nothing else happens there while the hook is being taken out, nor with the rope just won back until the key is let go.
             event.setSwingHand(false);
             event.setCanceled(true);
             return;
@@ -304,8 +304,9 @@ public final class RopeClimbing {
         if (event.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        boolean holding = player != null && mc.screen == null && mc.options.keyUse.isDown() && player.isShiftKeyDown();
-        if (!holding) taken = false;
+        boolean pressed = player != null && mc.screen == null && mc.options.keyUse.isDown();
+        if (!pressed) taken = false;
+        boolean holding = pressed && player.isShiftKeyDown();
         RopeEntity aimed = holding && !taken && rope == null && !PainBridge.isUnconscious(player) ? Ropes.hookAimedAt(player) : null;
         if (aimed == null) {
             taking = 0;
