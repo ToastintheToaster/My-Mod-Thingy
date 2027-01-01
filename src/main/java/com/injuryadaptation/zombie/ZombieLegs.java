@@ -220,6 +220,7 @@ public final class ZombieLegs {
         }
         if (!(zombie instanceof ZombifiedPiglin)) {
             zombie.goalSelector.addGoal(1, new BreakInGoal(zombie));
+            zombie.goalSelector.addGoal(1, new BreakInGoal.ToWindow(zombie));
         }
     }
 
@@ -272,6 +273,26 @@ public final class ZombieLegs {
         LivingEntity target = zombie.getTarget();
         if (!(target instanceof ServerPlayer player) || zombie.isNoAi() || zombie.tickCount < TIRED.getOrDefault(zombie, 0)) return;
         if (!canHold(zombie, player) || !zombie.getBoundingBox().inflate(REACH, 0.2, REACH).intersects(player.getBoundingBox())) return;
+        grab(zombie, player);
+    }
+
+    /** Whoever gets bitten is within reach of the hands as well. */
+    @SubscribeEvent
+    public static void onBite(net.minecraftforge.event.entity.living.LivingAttackEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !(event.getSource().getDirectEntity() instanceof Zombie zombie) || !isCrawling(zombie)) return;
+        if (GRIPS.containsKey(zombie) || zombie.tickCount < TIRED.getOrDefault(zombie, 0) || !canHold(zombie, player)) return;
+        grab(zombie, player);
+    }
+
+    /** A bite in the ankle pushes nobody away. */
+    @SubscribeEvent
+    public static void onKnockBack(net.minecraftforge.event.entity.living.LivingKnockBackEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        LivingEntity by = player.getLastHurtByMob();
+        if (by != null && isCrawling(by) && player.getLastHurtByMobTimestamp() == player.tickCount) event.setCanceled(true);
+    }
+
+    private static void grab(Zombie zombie, ServerPlayer player) {
         GRIPS.put(zombie, new Grip(player, Mth.atan2(zombie.getZ() - player.getZ(), zombie.getX() - player.getX())));
         sound(zombie, SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, 0.25F);
         player.displayClientMessage(Component.translatable("message.injury_adaptation.crawler.holds"), true);
