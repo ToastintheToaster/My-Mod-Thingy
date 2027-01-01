@@ -575,7 +575,7 @@ public class Reacher extends Monster {
         if (known == null) plainDamage(caught, 4 + stage);
         else if (stage < BITES) return;
         if (stage < BITES || !caught.isAlive()) return;
-        DamageSource source = damageSources().source(HEAD_BITTEN_OFF, this);
+        DamageSource source = new DamageSource(level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(HEAD_BITTEN_OFF), this);
         caught.getCombatTracker().recordDamage(source, caught.getHealth());
         caught.setHealth(0);
         caught.die(source);
