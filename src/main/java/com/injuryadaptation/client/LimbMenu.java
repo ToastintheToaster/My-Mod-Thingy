@@ -4,6 +4,7 @@ import com.injuryadaptation.InjuryAdaptation;
 import com.injuryadaptation.Network;
 import com.injuryadaptation.PainBridge;
 import com.injuryadaptation.mixin.pain.HealthScreenAccessor;
+import com.injuryadaptation.prosthetic.ProstheticItem;
 import com.injuryadaptation.prosthetic.Prosthetics;
 import java.util.List;
 import java.util.Optional;
@@ -67,9 +68,16 @@ public final class LimbMenu {
         Player viewer = Minecraft.getInstance().player;
         ItemStack fitted = Prosthetics.covering(data, limb);
         if (!fitted.isEmpty()) {
-            return target == viewer
-                    ? List.of(fitted.getHoverName(), Component.translatable("gui.injury_adaptation.prosthetic.remove"))
-                    : List.of(fitted.getHoverName());
+            List<Component> lines = new java.util.ArrayList<>();
+            lines.add(fitted.getHoverName());
+            if (ProstheticItem.condition(fitted) < ProstheticItem.WHOLE) {
+                String kind = ((ProstheticItem) fitted.getItem()).tier().name().toLowerCase(java.util.Locale.ROOT);
+                lines.add(Component.translatable("tooltip.injury_adaptation.prosthetic.condition", Math.max(1, Math.round(ProstheticItem.condition(fitted)))));
+                lines.add(Prosthetics.findMaterial(viewer, fitted).isEmpty() ? Component.translatable("message.injury_adaptation.repair.material." + kind)
+                        : Component.translatable("gui.injury_adaptation.prosthetic.repair"));
+            }
+            if (target == viewer) lines.add(Component.translatable("gui.injury_adaptation.prosthetic.remove"));
+            return lines;
         }
         ItemStack carried = Prosthetics.findCarried(viewer);
         return List.of(Component.translatable("gui.injury_adaptation.limb_missing"), carried.isEmpty()
@@ -82,6 +90,15 @@ public final class LimbMenu {
         for (int x = 0; x < widget.getWidth(); x += 16) {
             for (int y = 0; y < widget.getHeight(); y += 16) {
                 graphics.blit(widget.getX() + x, widget.getY() + y, 0, 16, 16, sprite);
+            }
+        }
+        int cracks = ProstheticItem.cracks(fitted);
+        if (cracks >= 0) {
+            com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+            for (int x = 0; x < widget.getWidth(); x += 16) {
+                for (int y = 0; y < widget.getHeight(); y += 16) {
+                    graphics.blit(ProstheticModel.crackTexture(cracks), widget.getX() + x, widget.getY() + y, 0, 0, Math.min(16, widget.getWidth() - x), Math.min(16, widget.getHeight() - y), 16, 16);
+                }
             }
         }
         graphics.renderOutline(widget.getX(), widget.getY(), widget.getWidth(), widget.getHeight(), 0xFF000000);
@@ -123,6 +140,14 @@ public final class LimbMenu {
         if (widget == null) return;
         boolean fitted = !Prosthetics.covering(data, widget.getLimb()).isEmpty();
         boolean remove = event.getButton() == 1;
+        if (fitted && !remove) {
+            ItemStack stack = Prosthetics.covering(data, widget.getLimb());
+            if (ProstheticItem.condition(stack) < ProstheticItem.WHOLE && !Prosthetics.findMaterial(viewer, stack).isEmpty()) {
+                RepairScreen.open(target, widget.getLimb(), net.minecraft.world.InteractionHand.MAIN_HAND);
+                event.setCanceled(true);
+            }
+            return;
+        }
         if (fitted == remove && (!remove || target == viewer)) {
             Network.requestProsthetic(target, widget.getLimb(), remove);
             event.setCanceled(true);

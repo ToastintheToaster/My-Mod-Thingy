@@ -74,4 +74,10 @@ public final class ClientState {
     }
 
     private ClientState() {}
+
+    public static void showLegs(int entityId, int legs) {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        var entity = level == null ? null : level.getEntity(entityId);
+        if (entity != null) com.injuryadaptation.zombie.ZombieLegs.show(entity, legs);
+    }
 }

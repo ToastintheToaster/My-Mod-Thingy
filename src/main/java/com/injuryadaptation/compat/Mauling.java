@@ -199,6 +199,10 @@ public final class Mauling {
         Limb[] all = Limb.values();
         Limb limb = all[random.nextInt(all.length)];
         while (health.isAmputated(limb)) limb = random.nextInt(3) == 0 ? Limb.CHEST : all[random.nextInt(all.length)];
+        if (Prosthetics.wear(player, limb, 30)) {
+            shock(player, health, 60);
+            return true;
+        }
         boolean vital = limb == Limb.HEAD || limb == Limb.CHEST;
         int drops = 14;
         switch (random.nextInt(9)) {

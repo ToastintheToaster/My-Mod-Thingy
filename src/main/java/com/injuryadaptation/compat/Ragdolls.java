@@ -56,6 +56,10 @@ public final class Ragdolls {
         if (ModList.get().isLoaded("ragdollified") && Config.RAGDOLLS.get()) LimbBridge.drop(player, limb);
     }
 
+    public static void dropLeg(net.minecraft.world.entity.LivingEntity zombie, boolean right) {
+        if (ModList.get().isLoaded("ragdollified") && Config.RAGDOLLS.get()) LimbBridge.dropLeg(zombie, right);
+    }
+
     static void dropHead(Player player) {
         if (ModList.get().isLoaded("ragdollified") && Config.RAGDOLLS.get()) LimbBridge.dropHead(player);
     }

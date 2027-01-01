@@ -265,9 +265,8 @@ public abstract class PlayerHealthDataMixin implements Prosthetics.Holder, Wound
     @Inject(method = "getLimbMuscleHealth", at = @At("HEAD"), cancellable = true)
     private void injuryAdaptation$strength(Limb limb, CallbackInfoReturnable<Float> cir) {
         if (injuryAdaptation$prosthetics.isEmpty()) return;
-        if (Prosthetics.covering(this, limb).getItem() instanceof ProstheticItem item) {
-            cir.setReturnValue(item.tier().strength());
-        }
+        ItemStack fitted = Prosthetics.covering(this, limb);
+        if (fitted.getItem() instanceof ProstheticItem) cir.setReturnValue(ProstheticItem.strength(fitted));
     }
 
     @Inject(method = "getLimbSkinHealth", at = @At("HEAD"), cancellable = true)
@@ -281,7 +280,14 @@ public abstract class PlayerHealthDataMixin implements Prosthetics.Holder, Wound
         if (value > 0 && injuryAdaptation$fitted(limb)) ci.cancel();
     }
 
-    @Inject(method = {"applyMuscleDamage", "applyBleedDamage"}, at = @At("HEAD"), cancellable = true)
+    @Inject(method = "applyMuscleDamage", at = @At("HEAD"), cancellable = true)
+    private void injuryAdaptation$wear(Limb limb, float value, Player player, CallbackInfo ci) {
+        if (!injuryAdaptation$fitted(limb)) return;
+        Prosthetics.wear(player, limb, value);
+        ci.cancel();
+    }
+
+    @Inject(method = "applyBleedDamage", at = @At("HEAD"), cancellable = true)
     private void injuryAdaptation$noDamage(Limb limb, float value, Player player, CallbackInfo ci) {
         if (injuryAdaptation$fitted(limb)) ci.cancel();
     }

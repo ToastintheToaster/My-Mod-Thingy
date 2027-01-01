@@ -21,7 +21,7 @@ public final class JawTraps {
         return Wounds.health(player).map(health -> {
             boolean left = player.getRandom().nextBoolean();
             Limb limb = player.getRandom().nextInt(3) == 0 ? left ? Limb.LEFT_FOOT : Limb.RIGHT_FOOT : left ? Limb.LEFT_LEG : Limb.RIGHT_LEG;
-            if (health.isAmputated(limb) || !Prosthetics.covering((Prosthetics.Holder) health, limb).isEmpty()) return true;
+            if (Prosthetics.wear(player, limb, damage * 2) || health.isAmputated(limb)) return true;
             health.applySkinDamage(limb, damage * 1.2F);
             health.applyMuscleDamage(limb, damage * 0.9F, player);
             health.applyBleedDamage(limb, damage, player);

@@ -59,6 +59,7 @@ public final class ClientEvents {
         @SubscribeEvent
         public static void onRegisterKeys(RegisterKeyMappingsEvent event) {
             event.register(SWITCH_HAND);
+            if (CrawlKey.NEEDED) event.register(CrawlKey.CRAWL);
         }
 
         @SubscribeEvent
@@ -67,6 +68,7 @@ public final class ClientEvents {
             ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
                     () -> new ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> new OptionsScreen(parent)));
             event.enqueueWork(() -> {
+                ZombieLook.findPackModels();
                 MoodleController.registerMoodle(new FearMoodle());
                 MoodleController.registerMoodle(new HeartMoodle());
                 if (ModList.get().isLoaded("ragdollified")) {

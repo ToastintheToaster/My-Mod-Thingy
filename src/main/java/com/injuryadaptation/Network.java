@@ -38,7 +38,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class Network {
-    private static final String VERSION = "12";
+    private static final String VERSION = "13";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(InjuryAdaptation.MOD_ID, "main"),
             () -> VERSION, VERSION::equals, VERSION::equals);
@@ -93,6 +93,75 @@ public final class Network {
 
     /** How injured a dead body looks. */
     public record BodyLook(int entityId, Look look) {}
+
+    /** Which legs a zombie has left. */
+    public record Legs(int entityId, int legs) {}
+
+    /** The sender lies down or gets up. */
+    public record CrawlState(boolean crawls) {}
+
+    /** The sender patched up a prosthetic: one that is worn, or the held one if there is no limb. */
+    public record Repair(int targetId, @org.jetbrains.annotations.Nullable Limb limb, InteractionHand hand) {}
+
+    static void registerZombies() {
+        CHANNEL.registerMessage(18, Legs.class,
+                (msg, buf) -> buf.writeVarInt(msg.entityId).writeByte(msg.legs),
+                buf -> new Legs(buf.readVarInt(), buf.readByte()),
+                (msg, ctx) -> {
+                    ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientState.showLegs(msg.entityId, msg.legs)));
+                    ctx.get().setPacketHandled(true);
+                },
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(19, CrawlState.class,
+                (msg, buf) -> buf.writeBoolean(msg.crawls),
+                buf -> new CrawlState(buf.readBoolean()),
+                (msg, ctx) -> {
+                    ctx.get().enqueueWork(() -> {
+                        ServerPlayer player = ctx.get().getSender();
+                        if (player != null) Crawl.set(player, msg.crawls);
+                    });
+                    ctx.get().setPacketHandled(true);
+                },
+                Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(20, Repair.class,
+                (msg, buf) -> {
+                    buf.writeVarInt(msg.targetId);
+                    buf.writeByte(msg.limb == null ? -1 : msg.limb.ordinal());
+                    buf.writeEnum(msg.hand);
+                },
+                buf -> {
+                    int target = buf.readVarInt();
+                    int limb = buf.readByte();
+                    return new Repair(target, limb < 0 || limb >= Limb.values().length ? null : Limb.values()[limb], buf.readEnum(InteractionHand.class));
+                },
+                (msg, ctx) -> {
+                    ctx.get().enqueueWork(() -> {
+                        ServerPlayer player = ctx.get().getSender();
+                        if (player != null && player.isAlive() && !player.isSpectator() && !PainBridge.isUnconscious(player)
+                                && player.level().getEntity(msg.targetId) instanceof Player target && target.distanceToSqr(player) <= 16.0) {
+                            Prosthetics.repair(player, target, msg.limb, msg.hand);
+                        }
+                    });
+                    ctx.get().setPacketHandled(true);
+                },
+                Optional.of(NetworkDirection.PLAY_TO_SERVER));
+    }
+
+    public static void sendLegs(net.minecraft.world.entity.Entity zombie, int legs) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY.with(() -> zombie), new Legs(zombie.getId(), legs));
+    }
+
+    public static void sendLegsTo(ServerPlayer player, net.minecraft.world.entity.Entity zombie, int legs) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new Legs(zombie.getId(), legs));
+    }
+
+    public static void sendCrawl(boolean crawls) {
+        CHANNEL.sendToServer(new CrawlState(crawls));
+    }
+
+    public static void sendRepair(Player target, @org.jetbrains.annotations.Nullable Limb limb, InteractionHand hand) {
+        CHANNEL.sendToServer(new Repair(target.getId(), limb, hand));
+    }
 
     public static void register() {
         CHANNEL.registerMessage(0, SwitchHandRequest.class,
