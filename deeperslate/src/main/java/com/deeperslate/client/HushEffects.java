@@ -28,7 +28,9 @@ public final class HushEffects {
     private static float shownNoise;
     private static float strength;
     private static Hum hum;
-    private static int heldFor;
+    private static final int FACES_FOR = 1200;
+    private static long heldSince;
+    private static long lastFrame;
     private static float facing;
     private static boolean wasJumping;
 
@@ -62,24 +64,38 @@ public final class HushEffects {
             mc.getSoundManager().play(hum);
         }
         struggle(mc);
-        faceIt(mc);
     }
 
-    /** It pulls its prey up to its face. After that first moment the player can look around again. */
-    private static void faceIt(Minecraft mc) {
-        if (!(mc.player.getVehicle() instanceof Reacher reacher)) {
-            heldFor = 0;
+    /**
+     * It pulls its prey up to its face. After that first moment the player can look around again, but still turns along with it.
+     * This happens in every frame, like turning with the mouse, since Prototype: Pain undoes what turns the player in a tick.
+     */
+    @SubscribeEvent
+    public static void onFrame(TickEvent.RenderTickEvent event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (event.phase != TickEvent.Phase.START || mc.isPaused()) return;
+        if (mc.player == null || !(mc.player.getVehicle() instanceof Reacher reacher)) {
+            heldSince = 0;
             return;
         }
-        // Whoever is held turns along with it, so they don't lose sight of it.
-        if (heldFor > 0) mc.player.setYRot(mc.player.getYRot() + Mth.wrapDegrees(reacher.yBodyRot - facing));
-        facing = reacher.yBodyRot;
-        if (heldFor++ > 24) return;
-        Vec3 to = reacher.centre().subtract(mc.player.getEyePosition());
-        float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
-        float pitch = (float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance()));
-        mc.player.setYRot(mc.player.getYRot() + Mth.wrapDegrees(yaw - mc.player.getYRot()) * 0.35F);
-        mc.player.setXRot(mc.player.getXRot() + (pitch - mc.player.getXRot()) * 0.35F);
+        long now = net.minecraft.Util.getMillis();
+        float body = Mth.rotLerp(event.renderTickTime, reacher.yBodyRotO, reacher.yBodyRot);
+        if (heldSince == 0) {
+            heldSince = lastFrame = now;
+            facing = body;
+        }
+        float yaw = Mth.wrapDegrees(body - facing);
+        float pitch = 0;
+        facing = body;
+        if (now - heldSince < FACES_FOR) {
+            float part = 1 - (float) Math.exp(-(now - lastFrame) / 110.0);
+            Vec3 to = reacher.centre().subtract(mc.player.getEyePosition());
+            float goal = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
+            yaw += Mth.wrapDegrees(goal - mc.player.getYRot() - yaw) * part;
+            pitch = ((float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance())) * 0.6F - mc.player.getXRot()) * part;
+        }
+        lastFrame = now;
+        mc.player.turn(yaw / 0.15, pitch / 0.15);
     }
 
     /** Every new press of the jump key counts while a Reacher holds the player. */
