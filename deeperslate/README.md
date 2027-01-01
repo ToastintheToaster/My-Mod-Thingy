@@ -32,7 +32,7 @@ new chunks get the full depth. Superflat worlds are not converted.
 - **Ancient wood:** old timber frames in narrow tunnels. Ancient logs and planks work like any other wood.
 - **Traps:** jaw traps (use them repeatedly to pry them open, or to set them again), tripline charges (jump over the line, or cut it with
   shears) and swinging logs (they come down when someone walks underneath). All can be crafted.
-- **Ruins:** field hospital, mine camp, outpost, ice shaft, Reacher's lair and vault, always next to a cave. About one in every 7 by 7 chunks.
+- **Ruins:** mine camp, ice shaft, Reacher's lair and vault, always next to a cave. About one in every 7 by 7 chunks.
   `/locate structure deeperslate:vault` and so on.
 - **Commands** for trying things out: `/deeperslate blizzard`, `cave_in`.
 - **Structures:** dark oak mineshafts, monster rooms, geodes and fossils also generate in the bottom layer. Minecraft's own
@@ -52,3 +52,4 @@ New blocks and structures only appear in newly generated chunks.
 To move a layer or the bottom of the world, change `Depths.java` only; the build and older worlds follow it.
 
 The world files are made at build time from Minecraft's own (`worldgen.gradle`), so none of them are stored here.
+- **MineCollapse (optional):** slabs hold up the ceiling too, a bit less far than its support beams.

@@ -11,7 +11,9 @@ Everything builds into a single file: `injury_adaptation-0.17.0.jar`.
 - **Swimming:** hands (mostly) and feet affect moving around, feet and legs affect going up and down.
   Badly hurt limbs make you sink; tapping jump helps a little.
 - **Prosthetics:** wood, iron and netherite. Each fits any missing arm, hand, leg or foot.
-  Click a missing limb in the health menu to fit one, right-click to remove it.
+  Click a missing limb in the health menu to fit one, right-click to remove it. Hits wear them down and crack them; at nothing they fall off as an item.
+  Click a cracked one in the health menu, or sneak and use it in the hand, to patch it with planks, iron or netherite
+  (20% each, netherite all of it).
 - **Protection panel:** how much of a solid hit armor stops for each body area.
 - **Medical recipes:** iron ingot, bundle or leather, iron nugget (top to bottom) makes an IV bag (Saline);
   iron ingot, glass, iron nugget makes a syringe. Both start empty.
@@ -49,7 +51,15 @@ Everything builds into a single file: `injury_adaptation-0.17.0.jar`.
   medical check key works on them. They are brain dead, so nothing revives them.
 - **Climbing rope:** two rows of wool, string, wool with an iron ingot on top. 12 uses, 16 blocks a piece. Use throws it, sneak + use lets
   it down over an edge, using it on a rope adds 16 blocks (up to 64), sneak + hold use on the hook takes it back. Jump at a rope to grab it, or use it with something else in hand;
-  forward and back climb, left and right swing, jump leaps off, sneak lets go. Damage can knock you off.
+  forward and back climb, left and right swing, jump steps onto any floor nearby or leaps off, sneak lets go. Damage can knock you off.
+- **Facial Reconstructor:** iron, a diamond, gold, a grindstone and shears. Feed it 16 rotten flesh, then hold use: it painfully replaces a
+  random missing eye or jaw. Works on other players too.
+- **Aim:** hurt arms and hands make guns, bows, crossbows and anything thrown less accurate.
+- **Crawling:** C lies down and gets up again. With ParCool installed its own C crawl is used.
+- **Starter bandage:** every player gets one the first time they join.
+- **Zombie legs:** low hits can cripple or cut off a leg, more often the harder they are. Without both it crawls, climbs single blocks by hand and
+  holds on to players. About 8% of zombies, husks, drowned and zombie villagers spawn that way.
+- **Zombies breaking in:** two or more break any wooden door. They see players through glass and break it, except tinted glass.
 - **Moodles** tremble softly with their severity; the worst ones float up and down under a flashing red banner.
 - **Ledges:** hold use in the air to hang on to one. Left and right move along it, jump goes up and over, letting go of use drops.
 - **Moodles on the left:** in a column, over all screen effects. `Options` in the health menu puts them back at the bottom.
