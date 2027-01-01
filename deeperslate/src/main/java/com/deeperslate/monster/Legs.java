@@ -92,7 +92,9 @@ public final class Legs {
         oldRear = rear;
         oldSag = sag;
         Entity caught = body.isHolding() ? body.getFirstPassenger() : null;
-        rear = Mth.lerp(0.2F, rear, caught != null ? 0.55F : body.isReaching() ? 0.35F : 0);
+        boolean mauling = body.isMauling();
+        boolean windingUp = body.isCharging() && body.reachingFor() < Reacher.CHARGE_WIND_UP;
+        rear = Mth.lerp(0.2F, rear, mauling ? 0.3F + 0.45F * body.work() - 0.5F * body.jolt : caught != null ? 0.55F : windingUp ? 0.6F : body.isReaching() ? 0.35F : body.isCharging() ? -0.15F : 0);
         sag = Mth.lerp(0.35F, sag, body.isStaggered() ? 1 : 0);
         Quaternionf frame = frame(up, body.yBodyRot, rear);
         Vec3 neck = centre.add(neck(frame));
@@ -105,6 +107,11 @@ public final class Legs {
             towards = new Vec3(ahead).normalize();
             if (sag > 0.1F) towards = towards.add(Math.sin(time * 1.3) * 0.5 * sag, -0.5 * sag, Math.cos(time * 1.1) * 0.5 * sag).normalize();
             goal = neck.add(towards.scale(0.3));
+        } else if (mauling) {
+            // Over their face, and down with every blow
+            Vec3 face = caught.position().add(0, 0.2, 0);
+            goal = face.add(facing(body).scale(0.35)).add(Math.sin(time * 0.9) * 0.12, 0.95 - 0.5 * body.jolt, Math.cos(time * 1.1) * 0.12);
+            towards = face.subtract(goal).normalize();
         } else {
             Vec3 facing = facing(body);
             Vec3 face = caught.position().add(0, caught.getBbHeight() * 0.88, 0);
@@ -131,7 +138,7 @@ public final class Legs {
     void tick(Reacher body) {
         Vec3 centre = body.centre();
         Vec3 moving = new Vec3(body.getX() - body.xo, body.getY() - body.yo, body.getZ() - body.zo);
-        boolean busy = body.isHolding() || body.isReaching();
+        boolean busy = body.isHolding() || body.isReaching() || body.isCharging() && body.reachingFor() < Reacher.CHARGE_WIND_UP;
         for (int i = 0; i < COUNT; i++) {
             Leg leg = legs[i];
             leg.oldFoot = leg.foot;
@@ -205,7 +212,13 @@ public final class Legs {
         Vec3 ahead = Vec3.directionFromRotation(0, body.yBodyRot);
         Vec3 across = new Vec3(ahead.z, 0, -ahead.x).scale(side == 0 ? 1 : -1);
         Vec3 goal;
-        if (body.isHolding() && body.getFirstPassenger() != null) {
+        if (body.isMauling() && body.getFirstPassenger() != null) {
+            // One claw holds them down while the other one strikes, in turns.
+            Vec3 chest = body.getFirstPassenger().position().subtract(ahead.scale(0.45));
+            boolean strikes = body.stage() % 2 == side;
+            double raised = strikes ? Math.sin(Math.min(1, body.work() * 1.15) * Math.PI / 2) * 1.5 * (1 - body.jolt) : 0;
+            goal = chest.add(across.scale(strikes ? 0.1 + 0.4 * raised : 0.28)).add(0, 0.25 + raised, 0);
+        } else if (body.isHolding() && body.getFirstPassenger() != null) {
             Entity caught = body.getFirstPassenger();
             Vec3 facing = facing(body);
             // Its left claw is on the player's right.
@@ -219,7 +232,7 @@ public final class Legs {
         }
         leg.step = -1;
         leg.away = new Vec3(0, 1, 0);
-        leg.foot = leg.foot.lerp(goal, body.isHolding() ? 0.6 : 0.35);
+        leg.foot = leg.foot.lerp(goal, body.isMauling() ? 0.75 : body.isHolding() ? 0.6 : 0.35);
     }
 
     private static Hold find(Reacher body, Vec3 centre, Vec3 way, Vec3 moving) {

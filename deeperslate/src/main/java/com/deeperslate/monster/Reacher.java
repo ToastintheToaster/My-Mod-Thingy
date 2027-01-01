@@ -9,29 +9,28 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.world.damagesource.DamageType;
-import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.MoveControl;
@@ -39,6 +38,8 @@ import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -47,6 +48,7 @@ import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.EntityMountEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -54,15 +56,15 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * A blind thing on six long legs. It climbs along floors, walls and ceilings, follows noise, and snatches people. Whoever it
- * holds loses a limb, or their face, or gets beaten against the rock and left somewhere to die. Sneaking fools it; struggling,
+ * holds loses a limb, or their face, gets beaten against the rock, hurled across the cave or carried off. From further away it charges, and mauls whoever it knocks down. Sneaking fools it; struggling,
  * hard hits and above all bullets make it let go.
  */
 @Mod.EventBusSubscriber(modid = Deeperslate.ID)
 public class Reacher extends Monster {
-    private enum State { LISTENING, HUNTING, REACHING, HOLDING, FLEEING, STAGGERED }
+    private enum State { LISTENING, HUNTING, REACHING, HOLDING, FLEEING, STAGGERED, CHARGING }
 
     /** What it does to the one it holds. */
-    public enum Attack { DRAG, TEAR, CHEW, SMASH, CARRY }
+    public enum Attack { DRAG, TEAR, CHEW, SMASH, CARRY, THROW, MAUL }
 
     private static final EntityDataAccessor<Byte> STATE = SynchedEntityData.defineId(Reacher.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> ATTACK = SynchedEntityData.defineId(Reacher.class, EntityDataSerializers.BYTE);
@@ -81,6 +83,17 @@ public class Reacher extends Monster {
     private static final int CHEW_TICKS = 58;
     private static final int SMASH_TICKS = 24;
     private static final int CARRY_TICKS = 320;
+    private static final int THROW_TICKS = 34;
+    private static final double THROWN_AT = 1.45;
+    private static final int MAUL_TICKS = 24;
+    private static final int MAULS = 7;
+    /** It rises and roars first. That is the moment to step aside or to raise a shield. */
+    static final int CHARGE_WIND_UP = 20;
+    private static final int CHARGE_TICKS = 30;
+    private static final double CHARGE_SPEED = 0.78;
+    private static final double CHARGES_FROM = 5.5;
+    private static final double CHARGES_TO = 15;
+    private static final int CHARGE_AGAIN = 260;
     private static final int BITES = 5;
     /** Presses of the jump key, if none of them were lost again in the meantime. */
     private static final float STRUGGLES = 30;
@@ -96,6 +109,7 @@ public class Reacher extends Monster {
     public static final byte YANKED = 70;
     public static final byte BITTEN = 71;
     public static final byte SLAMMED = 72;
+    public static final byte MAULED = 73;
     private static final int LIES_FOR = 20 * 90;
     private static final double HOLD_ON = 2.9;
     private static final double CROWDED = 72;
@@ -106,6 +120,13 @@ public class Reacher extends Monster {
     private Legs legs;
     private int inState;
     private int grabCooldown;
+    private int chargeCooldown = 60;
+    private Vec3 charge = Vec3.ZERO;
+    /** Who it threw, until they hit something. */
+    @Nullable private LivingEntity thrown;
+    private Vec3 thrownFrom = Vec3.ZERO;
+    private double thrownSpeed;
+    private int thrownFor;
     private float hurtWhileHolding;
     private int heldFor;
     private int lostLimbs;
@@ -211,6 +232,15 @@ public class Reacher extends Monster {
         boolean arm = limb < 2;
         double tall = caught.getBbHeight() / 1.8;
         return caught.position().add(0, (arm ? 1.36 + pull * 0.12 : 0.68) * tall, 0).add(left.scale(arm ? 0.36 : 0.14)).add(facing.scale((arm ? 0.66 : 0.72) + pull * 0.3));
+    }
+
+    public boolean isCharging() {
+        return state() == State.CHARGING;
+    }
+
+    /** On the floor underneath it. */
+    public boolean isMauling() {
+        return isHolding() && attack() == Attack.MAUL;
     }
 
     public boolean isReaching() {
@@ -376,7 +406,9 @@ public class Reacher extends Monster {
 
     private void startHunting() {
         become(State.HUNTING);
-        playSound(Deeperslate.REACHER_SCREAM.get(), 1.6F, 0.9F + random.nextFloat() * 0.2F);
+        // Like a spider that is far too big
+        playSound(SoundEvents.SPIDER_HURT, 2.2F, 0.5F + random.nextFloat() * 0.1F);
+        playSound(SoundEvents.RAVAGER_AMBIENT, 1.4F, 1.25F + random.nextFloat() * 0.15F);
     }
 
     @Override
@@ -384,6 +416,8 @@ public class Reacher extends Monster {
         super.customServerAiStep();
         if (grabCooldown > 0) grabCooldown--;
         if (steady > 0) steady--;
+        if (chargeCooldown > 0) chargeCooldown--;
+        if (thrown != null) watchThrown();
         if (home == null) home = position();
         if (isHolding() != isVehicle()) {
             if (isHolding()) become(State.FLEEING);
@@ -396,6 +430,7 @@ public class Reacher extends Monster {
             case HOLDING -> drag();
             case FLEEING -> flee();
             case STAGGERED -> stagger();
+            case CHARGING -> charge();
         }
     }
 
@@ -423,7 +458,14 @@ public class Reacher extends Monster {
         if (distance < GRABS_WITHIN && grabCooldown == 0 && (silence < 20 || noise(target) > distance) && hasLineOfSight(target)) {
             navigation.stop();
             become(State.REACHING);
-            playSound(Deeperslate.REACHER_SCREAM.get(), 1.0F, 1.35F);
+            playSound(SoundEvents.SPIDER_AMBIENT, 1.8F, 0.5F);
+            return;
+        }
+        if (chargeCooldown == 0 && grabCooldown < 60 && distance > CHARGES_FROM && distance < CHARGES_TO && silence < 15 && random.nextInt(12) == 0 && canCharge(target)) {
+            navigation.stop();
+            chargeCooldown = CHARGE_AGAIN;
+            become(State.CHARGING);
+            playSound(SoundEvents.RAVAGER_ROAR, 1.6F, 1.1F);
             return;
         }
         if (distance < 2 && grabCooldown > 0 && tickCount % 16 == 0 && silence < 20) doHurtTarget(target);
@@ -447,13 +489,9 @@ public class Reacher extends Monster {
         boolean caught = target.distanceTo(this) < GRABS_WITHIN + 0.4 && hasLineOfSight(target) && !target.isPassenger() && !isBlocking(target);
         grabCooldown = GRAB_AGAIN;
         if (caught) {
-            entityData.set(STRUGGLE, 0.0F);
-            hurtWhileHolding = heldFor = lostLimbs = 0;
             lair = farthest();
-            plan(Attack.DRAG);
-            become(State.HOLDING);
-            if (target.startRiding(this, true)) {
-                playSound(Deeperslate.REACHER_GRAB.get(), 1.4F, 0.9F + random.nextFloat() * 0.2F);
+            if (take(target, Attack.DRAG)) {
+                playSound(SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.5F, 0.6F);
                 playSound(SoundEvents.SPIDER_HURT, 1.3F, 0.55F);
                 target.hurt(damageSources().mobAttack(this), 2);
                 if (target instanceof ServerPlayer player) player.displayClientMessage(Component.translatable("message.deeperslate.grabbed"), true);
@@ -466,6 +504,84 @@ public class Reacher extends Monster {
         // A short pause after a miss is the moment to hit it or to run.
         grabCooldown = 45;
         become(State.HUNTING);
+    }
+
+    private boolean take(LivingEntity target, Attack attack) {
+        entityData.set(STRUGGLE, 0.0F);
+        hurtWhileHolding = heldFor = lostLimbs = 0;
+        grabCooldown = GRAB_AGAIN;
+        thrown = null;
+        plan(attack);
+        become(State.HOLDING);
+        // Someone lying there limp is stood up again by being picked up.
+        Anatomy.hold(target);
+        if (target.startRiding(this, true)) return true;
+        become(State.HUNTING);
+        return false;
+    }
+
+    /** Only along open ground, at about the same height. */
+    private boolean canCharge(LivingEntity target) {
+        if (!hasLineOfSight(target) || target.isPassenger() || Math.abs(target.getY() - getY()) > 1.6) return false;
+        Vec3 way = target.position().subtract(position()).multiply(1, 0, 1);
+        int steps = (int) way.length();
+        for (int i = 1; i < steps; i++) {
+            if (!level().noCollision(this, getBoundingBox().move(way.scale(i / (double) steps)).deflate(0.15))) return false;
+        }
+        return true;
+    }
+
+    /** Straight at them. It can hardly turn while it runs, so stepping aside makes it miss, and a wall behind stops it hard. */
+    private void charge() {
+        LivingEntity target = getTarget();
+        if (!isPrey(target)) {
+            become(State.LISTENING);
+            return;
+        }
+        if (inState < CHARGE_WIND_UP) {
+            face(target.position());
+            setDeltaMovement(getDeltaMovement().scale(0.5));
+            charge = target.position().subtract(position()).multiply(1, 0, 1).normalize();
+            return;
+        }
+        Vec3 way = target.position().subtract(position()).multiply(1, 0, 1);
+        if (way.lengthSqr() > 4 && way.normalize().dot(charge) > 0.5) charge = charge.lerp(way.normalize(), 0.06).normalize();
+        face(position().add(charge));
+        double down = Mth.clamp(target.getY() + 0.25 - getY(), -0.3, 0.3);
+        setDeltaMovement(charge.scale(CHARGE_SPEED).add(0, down, 0));
+        if (inState % 4 == 0) playSound(SoundEvents.RAVAGER_STEP, 1.2F, 1.2F);
+        if (target.getBoundingBox().inflate(0.55).intersects(getBoundingBox())) {
+            pin(target);
+        } else if (horizontalCollision && inState > CHARGE_WIND_UP + 2) {
+            level().broadcastEntityEvent(this, SLAMMED);
+            playSound(SoundEvents.ANVIL_LAND, 0.3F, 0.5F);
+            playSound(SoundEvents.DEEPSLATE_BREAK, 2, 0.6F);
+            playSound(SoundEvents.SPIDER_HURT, 1.6F, 0.5F);
+            reel(44, charge.scale(-0.4));
+        } else if (inState > CHARGE_WIND_UP + CHARGE_TICKS) {
+            become(State.HUNTING);
+        }
+    }
+
+    private void pin(LivingEntity target) {
+        if (isBlocking(target)) {
+            playSound(SoundEvents.SHIELD_BLOCK, 1, 0.6F);
+            if (target instanceof Player player) player.disableShield(true);
+            target.knockback(1.2, -charge.x, -charge.z);
+            target.hurtMarked = true;
+            reel(36, charge.scale(-0.6));
+            return;
+        }
+        if (target.isPassenger() || !take(target, Attack.MAUL)) {
+            become(State.HUNTING);
+            return;
+        }
+        setDeltaMovement(Vec3.ZERO);
+        level().broadcastEntityEvent(this, SLAMMED);
+        playSound(SoundEvents.PLAYER_BIG_FALL, 1.5F, 0.7F);
+        playSound(SoundEvents.SPIDER_HURT, 1.6F, 0.5F);
+        plainDamage(target, 3);
+        if (target instanceof ServerPlayer player) player.displayClientMessage(Component.translatable("message.deeperslate.pinned"), true);
     }
 
     private boolean isBlocking(LivingEntity target) {
@@ -481,6 +597,7 @@ public class Reacher extends Monster {
         heldFor++;
         entityData.set(STRUGGLE, Math.max(0, entityData.get(STRUGGLE) - TIRES));
         Attack attack = attack();
+        Anatomy.hold(living);
         // Someone who has stopped moving is no fun any more.
         if (attack != Attack.CARRY && attack != Attack.DRAG && Anatomy.isOut(living)) {
             plan(Attack.CARRY);
@@ -504,6 +621,8 @@ public class Reacher extends Monster {
                 chew(living);
             }
             case SMASH -> smash(living);
+            case THROW -> hurl(living);
+            case MAUL -> maul(living);
             case CARRY -> {
                 if (lair == null || position().distanceToSqr(lair) < 7 || heldFor > CARRY_TICKS) {
                     playSound(SoundEvents.SPIDER_AMBIENT, 1, 0.5F);
@@ -539,9 +658,95 @@ public class Reacher extends Monster {
         int limbs = Anatomy.limbs(caught);
         float luck = random.nextFloat();
         if (heldFor > PATIENCE || limbs == 0 || lostLimbs >= 2) plan(Attack.CHEW);
-        else if (lostLimbs == 0 && luck < 0.25F && findWall()) plan(Attack.SMASH);
-        else if (luck < 0.5F) plan(Attack.CHEW);
+        else if (lostLimbs == 0 && luck < 0.2F && findWall()) plan(Attack.SMASH);
+        else if (luck < 0.45F) plan(Attack.THROW);
+        else if (luck < 0.65F) plan(Attack.CHEW);
         else takeLimb(limbs);
+    }
+
+    /** Swings them around, lets them fly and goes after them. */
+    private void hurl(LivingEntity caught) {
+        navigation.stop();
+        setDeltaMovement(getDeltaMovement().scale(0.5));
+        if (work() == 0) charge = widest();
+        face(position().add(charge));
+        if (work() > 0 && work() < 0.04F) playSound(SoundEvents.SPIDER_AMBIENT, 1.6F, 0.45F);
+        float work = work() + 1.0F / THROW_TICKS;
+        if (work < 1) {
+            entityData.set(WORK, work);
+            return;
+        }
+        Vec3 flight = charge.scale(THROWN_AT).add(0, 0.38, 0);
+        playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.6F, 0.6F);
+        playSound(SoundEvents.SPIDER_HURT, 1.6F, 0.55F);
+        letGo(0, false);
+        caught.setDeltaMovement(flight);
+        caught.hurtMarked = true;
+        Anatomy.fling(caught, flight);
+        thrown = caught;
+        thrownFrom = caught.position();
+        thrownSpeed = flight.horizontalDistance();
+        thrownFor = 0;
+        // While they are still getting up
+        heard = caught.position().add(charge.scale(6));
+        silence = 0;
+        grabCooldown = 70;
+        chargeCooldown = Math.min(chargeCooldown, 30);
+        become(State.HUNTING);
+    }
+
+    /** The open direction with the most room to fly in. */
+    private Vec3 widest() {
+        Vec3 from = centre().add(0, 0.5, 0);
+        Vec3 best = Vec3.directionFromRotation(0, getYRot());
+        double most = -1;
+        for (int i = 0; i < 12; i++) {
+            double angle = i * Math.PI / 6;
+            Vec3 way = new Vec3(Math.cos(angle), 0, Math.sin(angle));
+            double room = level().clip(new ClipContext(from, from.add(way.scale(14)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getLocation().distanceTo(from)
+                    + random.nextDouble() * 3;
+            if (room <= most) continue;
+            most = room;
+            best = way;
+        }
+        return best;
+    }
+
+    /** Flying hurts nobody, the rock at the end of it does. */
+    private void watchThrown() {
+        LivingEntity flying = thrown;
+        if (flying == null || !flying.isAlive() || flying.isRemoved() || ++thrownFor > 60) {
+            thrown = null;
+            return;
+        }
+        double moved = flying.position().subtract(thrownFrom).horizontalDistance();
+        thrownFrom = flying.position();
+        boolean stopped = thrownFor > 3 && moved < Math.max(0.12, thrownSpeed * 0.45);
+        thrownSpeed = thrownFor > 3 ? moved : thrownSpeed;
+        if (!stopped) return;
+        thrown = null;
+        flying.level().playSound(null, flying.blockPosition(), SoundEvents.PLAYER_BIG_FALL, getSoundSource(), 1.4F, 0.7F);
+        flying.level().playSound(null, flying.blockPosition(), SoundEvents.DEEPSLATE_BREAK, getSoundSource(), 1.5F, 0.6F);
+        for (int i = 0; i < 2; i++) if (!Anatomy.maul(flying)) plainDamage(flying, 4);
+    }
+
+    /** Blow after blow at whoever lies under it. Nobody can tell what the next one hits. */
+    private void maul(LivingEntity caught) {
+        navigation.stop();
+        setDeltaMovement(0, 0, 0);
+        if (!works(MAUL_TICKS)) return;
+        level().broadcastEntityEvent(this, MAULED);
+        playSound(random.nextBoolean() ? SoundEvents.PLAYER_ATTACK_CRIT : SoundEvents.PLAYER_ATTACK_STRONG, 1.5F, 0.6F);
+        playSound(random.nextInt(3) == 0 ? SoundEvents.RAVAGER_ATTACK : SoundEvents.SPIDER_HURT, 1.3F, 0.6F + random.nextFloat() * 0.15F);
+        if (!Anatomy.maul(caught)) plainDamage(caught, 5);
+        if (!caught.isAlive() || stage() < MAULS) return;
+        // Had enough, or picks up what is left
+        if (random.nextBoolean()) {
+            letGo(0, false);
+        } else {
+            heldFor = Math.max(heldFor, DRAGS_FIRST);
+            choose(caught);
+        }
     }
 
     private void takeLimb(int limbs) {
@@ -657,8 +862,8 @@ public class Reacher extends Monster {
             caught.hurtMarked = true;
         }
         if (forced) {
-            playSound(Deeperslate.REACHER_SCREAM.get(), 1.4F, 1.2F);
-            playSound(SoundEvents.SPIDER_DEATH, 1.2F, 0.6F);
+            playSound(SoundEvents.SPIDER_DEATH, 1.6F, 0.6F);
+            playSound(SoundEvents.RAVAGER_HURT, 1.2F, 1.3F);
             reel(30, Vec3.directionFromRotation(0, getYRot()).scale(-0.5));
         }
     }
@@ -682,7 +887,7 @@ public class Reacher extends Monster {
 
     @Override
     public void handleEntityEvent(byte event) {
-        if (event == YANKED || event == BITTEN || event == SLAMMED) {
+        if (event == YANKED || event == BITTEN || event == SLAMMED || event == MAULED) {
             jolt = 1;
             com.deeperslate.client.Held.jolt(this, event);
         } else {
@@ -756,6 +961,20 @@ public class Reacher extends Monster {
 
     /** In front of its face, or closer where the rock leaves no room for that. Nobody is ever pushed into a wall. */
     private Vec3 roomFor(Entity rider) {
+        if (isMauling()) {
+            // Their head lies a little ahead of its chest; the body is drawn underneath.
+            Vec3 ahead = Vec3.directionFromRotation(0, yBodyRot);
+            for (double reach = 0.85; reach > -0.1; reach -= 0.17) {
+                for (double height = 0.02; height > -1.4; height -= 0.1) {
+                    Vec3 lower = position().add(ahead.x * reach, height - 0.1, ahead.z * reach);
+                    if (level().noCollision(rider, rider.getDimensions(Pose.SWIMMING).makeBoundingBox(lower).deflate(0.01))) continue;
+                    Vec3 spot = lower.add(0, 0.1, 0);
+                    if (level().noCollision(rider, rider.getDimensions(Pose.SWIMMING).makeBoundingBox(spot).deflate(0.01))) return spot;
+                    break;
+                }
+            }
+            return position();
+        }
         Vec3 ahead = Vec3.directionFromRotation(0, yBodyRot);
         float tall = rider.getBbHeight();
         double[] heights = {0.35 - tall * 0.35 + lift(), 0.35 - tall * 0.35, 0.02, getBbHeight() - tall - 0.02};
@@ -770,6 +989,7 @@ public class Reacher extends Monster {
 
     /** Lifted before a blow, and dangling a little all the time. */
     private double lift() {
+        if (attack() == Attack.THROW) return 0.12 + 0.75 * Math.min(1, work() * 1.6);
         if (attack() != Attack.SMASH) return 0.12;
         float work = work();
         return 0.12 + 0.6 * (work < 0.62F ? Math.sin(work / 0.62 * Math.PI / 2) : Math.max(0, 1 - (work - 0.62) / 0.2));
@@ -879,7 +1099,7 @@ public class Reacher extends Monster {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return random.nextBoolean() ? SoundEvents.SPIDER_AMBIENT : Deeperslate.REACHER_CLICK.get();
+        return SoundEvents.SPIDER_AMBIENT;
     }
 
     @Override
@@ -889,7 +1109,7 @@ public class Reacher extends Monster {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return random.nextBoolean() ? SoundEvents.SPIDER_HURT : Deeperslate.REACHER_HURT.get();
+        return random.nextInt(3) == 0 ? SoundEvents.RAVAGER_HURT : SoundEvents.SPIDER_HURT;
     }
 
     @Override

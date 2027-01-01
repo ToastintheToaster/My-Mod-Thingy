@@ -57,8 +57,8 @@ public final class Held {
     public static void jolt(Reacher reacher, byte kind) {
         if (holder() != reacher) return;
         boolean slam = kind == Reacher.SLAMMED;
-        Shaking.start(slam ? 2.6F : 1.5F, slam ? 9 : 7);
-        flash = slam ? 0.8F : 0.6F;
+        Shaking.start(slam ? 2.6F : kind == Reacher.MAULED ? 2.0F : 1.5F, slam ? 9 : 7);
+        flash = slam ? 0.8F : kind == Reacher.MAULED ? 0.7F : 0.6F;
     }
 
     @SubscribeEvent
@@ -110,13 +110,15 @@ public final class Held {
         lastFrame = now;
         boolean first = now - heldSince < FACES_FOR;
         float pulls = first ? 9 : switch (reacher.attack()) {
+            case MAUL -> 2.2F + 3 * reacher.jolt;
+            case THROW -> 0.8F;
             case TEAR, CHEW -> 1.3F + 3.5F * reacher.work() * reacher.work() + 7 * reacher.jolt;
             default -> 1.5F;
         };
         float part = 1 - (float) Math.exp(-passed / 1000 * pulls);
         Vec3 to = sight(player, reacher).subtract(player.getEyePosition(event.renderTickTime));
         float goalYaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
-        float goalPitch = (float) Mth.clamp(-Math.toDegrees(Math.atan2(to.y, to.horizontalDistance())), -60, 72);
+        float goalPitch = (float) Mth.clamp(-Math.toDegrees(Math.atan2(to.y, to.horizontalDistance())), reacher.isMauling() ? -88 : -60, 72);
         yaw += Mth.wrapDegrees(goalYaw - player.getYRot() - yaw) * part;
         float pitch = (goalPitch - player.getXRot()) * part;
         player.turn(yaw / 0.15, pitch / 0.15);
@@ -126,11 +128,12 @@ public final class Held {
     @SubscribeEvent
     public static void onLevel(RenderLevelStageEvent event) {
         Minecraft mc = Minecraft.getInstance();
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES || holder() == null || !mc.options.getCameraType().isFirstPerson()
+        Reacher reacher = holder();
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES || reacher == null || !mc.options.getCameraType().isFirstPerson()
                 || mc.getCameraEntity() != mc.player) return;
         LocalPlayer player = mc.player;
         float partial = event.getPartialTick();
-        Vec3 back = Vec3.directionFromRotation(0, player.yBodyRot).scale(-0.2);
+        Vec3 back = Vec3.directionFromRotation(0, player.yBodyRot).scale(reacher.isMauling() ? 0 : -0.2);
         Vec3 at = player.getPosition(partial).add(back).subtract(event.getCamera().getPosition());
         PoseStack pose = event.getPoseStack();
         var buffers = mc.renderBuffers().bufferSource();
@@ -199,6 +202,19 @@ public final class Held {
         model.rightLeg.yRot = model.leftLeg.yRot = 0;
         model.rightLeg.zRot = 0.06F;
         model.leftLeg.zRot = -0.06F;
+        if (attack == Reacher.Attack.MAUL) {
+            // On their back, arms in front of the face
+            float weak = 0.3F * Mth.sin(time * 0.9F);
+            model.rightArm.xRot = -1.9F + weak;
+            model.leftArm.xRot = -1.9F - weak;
+            model.rightArm.yRot = -0.55F;
+            model.leftArm.yRot = 0.55F;
+            model.rightLeg.xRot = -0.3F + 0.35F * Mth.sin(fast);
+            model.leftLeg.xRot = -0.3F + 0.35F * Mth.sin(fast + 3);
+            model.head.xRot = -0.25F;
+            model.head.zRot = 0;
+            model.hat.copyFrom(model.head);
+        }
         if (attack == Reacher.Attack.TEAR) {
             boolean arm = reacher.limb() < 2;
             boolean left = reacher.limb() % 2 == 0;

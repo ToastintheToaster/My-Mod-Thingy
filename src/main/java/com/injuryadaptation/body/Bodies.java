@@ -86,7 +86,8 @@ public final class Bodies {
     public static void onSeen(ServerPlayer watcher, Entity entity) {
         if (owner(entity) == null || !entity.getPersistentData().contains(TAG)) return;
         byte[] look = entity.getPersistentData().getCompound(TAG).getByteArray("Look");
-        if (look.length == Look.SIZE) Network.sendBodyLook(watcher, entity.getId(), new Look(look));
+        Look known = Look.of(look);
+        if (known != null) Network.sendBodyLook(watcher, entity.getId(), known);
     }
 
     public static void check(ServerPlayer player, @Nullable Entity entity) {

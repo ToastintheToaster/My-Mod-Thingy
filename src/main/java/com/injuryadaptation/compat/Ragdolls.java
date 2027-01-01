@@ -101,6 +101,21 @@ public final class Ragdolls {
         return true;
     }
 
+    /** Thrown through the air, limp. The speed is in blocks a tick. */
+    static void fling(ServerPlayer player, Vec3 flight, int ticks) {
+        if (!collapse(player, ticks)) return;
+        State state = STATES.get(player);
+        state.launch = flight.scale(20);
+        state.nextTry = 0;
+    }
+
+    /** Ends whatever ragdoll there is, no matter who started it. */
+    static void standUp(ServerPlayer player) {
+        State state = STATES.get(player);
+        if (state != null) state.limpUntil = 0;
+        if (ModList.get().isLoaded("ragdollifiedreactions") && ReactionsBridge.isRagdolled(player)) ReactionsBridge.stop(player);
+    }
+
     /** Limp now, or a moment ago. */
     public static boolean wasLimp(ServerPlayer player) {
         State state = STATES.get(player);

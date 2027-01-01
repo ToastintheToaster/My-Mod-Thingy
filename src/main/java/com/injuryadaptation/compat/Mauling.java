@@ -1,7 +1,7 @@
 package com.injuryadaptation.compat;
 
-import com.injuryadaptation.prosthetic.Prosthetics;
 import com.injuryadaptation.mind.Mind;
+import com.injuryadaptation.prosthetic.Prosthetics;
 import com.injuryadaptation.wounds.Amputation;
 import com.injuryadaptation.wounds.Wounds;
 import java.util.Collections;
@@ -20,6 +20,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * What Deeperslate's Reacher does to the body it holds. The injuries hurt as much as they always do; nothing here
@@ -41,12 +42,18 @@ public final class Mauling {
 
     private static final Map<PlayerHealthData, Artery> ARTERIES = Collections.synchronizedMap(new WeakHashMap<>());
     private static final Map<Player, Integer> KNOCKED_OUT = new WeakHashMap<>();
-    private static final Set<Player> BEHEADED = Collections.newSetFromMap(new WeakHashMap<>());
+    private static final Set<Player> BEHEADED = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
 
     private Mauling() {}
 
     public static boolean isBeheaded(Player player) {
         return BEHEADED.contains(player) && player.isDeadOrDying();
+    }
+
+    /** What the server says about it, for the bodies that are drawn here. */
+    public static void showBeheaded(Player player, boolean gone) {
+        if (gone) BEHEADED.add(player);
+        else BEHEADED.remove(player);
     }
 
     /** Bleeding from arteries, in litres a tick. Bandaging what is left of the limb stops it. */
@@ -182,10 +189,84 @@ public final class Mauling {
         return health.getContiousness() <= 10;
     }
 
+    /** Claws, teeth and weight, all at once: one severe injury, and nobody can tell which. */
+    public static boolean maul(ServerPlayer player) {
+        PlayerHealthData health = Wounds.health(player).orElse(null);
+        if (health == null) return false;
+        RandomSource random = player.getRandom();
+        Limb[] all = Limb.values();
+        Limb limb = all[random.nextInt(all.length)];
+        while (health.isAmputated(limb)) limb = random.nextInt(3) == 0 ? Limb.CHEST : all[random.nextInt(all.length)];
+        boolean vital = limb == Limb.HEAD || limb == Limb.CHEST;
+        int drops = 14;
+        switch (random.nextInt(9)) {
+            case 0, 1 -> {
+                // Laid open to the bone
+                wound(health, limb, 55, vital ? 22 : 45, 0.75F);
+                drops = 30;
+            }
+            case 2, 3 -> {
+                wound(health, limb, 15, vital ? 14 : 30, 0.2F);
+                health.setLimbFracture(limb, Math.max(health.getLimbFracture(limb), 70 + random.nextInt(30)));
+                crack(player);
+            }
+            case 4 -> {
+                wound(health, limb, 12, vital ? 10 : 26, 0.15F);
+                health.setLimbDislocation(limb, Math.max(health.getLimbDislocated(limb), 65 + random.nextInt(35)));
+                crack(player);
+            }
+            case 5 -> {
+                // Ribs, and what is behind them
+                wound(health, Limb.CHEST, 25, 20, 0.3F);
+                health.setLimbFracture(Limb.CHEST, Math.max(health.getLimbFracture(Limb.CHEST), 65));
+                health.setInternalBleeding(health.getInternalBleeding() + health.getMAX_BLEED_RATE() * 0.35F);
+                crack(player);
+            }
+            case 6 -> {
+                wound(health, Limb.HEAD, 35, 14, 0.45F);
+                health.setBrainHealth(Math.max(25, health.getBrainHealth() - 8));
+                health.setContiousness(Math.max(14, health.getContiousness() - 25));
+                if (random.nextInt(3) == 0) {
+                    if (random.nextBoolean()) health.setLeftEyeBlind(true);
+                    else health.setRightEyeBlind(true);
+                }
+            }
+            case 7 -> {
+                // Through an artery
+                wound(health, limb, 30, vital ? 10 : 20, 0.6F);
+                open(health, limb, JAW * 0.8F);
+                drops = 40;
+            }
+            default -> {
+                Limb torn = LIMBS[random.nextInt(LIMBS.length)];
+                if (random.nextInt(3) != 0 || health.isAmputated(torn) || !Prosthetics.covering(player, torn).isEmpty()) {
+                    // Several shallow ones instead
+                    for (Limb other : all) if (!health.isAmputated(other) && random.nextInt(3) == 0) wound(health, other, 22, 12, 0.2F);
+                } else {
+                    Amputation.tearOff(player, health, torn, GUSHING);
+                    open(health, Limb.CHEST, ARTERY);
+                    drops = 40;
+                }
+            }
+        }
+        shock(player, health, 95);
+        spray(player, drops);
+        return true;
+    }
+
+    /** Every tick while something holds them: nobody is a ragdoll in its grip. */
+    public static void hold(ServerPlayer player) {
+        Ragdolls.standUp(player);
+    }
+
+    public static void fling(ServerPlayer player, Vec3 flight) {
+        Ragdolls.fling(player, flight, 45);
+    }
+
     private static void behead(ServerPlayer player) {
         BEHEADED.add(player);
         Ragdolls.dropHead(player);
-        spray(player, 60);
+        spray(player, 120);
         player.level().playSound(null, player.blockPosition(), ModSounds.AMPUTATION.get(), player.getSoundSource(), 1.3F, 0.8F);
     }
 
