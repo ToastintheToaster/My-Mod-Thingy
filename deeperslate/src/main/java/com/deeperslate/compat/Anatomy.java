@@ -5,6 +5,7 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.fml.ModList;
 
 /** Limbs, eyes and bones, which only Injury Adaptation (from 0.15.0) knows about. Without it everything is plain damage. */
@@ -15,6 +16,10 @@ public final class Anatomy {
     private static final MethodHandle TEAR = find("tear", boolean.class, int.class, int.class);
     private static final MethodHandle BITE = find("bite", boolean.class, int.class);
     private static final MethodHandle SLAM = find("slam", boolean.class, int.class);
+
+    private static final MethodHandle MAUL = find("maul", boolean.class);
+    private static final MethodHandle HOLD = find("hold", void.class);
+    private static final MethodHandle FLING = find("fling", void.class, Vec3.class);
 
     private Anatomy() {}
 
@@ -71,6 +76,36 @@ public final class Anatomy {
             return (boolean) SLAM.invoke(player, count);
         } catch (Throwable e) {
             return null;
+        }
+    }
+
+    /** One random, severe injury. False when nothing here knows how, so that plain damage is needed. */
+    public static boolean maul(LivingEntity victim) {
+        if (MAUL == null || !(victim instanceof ServerPlayer player)) return false;
+        try {
+            return (boolean) MAUL.invoke(player);
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
+    /** Keeps someone from being a ragdoll while they are held. */
+    public static void hold(LivingEntity victim) {
+        if (HOLD == null || !(victim instanceof ServerPlayer player)) return;
+        try {
+            HOLD.invoke(player);
+        } catch (Throwable e) {
+            // Then they stay as they are.
+        }
+    }
+
+    /** Sends them flying as a ragdoll, where there are any. */
+    public static void fling(LivingEntity victim, Vec3 flight) {
+        if (FLING == null || !(victim instanceof ServerPlayer player)) return;
+        try {
+            FLING.invoke(player, flight);
+        } catch (Throwable e) {
+            // Then they fly standing up.
         }
     }
 }

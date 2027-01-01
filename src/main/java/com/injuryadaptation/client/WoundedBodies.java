@@ -4,6 +4,7 @@ import com.injuryadaptation.client.sound.SoundConfig;
 import com.injuryadaptation.look.Look;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.raiiiden.ragdollified.RagdollTransform;
+import com.raiiiden.ragdollified.client.ClientDetachedLimb;
 import com.raiiiden.ragdollified.client.ClientRagdoll;
 import com.raiiiden.ragdollified.client.ClientRagdollRenderer;
 import java.util.List;
@@ -17,12 +18,14 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.fml.ModList;
+import org.jetbrains.annotations.Nullable;
 
 /** Draws wounds, blood and bandages over limp bodies and corpses, by having Ragdollified draw them once more with those on. */
 public final class WoundedBodies {
     private static final Object NO_BLOOD = new Object();
     /** What dead players looked like. They wake up clean again, their old bodies don't. */
     private static final Map<ClientRagdoll, Look> DEAD = new WeakHashMap<>();
+    private static final Map<ClientDetachedLimb, Look> LOOSE = new WeakHashMap<>();
     private static Object id;
     private static Look look;
     private static boolean dead;
@@ -33,7 +36,11 @@ public final class WoundedBodies {
     public static void beginRagdoll(ClientRagdoll ragdoll) {
         UUID owner = ragdoll.getPlayerUUID();
         id = owner;
-        look = DEAD.get(ragdoll);
+        var world = Minecraft.getInstance().level;
+        Player now = world == null || owner == null ? null : world.getPlayerByUUID(owner);
+        // The last of what happened to them may arrive a moment after the body does.
+        boolean fresh = ragdoll.getTicksExisted() < 40 && (now == null || !now.isAlive());
+        look = fresh ? null : DEAD.get(ragdoll);
         if (look != null) {
             id = -1 - ragdoll.getId();
             dead = true;
@@ -49,7 +56,16 @@ public final class WoundedBodies {
         look = WoundSkin.lookOf(owner);
         var level = Minecraft.getInstance().level;
         Player player = level == null || owner == null ? null : level.getPlayerByUUID(owner);
-        if (look != null && (player == null || !player.isAlive())) DEAD.put(ragdoll, look);
+        if (look != null && (player == null || !player.isAlive())) {
+            DEAD.put(ragdoll, look);
+            id = -1 - ragdoll.getId();
+            dead = true;
+        }
+    }
+
+    @Nullable
+    static Look lookOf(ClientRagdoll ragdoll) {
+        return DEAD.get(ragdoll);
     }
 
     public static void beginCorpse(int entityId) {
@@ -60,6 +76,23 @@ public final class WoundedBodies {
 
     public static void end() {
         look = null;
+    }
+
+    /** The skin for a part that was torn off, or null while it is being drawn with it. */
+    @Nullable
+    public static ResourceLocation beginLoose(ClientDetachedLimb limb) {
+        if (drawing || !limb.isPlayer() || limb.getPlayerUUID() == null || !SoundConfig.SHOW_INJURIES.get()) return null;
+        Look torn = LOOSE.computeIfAbsent(limb, any -> {
+            Look known = WoundSkin.lookOf(limb.getPlayerUUID());
+            return (known == null ? new Look(new byte[Look.SIZE]) : known).soaked();
+        });
+        ResourceLocation skin = WoundSkin.of("loose_" + (limb.getLimbId() & 0x7FFFFFFF), torn, limb.isPlayerSkinSlim(), true, true);
+        drawing = skin != null;
+        return skin;
+    }
+
+    public static void endLoose() {
+        drawing = false;
     }
 
     public static void draw(PoseStack pose, MultiBufferSource buffers, int light, double distance, RagdollTransform[] parts, boolean slim, float value) {

@@ -104,7 +104,7 @@ public class ReacherRenderer extends EntityRenderer<Reacher> {
         Quaternionf standing = Legs.frame(up, turn, Mth.lerp(partial, legs.oldRear, legs.rear)).rotateZ(0.35F * sag * Mth.sin(time * 0.8F));
         float gape = reacher.attack() == Reacher.Attack.CHEW && reacher.isHolding() ? 0.35F + 0.95F * reacher.work() * (1 - reacher.jolt)
                 : reacher.isHolding() ? 0.5F + 0.25F * Mth.sin(time * 0.35F) + 0.4F * reacher.jolt
-                : reacher.isReaching() ? Math.min(0.9F, reacher.reachingFor() * 0.1F) : 0.07F + 0.05F * Mth.sin(time * 0.19F) + 0.5F * sag;
+                : reacher.isReaching() || reacher.isCharging() ? Math.min(0.9F, reacher.reachingFor() * 0.1F) : 0.07F + 0.05F * Mth.sin(time * 0.19F) + 0.5F * sag;
         body(pose, skin, centre, standing, light, overlay);
         head(pose, skin, centre.add(Legs.neck(standing)), legs.oldHead.lerp(legs.head, partial).subtract(here), legs.oldLook.lerp(legs.look, partial), gape, light, overlay);
 

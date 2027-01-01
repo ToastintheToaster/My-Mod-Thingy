@@ -38,12 +38,17 @@ public final class WoundSkin {
 
     private static int face;
     private static boolean subtle;
+    /** The part being painted lies somewhere on its own. */
+    private static boolean loose;
 
     private WoundSkin() {}
 
     public static void set(int entityId, Look look) {
         var level = Minecraft.getInstance().level;
-        if (level != null && level.getEntity(entityId) instanceof AbstractClientPlayer player) LOOKS.put(player.getUUID(), look);
+        if (level != null && level.getEntity(entityId) instanceof AbstractClientPlayer player) {
+            LOOKS.put(player.getUUID(), look);
+            com.injuryadaptation.compat.Mauling.showBeheaded(player, look.isRaw(Look.HEAD));
+        }
     }
 
     static void clear() {
@@ -87,6 +92,12 @@ public final class WoundSkin {
     /** The id is a player's UUID, or a number for a body. The living show their injuries more subtly than the dead. */
     @Nullable
     public static ResourceLocation of(Object id, @Nullable Look look, boolean slim, boolean dead) {
+        return of(id, look, slim, dead, false);
+    }
+
+    /** Loose parts are raw where they came off. */
+    @Nullable
+    static ResourceLocation of(Object id, @Nullable Look look, boolean slim, boolean dead, boolean torn) {
         if (look == null || look.isClean()) return null;
         Painted painted = SKINS.computeIfAbsent(id, Painted::new);
         if (painted.look != look || painted.slim != slim || painted.dead != dead) {
@@ -94,6 +105,7 @@ public final class WoundSkin {
             painted.slim = slim;
             painted.dead = dead;
             subtle = !dead;
+            loose = torn;
             // Everyone's face is hurt in different places.
             // A body's number can change, its injuries can't.
             face = (dead ? java.util.Arrays.hashCode(look.values()) : id.hashCode()) & 0xFFFF;
@@ -119,13 +131,13 @@ public final class WoundSkin {
         int around = 2 * (w + d);
         for (int y = 0; y < h; y++) {
             Limb limb = y >= lowerFrom ? lower : upper;
-            for (int x = 0; x < around; x++) put(image, u + x, v + d + y, u2 + x, v2 + d + y, color(look, limb, x, y, h, around, d));
+            for (int x = 0; x < around; x++) put(image, u + x, v + d + y, u2 + x, v2 + d + y, flesh(look, upper, x, y, w, h, d, color(look, limb, x, y, h, around, d)));
         }
         // The top continues the first row, the bottom the last one.
         for (int x = 0; x < w; x++) {
             for (int z = 0; z < d; z++) {
-                put(image, u + d + x, v + z, u2 + d + x, v2 + z, color(look, upper, d + x, -1 - z, h, around, d));
-                put(image, u + d + w + x, v + z, u2 + d + w + x, v2 + z, color(look, lowerFrom < h ? lower : upper, d + x, h - 1, h, around, d));
+                put(image, u + d + x, v + z, u2 + d + x, v2 + z, end(look, upper, x, z, w, d, true, color(look, upper, d + x, -1 - z, h, around, d)));
+                put(image, u + d + w + x, v + z, u2 + d + w + x, v2 + z, end(look, upper, x, z, w, d, false, color(look, lowerFrom < h ? lower : upper, d + x, h - 1, h, around, d)));
             }
         }
     }
@@ -196,6 +208,56 @@ public final class WoundSkin {
             if (streak || patch < blood * 0.3F) color = over(color, grain > 0.65F ? 0x9E1414 : 0x7A0C0C, (0.72F + grain * 0.2F) * strength);
         }
         return color;
+    }
+
+    /** Torn edges on the sides of a part. The body's sides run right, front, left, back. */
+    private static int flesh(Look look, Limb limb, int x, int y, int w, int h, int d, int color) {
+        float edge = 99;
+        int seed = limb.ordinal() * 57 + 5;
+        if (loose) {
+            edge = limb == Limb.HEAD ? h - 1 - y : y;
+        } else if (limb == Limb.CHEST) {
+            if (look.isRaw(Look.HEAD)) edge = y - (isBetween(x, d, w, 2) ? 1.5F : -0.5F);
+            if (look.isRaw(Look.RIGHT_ARM) && x < d && y < 5) edge = Math.min(edge, Math.abs(y - 1.5F) - 1.5F);
+            if (look.isRaw(Look.LEFT_ARM) && x >= d + w && x < 2 * d + w && y < 5) edge = Math.min(edge, Math.abs(y - 1.5F) - 1.5F);
+            // Right is where x is small on the front, and the other way round on the back.
+            boolean right = x < d + w / 2 || x >= 2 * d + w + w / 2;
+            if (look.isRaw(right ? Look.RIGHT_LEG : Look.LEFT_LEG)) edge = Math.min(edge, h - 1 - y);
+        }
+        if (edge > 6) return color;
+        float ragged = edge - 2.6F * hash(x, 7, seed);
+        float grain = hash(x, y, seed + 1);
+        if (ragged < 0.6F) return over(color, grain > 0.75F ? 0xB23A32 : grain > 0.35F ? 0x7E1213 : 0x4E0809, 0.97F);
+        // And soaked below that
+        float wet = 1 - ragged / 6;
+        return hash(x, 3, seed + 2) < wet ? over(color, grain > 0.6F ? 0x8E1212 : 0x6A0A0B, 0.55F + 0.4F * wet) : color;
+    }
+
+    private static boolean isBetween(int x, int from, int width, int margin) {
+        return x >= from + margin && x < from + width - margin;
+    }
+
+    /** The cut itself: flesh around a bone. */
+    private static int end(Look look, Limb limb, int x, int z, int w, int d, boolean top, int color) {
+        boolean open;
+        float middle = (w - 1) / 2.0F;
+        float size = 1.1F;
+        if (loose) {
+            open = limb == Limb.HEAD ? !top : top;
+        } else if (limb == Limb.CHEST && top) {
+            open = look.isRaw(Look.HEAD) && x > 0 && x < w - 1;
+        } else if (limb == Limb.CHEST) {
+            boolean right = x < w / 2;
+            open = look.isRaw(right ? Look.RIGHT_LEG : Look.LEFT_LEG);
+            middle = right ? w / 4.0F - 0.5F : w * 0.75F - 0.5F;
+        } else {
+            open = false;
+        }
+        if (!open) return color;
+        float far = Math.max(Math.abs(x - middle), Math.abs(z - (d - 1) / 2.0F));
+        float grain = hash(x, z, limb.ordinal() + 91);
+        if (far <= size * 0.6F) return 0xFFD8CBB0;
+        return 0xFF000000 | (far <= size + 0.7F ? 0x5A0A0C : grain > 0.6F ? 0xB8403A : grain > 0.3F ? 0x97201F : 0x6E0E10);
     }
 
     /** Small injuries don't show on the living. */

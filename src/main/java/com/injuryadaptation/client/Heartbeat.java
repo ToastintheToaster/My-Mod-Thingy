@@ -37,7 +37,10 @@ public final class Heartbeat {
             sinceBeat = 1000;
             return;
         }
-        if (ModList.get().isLoaded("ragdollified")) RagdollImpacts.send();
+        if (ModList.get().isLoaded("ragdollified")) {
+            RagdollImpacts.send();
+            Bleeding.tick();
+        }
         Fear.Stage stage = mc.player.isAlive() ? Fear.stage(health) : Fear.Stage.CALM;
         fear = Mth.approach(fear, stage.ordinal(), 0.05F);
         boolean out = mc.player.isAlive() && PainBridge.isUnconscious(mc.player);

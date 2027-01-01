@@ -3,6 +3,7 @@ package com.injuryadaptation.look;
 import com.injuryadaptation.Config;
 import com.injuryadaptation.Network;
 import com.injuryadaptation.Registry;
+import com.injuryadaptation.compat.Mauling;
 import com.injuryadaptation.prosthetic.Prosthetics;
 import com.injuryadaptation.wounds.Wounds;
 import java.util.Arrays;
@@ -101,6 +102,7 @@ public final class Looks {
             wounds(now, limb, health, state);
             put(now, limb, state.dirty[i] ? Look.Sign.DIRTY_BANDAGE : Look.Sign.BANDAGE, state.bandage[i] / (float) BANDAGE_FADES);
         }
+        Look.setRaw(now, raw(player, health));
         player.getPersistentData().put(TAG, saved);
         // Again now and then, for those who only just got here.
         if (Arrays.equals(now, state.sent) && (player.tickCount % 200 != 0 || new Look(now).isClean())) return;
@@ -125,10 +127,29 @@ public final class Looks {
             if (bleeding > 0.05F) state.blood[limb.ordinal()] = Math.max(state.blood[limb.ordinal()], Math.min(1, 0.3F + bleeding * 0.4F));
             if (!health.isAmputated(limb)) wounds(now, limb, health, state);
         }
+        int raw = raw(player, health);
+        if ((raw & Look.HEAD) != 0) {
+            // It ran down the whole front.
+            for (Limb limb : new Limb[] {Limb.HEAD, Limb.CHEST}) put(now, limb, Look.Sign.BLOOD, 1);
+            for (Limb limb : new Limb[] {Limb.LEFT_ARM, Limb.RIGHT_ARM, Limb.LEFT_LEG, Limb.RIGHT_LEG}) put(now, limb, Look.Sign.BLOOD, Math.max(0.7F, state.blood[limb.ordinal()]));
+        }
+        Look.setRaw(now, raw);
         state.sent = now;
         Look look = new Look(now);
         Network.sendLook(player, look);
         return look;
+    }
+
+    /** Parts that are gone and still bleed. */
+    private static int raw(ServerPlayer player, PlayerHealthData health) {
+        int raw = Mauling.isBeheaded(player) ? Look.HEAD : 0;
+        boolean bleeds = health.getLimbBleedRate(Limb.CHEST) * PER_MINUTE > 0.05F;
+        if (!bleeds) return raw;
+        if (health.isAmputated(Limb.LEFT_ARM)) raw |= Look.LEFT_ARM;
+        if (health.isAmputated(Limb.RIGHT_ARM)) raw |= Look.RIGHT_ARM;
+        if (health.isAmputated(Limb.LEFT_LEG)) raw |= Look.LEFT_LEG;
+        if (health.isAmputated(Limb.RIGHT_LEG)) raw |= Look.RIGHT_LEG;
+        return raw;
     }
 
     private static void put(byte[] into, Limb limb, Look.Sign sign, float amount) {
