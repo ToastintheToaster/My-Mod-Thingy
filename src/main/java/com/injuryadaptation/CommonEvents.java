@@ -3,6 +3,7 @@ package com.injuryadaptation;
 import com.injuryadaptation.burnt.BurntSmoke;
 import com.injuryadaptation.compat.CaveGas;
 import com.injuryadaptation.compat.JawTraps;
+import com.injuryadaptation.compat.Mauling;
 import com.injuryadaptation.compat.Ragdolls;
 import com.injuryadaptation.body.Bodies;
 import com.injuryadaptation.heart.Shocks;
@@ -124,6 +125,7 @@ public final class CommonEvents {
             BoneSnap.tick(player);
             Looks.tick(player);
             Adrenaline.tick(player);
+            Mauling.tick(player);
             if (player.tickCount % 20 == 0 && player.isAlive()) Fear.tick(player);
         }
     }

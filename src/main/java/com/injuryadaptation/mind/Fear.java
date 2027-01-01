@@ -42,8 +42,8 @@ public final class Fear {
     private static final TagKey<EntityType<?>> TERRIFYING = TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation(InjuryAdaptation.MOD_ID, "terrifying"));
     private static final double SIGHT = 16;
     private static final double TERROR_FELT = 32;
-    private static final float EACH = 8;
-    private static final float EACH_HUNTER = 13;
+    private static final float EACH = 10;
+    private static final float EACH_HUNTER = 17;
     private static final float ORDINARY_HARM = 4;
     private static final float RISES = 4;
     private static final float FALLS = 1.6F;
@@ -106,7 +106,7 @@ public final class Fear {
             float close = 1 - 0.6F * (float) (distance / SIGHT);
             boolean hunting = near instanceof Mob mob && mob.getTarget() == player;
             crowd += (hunting ? EACH_HUNTER : EACH) * close;
-            threat += Math.max(0, harm(near) - ORDINARY_HARM) * 2.2F * close;
+            threat += Math.max(0, harm(near) - ORDINARY_HARM) * 3 * close;
         }
         return new Dangers(Math.min(90, crowd) + Math.min(80, threat), worst);
     }

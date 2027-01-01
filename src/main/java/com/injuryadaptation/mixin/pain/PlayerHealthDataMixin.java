@@ -1,6 +1,7 @@
 package com.injuryadaptation.mixin.pain;
 
 import com.injuryadaptation.burnt.BurntSmoke;
+import com.injuryadaptation.compat.Mauling;
 import com.injuryadaptation.heart.Heart;
 import com.injuryadaptation.mind.Adrenaline;
 import com.injuryadaptation.mind.Fear;
@@ -185,7 +186,9 @@ public abstract class PlayerHealthDataMixin implements Prosthetics.Holder, Wound
 
     @Inject(method = "getCombinedBleed", at = @At("RETURN"), cancellable = true)
     private void injuryAdaptation$pressure(CallbackInfoReturnable<Float> cir) {
-        if (cir.getReturnValueF() > 0) cir.setReturnValue(cir.getReturnValueF() * Heart.flow((PlayerHealthData) (Object) this));
+        PlayerHealthData self = (PlayerHealthData) (Object) this;
+        float bleeding = cir.getReturnValueF() + Mauling.gushing(self);
+        if (bleeding > 0) cir.setReturnValue(bleeding * Heart.flow(self));
     }
 
     // Decided here alone, so that nothing heals the brain or spares it while the heart stands still.
