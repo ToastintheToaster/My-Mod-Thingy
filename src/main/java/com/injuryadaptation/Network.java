@@ -230,7 +230,8 @@ public final class Network {
                 (msg, ctx) -> {
                     ctx.get().enqueueWork(() -> {
                         ServerPlayer player = ctx.get().getSender();
-                        if (player != null && player.level().getEntity(msg.ropeId) instanceof RopeEntity rope) Ropes.takeBack(player, rope);
+                        System.err.println("TAKEPACKET " + player + " id " + msg.ropeId + " is " + (player == null ? null : player.level().getEntity(msg.ropeId)));
+                        try { if (player != null && player.level().getEntity(msg.ropeId) instanceof RopeEntity rope) { Ropes.takeBack(player, rope); System.err.println("TAKEPACKET done alive " + rope.isAlive() + " eye " + player.getEyePosition() + " out " + PainBridge.isUnconscious(player)); } } catch (Throwable t) { t.printStackTrace(); }
                     });
                     ctx.get().setPacketHandled(true);
                 },
@@ -302,7 +303,7 @@ public final class Network {
     }
 
     public static void sendTakeRope(int ropeId) {
-        CHANNEL.sendToServer(new TakeRope(ropeId));
+        System.err.println("TAKEPACKET sending " + ropeId); CHANNEL.sendToServer(new TakeRope(ropeId));
     }
 
     public static void sendSlip(ServerPlayer player) {
