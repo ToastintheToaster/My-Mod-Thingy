@@ -58,7 +58,7 @@ dependencies {
     implementation fg.deobf('curse.maven:minecollapse-1306899:6769288')
     runtimeOnly fg.deobf('curse.maven:flintnpowder-1271448:6827896')
     runtimeOnly fg.deobf('curse.maven:geckolib-388172:5675221')
-    implementation fg.deobf('local:deeperslate:0.8.0')
+    implementation fg.deobf('local:deeperslate:0.8.1')
     if (System.getenv('PARCOOL')) runtimeOnly fg.deobf('curse.maven:parcool-482378:' + System.getenv('PARCOOL'))
     // Reads MP3 files (LGPL). Packed into the jar under its own package so it can't clash with another mod's copy.
     minecraftLibrary('javazoom:jlayer:1.0.1') { transitive = false }
