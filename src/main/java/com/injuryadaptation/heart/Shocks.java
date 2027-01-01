@@ -67,7 +67,10 @@ public final class Shocks {
 
     private static void shock(ServerPlayer user, Player target, PlayerHealthData health, ItemStack stack) {
         if (!user.getAbilities().instabuild) DefibrillatorItem.drain(stack);
+        if (Heart.hasStopped(health)) ((Heart.Holder) health).injuryAdaptation$setStrain(1);
         Heart.setFibrillation(health, 0);
+        // Enough air for the first beats, or it would stop again at once.
+        health.setOxygen(Math.max(health.getOxygen(), 30));
         health.setLimbPain(Limb.CHEST, Math.min(200, health.getLimbPain(Limb.CHEST) + 15));
         if (target.onGround()) target.push(0, 0.22, 0);
         target.hurtMarked = true;
@@ -76,6 +79,6 @@ public final class Shocks {
         user.serverLevel().sendParticles(ParticleTypes.ELECTRIC_SPARK, target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(),
                 14, 0.25, 0.2, 0.25, 0.3);
         Network.sendShocked(user, target, Heart.lacksBlood(health) ? Result.RESTARTED
-                : Heart.isFrozen(health) ? Result.COLD : Heart.isTooHot(health) ? Result.HOT : Result.CLEARED);
+                : Heart.isTooCold(health) ? Result.COLD : Heart.isTooHot(health) ? Result.HOT : Result.CLEARED);
     }
 }

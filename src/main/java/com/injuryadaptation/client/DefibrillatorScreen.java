@@ -375,7 +375,7 @@ public class DefibrillatorScreen extends Screen {
         int top = panelTop();
         frame(graphics, left, top, left + PANEL_WIDTH, top + PANEL_HEIGHT, BLACK, LINE);
         PlayerHealthData health = health();
-        int rate = health == null || pulse.isStopped() ? 0 : Math.round(health.getBPM());
+        int rate = health == null || pulse.isStopped() ? 0 : Math.round(pulse.rate() > 0 ? pulse.rate() : health.getBPM());
         graphics.pose().pushPose();
         graphics.pose().translate(left + 8, top + 7, 0);
         graphics.pose().scale(1.5F, 1.5F, 1);
