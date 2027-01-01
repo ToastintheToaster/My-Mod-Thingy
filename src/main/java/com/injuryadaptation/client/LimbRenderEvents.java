@@ -78,7 +78,8 @@ public final class LimbRenderEvents {
         @SuppressWarnings({"unchecked", "rawtypes"})
         private static void addZombieLayer(EntityRenderersEvent.AddLayers event, net.minecraft.world.entity.EntityType type) {
             try {
-                if (event.getRenderer(type) instanceof LivingEntityRenderer renderer && !(renderer instanceof PlayerRenderer)
+                net.minecraft.client.renderer.entity.EntityRenderer found = event.getRenderer(type);
+                if (found instanceof LivingEntityRenderer renderer && !(renderer instanceof PlayerRenderer)
                         && renderer.getModel() instanceof net.minecraft.client.model.HumanoidModel) renderer.addLayer(new ZombieLook.Layer(renderer));
             } catch (RuntimeException e) {
                 // Not a renderer for living things after all.
