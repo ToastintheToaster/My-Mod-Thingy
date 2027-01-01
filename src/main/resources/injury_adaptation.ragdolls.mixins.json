@@ -4,7 +4,11 @@
   "package": "com.injuryadaptation.mixin.ragdoll",
   "compatibilityLevel": "JAVA_17",
   "refmap": "injury_adaptation.refmap.json",
+  "mixins": [
+    "ServerRagdollsMixin"
+  ],
   "client": [
+    "StillBodiesMixin",
     "RagdollRendererMixin",
     "ModelSnapshotsMixin",
     "MobRagdollMixin",
