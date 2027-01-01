@@ -10,6 +10,7 @@ import com.deeperslate.hazard.SpikeBlock;
 import com.deeperslate.hazard.SuspiciousBlock;
 import com.deeperslate.hazard.ThinIceBlock;
 import com.deeperslate.monster.Reacher;
+import com.deeperslate.monster.ReacherEgg;
 import com.deeperslate.trap.JawTrapBlock;
 import com.deeperslate.trap.SwingingLogBlock;
 import com.deeperslate.trap.SwingingLogEntity;
@@ -109,7 +110,7 @@ public class Deeperslate {
 
     public static final RegistryObject<EntityType<Reacher>> REACHER = ENTITIES.register("reacher",
             () -> EntityType.Builder.of(Reacher::new, MobCategory.MONSTER).sized(0.95F, 1.1F).clientTrackingRange(8).updateInterval(2).build("reacher"));
-    public static final RegistryObject<Item> REACHER_EGG = ITEMS.register("reacher_spawn_egg", () -> new ForgeSpawnEggItem(REACHER, 0xB9AFA6, 0x6E1F22, new Item.Properties()));
+    public static final RegistryObject<Item> REACHER_EGG = ITEMS.register("reacher_spawn_egg", () -> new ReacherEgg(REACHER, 0xB9AFA6, 0x6E1F22, new Item.Properties()));
 
     public static final RegistryObject<Block> JAW_TRAP = block("jaw_trap", () -> new JawTrapBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F).requiresCorrectToolForDrops().sound(SoundType.CHAIN).noCollission().noOcclusion()

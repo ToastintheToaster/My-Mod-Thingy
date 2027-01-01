@@ -62,6 +62,8 @@
  "subtitles.deeperslate.log_creak": "Log swings",
  "block.deeperslate.ancient_log": "Ancient Log",
  "block.deeperslate.ancient_planks": "Ancient Planks",
+ "message.deeperslate.egg_peaceful": "Reachers can't exist on Peaceful difficulty",
+ "message.deeperslate.egg_creative": "It ignores players in Creative. Switch to Survival to be hunted",
  "message.deeperslate.struggle": "Mash [%s]",
  "death.attack.deeperslate.head_bitten_off": "%1$s had their head bitten off by %2$s",
  "death.attack.deeperslate.head_bitten_off.player": "%1$s had their head bitten off by %2$s"

@@ -42,10 +42,10 @@ public final class HotbarStatic {
     }
 
     /** How see-through it is, at its worst. */
-    private static final float VEIL = 0.34F;
-    private static final float FRAME = 0.3F;
+    private static final float VEIL = 0.24F;
+    private static final float FRAME = 0.25F;
     /** Even then, most of the picture stays. */
-    private static final float MOST = 0.6F;
+    private static final float MOST = 0.5F;
 
     private static int scramble;
 
