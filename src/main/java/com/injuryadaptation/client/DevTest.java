@@ -497,6 +497,12 @@ public class DevTest {
         still(true);
     }
     static int starts; static boolean wasLimp;
+    static void recon() {
+        sync(() -> { var rm = sp().server.getResourceManager(); for (String f : new String[] {"minecollapse", "supports", "support", "collapse"}) rm.listResources(f, id -> true).forEach((id, r) -> { log("RES " + id); if (id.getPath().contains("support")) try (var in = r.openAsReader()) { log("JSON " + in.lines().reduce("", (a, b) -> a + b)); } catch (Exception e) { log("" + e); } });
+            rm.listResources("tags", id -> id.getNamespace().equals("minecollapse")).forEach((id, r) -> log("TAG " + id));
+            for (String c : new String[] {"net.zerodind.minecollapse.util.Support"}) try { Class<?> k = Class.forName(c); for (var m : k.getDeclaredMethods()) log("M " + m); for (var m : k.getDeclaredFields()) log("F " + m); } catch (Throwable t) { log("" + t); }
+            for (var b : net.minecraftforge.registries.ForgeRegistries.BLOCKS) { var k = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(b); if (k.getNamespace().equals("minecollapse")) log("BLOCK " + k + " " + b.getClass()); } });
+    }
     static boolean tracking; static final Map<Integer, double[]> TRACK = new TreeMap<>(); static final Map<Integer, net.minecraft.world.phys.Vec3[]> LASTAT = new HashMap<>();
     @SubscribeEvent public static void track(TickEvent.ClientTickEvent e) { if (e.phase != TickEvent.Phase.END || !tracking || mc.level == null) return; try { for (var r : com.raiiiden.ragdollified.client.ClientRagdollManager.getAll()) { var parts = com.raiiiden.ragdollified.RagdollPart.values(); var last = LASTAT.computeIfAbsent(r.getOriginalEntityId(), k -> new net.minecraft.world.phys.Vec3[parts.length]); double[] t = TRACK.computeIfAbsent(r.getOriginalEntityId(), k -> new double[6]); for (int i = 0; i < parts.length; i++) { var x = r.getTransform(parts[i]); if (x == null) continue; var at = new net.minecraft.world.phys.Vec3(x.position.x, x.position.y, x.position.z); if (last[i] != null) { double d = at.distanceTo(last[i]); t[1] = Math.max(t[1], d * 20); if (d * 20 > 3) t[2]++; if (d * 20 > 0.05 && i == 0) t[3]++; if (i == 0) t[4] += d; } last[i] = at; if (i == 0) t[5] = Math.max(t[5], at.y); } } } catch (Throwable x) { log("TRACK " + x); tracking = false; } }
     static void trackFrom(String n) { run(() -> { TRACK.clear(); LASTAT.clear(); tracking = true; }); }
@@ -579,7 +585,7 @@ public class DevTest {
     static void plan() {
         run(() -> { mc.options.pauseOnLostFocus = false; mc.options.renderDistance().set(5); mc.options.tutorialStep = net.minecraft.client.tutorial.TutorialSteps.NONE; mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE); });
         cmd("gamerule doDaylightCycle false"); cmd("gamerule doMobSpawning false"); cmd("gamerule randomTickSpeed 0"); cmd("time set 6000"); pause(60);
-        if (MODE.startsWith("touch")) rough(); else if (DEEP) deep(); else flat();
+        if (MODE.startsWith("touch")) recon(); else if (DEEP) deep(); else flat();
         run(() -> { log("DONE"); try { Files.writeString(Path.of("testdone"), "x"); } catch (Exception e) {} mc.stop(); });
     }
 
