@@ -1,0 +1,206 @@
+JOIN stray at BlockPos{x=157, y=-248, z=172} canceled false
+JOIN drowned at BlockPos{x=47, y=48, z=350} canceled false
+JOIN stray at BlockPos{x=135, y=-471, z=363} canceled false
+JOIN zombie at BlockPos{x=117, y=-3, z=178} canceled false
+JOIN zombie at BlockPos{x=140, y=-5, z=185} canceled false
+JOIN zombie at BlockPos{x=142, y=-5, z=181} canceled false
+JOIN zombie at BlockPos{x=141, y=-5, z=179} canceled false
+JOIN zombie at BlockPos{x=142, y=-5, z=178} canceled false
+JOIN zombie at BlockPos{x=160, y=46, z=180} canceled false
+JOIN zombie at BlockPos{x=52, y=20, z=270} canceled false
+MOD deeperslate 0.10.0
+MOD ragdollified 1.2.2
+MOD ragdollifiedpc 0.2.3-BETA
+MOD ragdollifiedreactions 0.1.3-BETA
+MOD injury_adaptation 0.17.0
+BANDAGES 1
+LOADED 49 chunks at 0 0 in 4470 ms
+LEAVE zombie at BlockPos{x=111, y=-1, z=181} because DISCARDED health 20.0 peaceful NORMAL
+LEAVE zombie at BlockPos{x=140, y=-5, z=185} because DISCARDED health 20.0 peaceful NORMAL
+LEAVE zombie at BlockPos{x=134, y=-5, z=189} because DISCARDED health 20.0 peaceful NORMAL
+LEAVE zombie at BlockPos{x=141, y=-5, z=179} because DISCARDED health 20.0 peaceful NORMAL
+LEAVE zombie at BlockPos{x=144, y=-3, z=174} because DISCARDED health 20.0 peaceful NORMAL
+LEAVE zombie at BlockPos{x=160, y=46, z=177} because DISCARDED health 20.0 peaceful NORMAL
+LEAVE zombie at BlockPos{x=51, y=20, z=271} because DISCARDED health 20.0 peaceful NORMAL
+SLAB before false after true 3 aside true 5 aside false
+JOIN reacher at BlockPos{x=23, y=-489, z=-79} canceled false
+FACE 0 flesh 16 left eye false jaw false pain 0.0
+FACE 1 flesh 4 left eye true jaw false pain 42.30236
+FACE 2 flesh 4 left eye true jaw false pain 36.511604
+WEAR 0 arm 77.5 muscle 34.875 hand 88.75 muscle 66.5625
+WEAR 1 arm 55.0 muscle 24.75 hand 77.5 muscle 58.125
+WEAR 2 arm 32.5 muscle 14.625 hand 66.25 muscle 49.6875
+REPAIR screen com.injuryadaptation.client.RepairScreen@3391a67f
+REPAIR arm 52.5 planks 7
+REPAIR arm 72.5 planks 6
+WEAR 3 arm 50.0 muscle 22.5 hand 55.0 muscle 41.25
+WEAR 4 arm 27.5 muscle 12.375 hand 43.75 muscle 32.8125
+BROKE worn 0 air missing true
+BROKE carried 1 wooden_prosthetic condition 2.2222223
+BROKE muscle again 1.0000001
+AIM muscle 100.0 average miss 0.0 degrees
+AIM muscle 60.0 average miss 4.725575803428969 degrees
+AIM muscle 20.0 average miss 9.42389621525823 degrees
+CRAWL before STANDING
+CRAWL pressed SWIMMING
+CRAWL server SWIMMING height 0.6
+CRAWL again STANDING
+CRAWL jumped STANDING
+HANG true
+ROPE caught at 204.2 climbing true at (0.6130639002659561, 204.20915834159305, 3.492419216248562) ground false
+ROPE jumped to ledge at y 204 climbing false at (2.032733974742057, 204.0, 3.5892359033386296) ground true
+ROPE caught at 203.2 climbing true at (0.5732904407130084, 203.19425813044563, 3.482960293808532) ground false
+ROPE jumped to ledge at y 204 climbing false at (2.0385516231143286, 204.0, 3.586050478905957) ground true
+ROPE caught at 205.0 climbing true at (0.614803764008909, 205.00310753276221, 3.497451430884094) ground false
+ROPE jumped to ledge at y 204 climbing false at (2.0085667739805317, 204.0, 3.609571112969209) ground true
+ROPE caught 2 climbing true at (0.6547124001451726, 204.50942131445012, 3.5133173776261786) ground false
+ROPE let go climbing false at (0.651169198364267, 201.16315093203875, 3.5133173776261786) ground false
+ROPE let go later climbing false at (0.651169198364267, 200.0, 3.5133173776261786) ground true
+ROPE down at the floor climbing false at (0.7773131510772409, 200.0, 8.464992691201976) ground true
+ROPE caught 3 climbing true at (0.8203090637320277, 201.20927308567656, 4.235935398227739) ground false
+ROPE walked off climbing false at (-4.732330346464596, 200.0, 5.1311079606764025) ground true
+JOIN zombie at BlockPos{x=-6, y=200, z=0} canceled false
+JOIN zombie at BlockPos{x=-6, y=200, z=3} canceled false
+JOIN husk at BlockPos{x=-2, y=200, z=0} canceled false
+JOIN husk at BlockPos{x=-2, y=200, z=3} canceled false
+JOIN drowned at BlockPos{x=2, y=200, z=0} canceled false
+JOIN drowned at BlockPos{x=2, y=200, z=3} canceled false
+JOIN zombie_villager at BlockPos{x=6, y=200, z=0} canceled false
+JOIN zombie_villager at BlockPos{x=6, y=200, z=3} canceled false
+JOIN zombie at BlockPos{x=8, y=200, z=1} canceled false
+DEATH zombie by genericKill sleeping false
+DEATH zombie by genericKill sleeping false
+DEATH husk by genericKill sleeping false
+DEATH husk by genericKill sleeping false
+DEATH drowned by genericKill sleeping false
+DEATH drowned by genericKill sleeping false
+DEATH zombie_villager by genericKill sleeping false
+DEATH zombie_villager by genericKill sleeping false
+DEATH zombie by genericKill sleeping false
+LEAVE zombie at BlockPos{x=-6, y=200, z=0} because KILLED health 0.0 peaceful NORMAL
+LEAVE zombie at BlockPos{x=-6, y=200, z=3} because KILLED health 0.0 peaceful NORMAL
+LEAVE husk at BlockPos{x=-2, y=200, z=0} because KILLED health 0.0 peaceful NORMAL
+LEAVE husk at BlockPos{x=-2, y=200, z=3} because KILLED health 0.0 peaceful NORMAL
+LEAVE drowned at BlockPos{x=2, y=200, z=0} because KILLED health 0.0 peaceful NORMAL
+LEAVE drowned at BlockPos{x=2, y=200, z=3} because KILLED health 0.0 peaceful NORMAL
+LEAVE zombie_villager at BlockPos{x=6, y=200, z=0} because KILLED health 0.0 peaceful NORMAL
+LEAVE zombie_villager at BlockPos{x=6, y=200, z=3} because KILLED health 0.0 peaceful NORMAL
+LEAVE zombie at BlockPos{x=8, y=200, z=1} because KILLED health 0.0 peaceful NORMAL
+LEGS after 4 hits of 7 in 200: limping 105 lost one 24 crawling 2
+SPAWN 44 of 500 husks without legs
+JOIN zombie at BlockPos{x=0, y=200, z=-7} canceled false
+BLOW low: legs 1
+BLOW high: legs 0
+RAGS leg off [768 6.00 200.37 -0.00 settled true repl false] [770 5.64 200.58 3.35 settled true repl false] [756 -5.99 200.37 0.04 settled true repl false] [772 7.99 200.35 0.78 settled true repl false] [758 -6.64 200.33 3.42 settled true repl false] [760 -1.99 200.37 0.04 settled true repl false] [762 -2.46 200.60 3.42 settled true repl false] [764 2.01 200.37 0.04 settled true repl false] [766 1.63 200.47 3.49 settled true repl false] limb RIGHT_LEG me (0.5, 200.0, -8.5) v (0.0, -0.0784000015258789, 0.0) camera entity.minecraft.player FIRST_PERSON
+DEATH zombie by genericKill sleeping false
+LEAVE zombie at BlockPos{x=0, y=200, z=-7} because KILLED health 0.0 peaceful NORMAL
+JOIN zombie at BlockPos{x=0, y=200, z=2} canceled false
+CRAWLER 0 at (0.5, 200.0, 1.2921008488966905) box 0.6 holds false player held false player at (0.5, 200.0, -8.5)
+CRAWLER 1 at (0.5, 200.0, 0.09311159434148467) box 0.6 holds false player held false player at (0.5, 200.0, -8.5)
+CRAWLER 2 at (0.5, 200.0, -1.1344250285807722) box 0.6 holds false player held false player at (0.5, 200.0, -8.5)
+CRAWLER 3 at (0.5, 201.0, -1.9460887438891732) box 0.6 holds false player held false player at (0.5, 200.0, -8.5)
+CRAWLER 4 at (0.5, 201.0, -3.173609395614423) box 0.6 holds false player held false player at (0.5, 200.0, -8.5)
+CRAWLER 5 at (0.5, 200.0, -4.709536358756999) box 0.6 holds false player held false player at (0.5, 200.0, -8.5)
+CRAWLER 6 at (0.5, 200.0, -5.93707298167928) box 0.6 holds false player held false player at (0.5, 200.0, -8.5)
+CRAWLER 7 at (0.5, 200.0, -7.88) box 0.6 holds true player held true player at (0.5, 200.0, -8.5)
+CRAWLER 8 at (0.5, 200.0, -8.242984765378967) box 0.6 holds true player held true player at (0.5, 200.0, -8.884689061497596)
+CRAWLER 9 at (0.5, 200.0, -8.85026179046483) box 0.6 holds true player held true player at (0.5, 200.0, -9.476732149818886)
+CRAWLER 10 at (0.5, 200.0, -9.432965428389851) box 0.6 holds true player held true player at (0.5, 200.0, -10.0749227167131)
+CRAWLER 11 at (0.5, 200.0, -9.702243909808866) box 0.6 holds false player held false player at (0.5, 200.0, -10.403439204936072)
+CRAWLER 12 at (0.5, 200.0, -9.783439204936073) box 0.6 holds true player held true player at (0.5, 200.0, -10.403439204936072)
+CRAWLER 13 at (0.5, 200.0, -10.428859741024677) box 0.6 holds true player held true player at (0.5, 200.0, -11.056591382178828)
+HELD now true
+HELD after 1 s 1.6829099681718525 held true
+HELD walked 3.5238459725231763 in 2 s, held true
+DEATH zombie by genericKill sleeping false
+LEAVE zombie at BlockPos{x=0, y=200, z=-12} because KILLED health 0.0 peaceful NORMAL
+HELD after it died false
+JOIN zombie at BlockPos{x=0, y=200, z=4} canceled false
+DOOR oak_door zombies 1 still there true
+DEATH zombie by genericKill sleeping false
+LEAVE zombie at BlockPos{x=0, y=200, z=3} because KILLED health 0.0 peaceful NORMAL
+JOIN zombie at BlockPos{x=0, y=200, z=4} canceled false
+JOIN zombie at BlockPos{x=0, y=200, z=4} canceled false
+DOOR oak_door zombies 2 still there false
+DEATH zombie by genericKill sleeping false
+DEATH zombie by genericKill sleeping false
+LEAVE zombie at BlockPos{x=0, y=200, z=3} because KILLED health 0.0 peaceful NORMAL
+LEAVE zombie at BlockPos{x=0, y=200, z=3} because KILLED health 0.0 peaceful NORMAL
+JOIN zombie at BlockPos{x=0, y=200, z=4} canceled false
+DOOR iron_door zombies 1 still there true
+DEATH zombie by genericKill sleeping false
+LEAVE zombie at BlockPos{x=0, y=200, z=3} because KILLED health 0.0 peaceful NORMAL
+JOIN zombie at BlockPos{x=0, y=200, z=4} canceled false
+JOIN zombie at BlockPos{x=0, y=200, z=4} canceled false
+DOOR iron_door zombies 2 still there true
+DEATH zombie by genericKill sleeping false
+DEATH zombie by genericKill sleeping false
+LEAVE zombie at BlockPos{x=0, y=200, z=3} because KILLED health 0.0 peaceful NORMAL
+LEAVE zombie at BlockPos{x=1, y=200, z=3} because KILLED health 0.0 peaceful NORMAL
+JOIN zombie at BlockPos{x=0, y=200, z=6} canceled false
+GLASS glass target ServerPlayer['Offline'/117, l='ServerLevel[devtest]', x=0.50, y=201.00, z=-1.50] sees true
+GLASS glass left false false zombie (0.49159726254046515, 201.0, -1.7734193945502157)
+DEATH zombie by genericKill sleeping false
+LEAVE zombie at BlockPos{x=0, y=201, z=-2} because KILLED health 0.0 peaceful NORMAL
+JOIN zombie at BlockPos{x=0, y=200, z=6} canceled false
+GLASS glass target ServerPlayer['Offline'/117, l='ServerLevel[devtest]', x=0.50, y=201.00, z=-1.50] sees true
+GLASS glass left false false zombie (0.49196286816935175, 201.0, -1.7446668290011453)
+DEATH zombie by genericKill sleeping false
+LEAVE zombie at BlockPos{x=0, y=201, z=-2} because KILLED health 0.0 peaceful NORMAL
+JOIN zombie at BlockPos{x=0, y=200, z=6} canceled false
+GLASS tinted_glass target null sees false
+GLASS tinted_glass left true true zombie (-0.7123637835054061, 200.0, 3.722666452605804)
+DEATH zombie by genericKill sleeping false
+LEAVE zombie at BlockPos{x=0, y=200, z=3} because KILLED health 0.0 peaceful NORMAL
+JOIN zombie at BlockPos{x=0, y=200, z=6} canceled false
+GLASS glass_pane target ServerPlayer['Offline'/117, l='ServerLevel[devtest]', x=0.50, y=201.00, z=-1.50] sees true
+GLASS glass_pane left false false zombie (0.5823781305901333, 201.0, -1.7944628856892528)
+DEATH zombie by genericKill sleeping false
+LEAVE zombie at BlockPos{x=0, y=201, z=-2} because KILLED health 0.0 peaceful NORMAL
+JOIN zombie at BlockPos{x=0, y=200, z=6} canceled false
+GLASS glass_pane target ServerPlayer['Offline'/117, l='ServerLevel[devtest]', x=0.50, y=201.00, z=-1.50] sees true
+GLASS glass_pane left false false zombie (0.5, 201.0, -1.89305420346672)
+DEATH zombie by genericKill sleeping false
+LEAVE zombie at BlockPos{x=0, y=201, z=-2} because KILLED health 0.0 peaceful NORMAL
+JOIN zombie at BlockPos{x=0, y=200, z=6} canceled false
+GLASS glass_pane target ServerPlayer['Offline'/117, l='ServerLevel[devtest]', x=0.50, y=201.00, z=-1.50] sees true
+GLASS glass_pane left false false zombie (0.5, 201.0, -1.8942216404889514)
+DEATH zombie by genericKill sleeping false
+LEAVE zombie at BlockPos{x=0, y=201, z=-2} because KILLED health 0.0 peaceful NORMAL
+JOIN zombie at BlockPos{x=-6, y=200, z=0} canceled false
+JOIN zombie at BlockPos{x=-6, y=200, z=3} canceled false
+JOIN husk at BlockPos{x=-2, y=200, z=0} canceled false
+JOIN husk at BlockPos{x=-2, y=200, z=3} canceled false
+JOIN drowned at BlockPos{x=2, y=200, z=0} canceled false
+JOIN drowned at BlockPos{x=2, y=200, z=3} canceled false
+JOIN zombie_villager at BlockPos{x=6, y=200, z=0} canceled false
+JOIN zombie_villager at BlockPos{x=6, y=200, z=3} canceled false
+JOIN zombie at BlockPos{x=8, y=200, z=1} canceled false
+DEATH stray by genericKill sleeping false
+DEATH drowned by genericKill sleeping false
+DEATH stray by genericKill sleeping false
+DEATH reacher by genericKill sleeping false
+DEATH zombie by genericKill sleeping false
+DEATH zombie by genericKill sleeping false
+DEATH husk by genericKill sleeping false
+DEATH husk by genericKill sleeping false
+DEATH drowned by genericKill sleeping false
+DEATH drowned by genericKill sleeping false
+DEATH zombie_villager by genericKill sleeping false
+DEATH zombie_villager by genericKill sleeping false
+DEATH zombie by genericKill sleeping false
+LEAVE stray at BlockPos{x=158, y=-234, z=177} because KILLED health 0.0 peaceful NORMAL
+LEAVE zombie at BlockPos{x=-6, y=200, z=0} because KILLED health 0.0 peaceful NORMAL
+LEAVE zombie at BlockPos{x=-6, y=200, z=3} because KILLED health 0.0 peaceful NORMAL
+LEAVE husk at BlockPos{x=-2, y=200, z=0} because KILLED health 0.0 peaceful NORMAL
+LEAVE husk at BlockPos{x=-2, y=200, z=3} because KILLED health 0.0 peaceful NORMAL
+LEAVE drowned at BlockPos{x=2, y=200, z=0} because KILLED health 0.0 peaceful NORMAL
+LEAVE drowned at BlockPos{x=2, y=200, z=3} because KILLED health 0.0 peaceful NORMAL
+LEAVE zombie_villager at BlockPos{x=6, y=200, z=0} because KILLED health 0.0 peaceful NORMAL
+LEAVE zombie_villager at BlockPos{x=6, y=200, z=3} because KILLED health 0.0 peaceful NORMAL
+LEAVE zombie at BlockPos{x=8, y=200, z=1} because KILLED health 0.0 peaceful NORMAL
+RAGS pack dead [1536 1.14 200.61 -2.03 settled true repl false] [1552 6.00 200.37 0.01 settled false repl false] [1554 5.58 200.53 3.35 settled false repl false] [1540 -6.00 200.37 -0.05 settled false repl false] [1556 7.20 200.37 0.84 settled false repl false] [1542 -6.23 200.39 2.77 settled false repl false] [1544 -2.00 200.37 -0.05 settled true repl false] [1546 -1.63 200.28 2.89 settled false repl false] [1548 2.00 200.37 -0.05 settled true repl false] [1550 1.68 200.15 2.56 settled false repl false] me (-5.5, 200.0, 1.3) v (0.0, -0.0784000015258789, 0.0) camera entity.minecraft.player FIRST_PERSON
+DONE
+LEAVE drowned at BlockPos{x=47, y=48, z=350} because null health 0.0 peaceful NORMAL
+LEAVE stray at BlockPos{x=135, y=-471, z=363} because null health 0.0 peaceful NORMAL
+LEAVE reacher at BlockPos{x=27, y=-493, z=-72} because null health 0.0 peaceful NORMAL

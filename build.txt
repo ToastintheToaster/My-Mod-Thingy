@@ -1,0 +1,197 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.8/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+MixinGradle is skipping eclipse integration, extension not found
+Neither the 'eclipse' nor the 'idea' plugins were found, but IDE resource copy has been enabled.
+
+> Task :downloadMcpConfig
+> Task :extractSrg
+> Task :createMcpToSrg
+
+> Task :compileJava
+[23:41:28] [main/INFO]: Writing debug log file accesstransform.log
+[23:41:28] [main/INFO]: Access Transformer processor running version 8.2.14
+[23:41:28] [main/INFO]: Command line arguments [--inJar, /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.23/forge-1.20.1-47.4.23-injected.jar, --outJar, /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.23_mapped_official_1.20.1/forge-1.20.1-47.4.23_mapped_official_1.20.1.jar, --logFile, accesstransform.log, --atFile, /home/runner/work/My-Mod-Thingy/My-Mod-Thingy/build/_atJar_4/parent_at.cfg]
+[23:41:28] [main/INFO]: Reading from /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.23/forge-1.20.1-47.4.23-injected.jar
+[23:41:28] [main/INFO]: Writing to /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.23_mapped_official_1.20.1/forge-1.20.1-47.4.23_mapped_official_1.20.1.jar
+[23:41:28] [main/INFO]: Transformer file /home/runner/work/My-Mod-Thingy/My-Mod-Thingy/build/_atJar_4/parent_at.cfg
+[23:41:28] [main/WARN]: Found existing output jar /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.23_mapped_official_1.20.1/forge-1.20.1-47.4.23_mapped_official_1.20.1.jar, overwriting
+[23:41:31] [main/INFO]: JAR transformation complete /home/runner/.gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.23_mapped_official_1.20.1/forge-1.20.1-47.4.23_mapped_official_1.20.1.jar
+Note: SpongePowered MIXIN Annotation Processor Version=0.8.5 (MixinGradle Version=0.7.38)
+Note: Supported obfuscation types: ObfuscationServiceMCP supports [notch] ObfuscationServiceFG3 supports [searge]
+Note: Loading searge mappings from /home/runner/work/My-Mod-Thingy/My-Mod-Thingy/build/createMcpToSrg/output.tsrg
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/mixin/ragdoll/CorpseRendererMixin.java:21: warning: Cannot find target method "m_7392_(Lcom/raiiiden/ragdollifiedpc/entity/CorpseEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V" for @Inject.method="m_7392_(Lcom/raiiiden/ragdollifiedpc/entity/CorpseEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V" in com.raiiiden.ragdollifiedpc.client.CorpseRenderer
+    @Inject(method = {PLAIN, OUTSIDE}, at = @At("HEAD"))
+    ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/mixin/ragdoll/CorpseRendererMixin.java:26: warning: Cannot find target method "m_7392_(Lcom/raiiiden/ragdollifiedpc/entity/CorpseEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V" for @Inject.method="m_7392_(Lcom/raiiiden/ragdollifiedpc/entity/CorpseEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V" in com.raiiiden.ragdollifiedpc.client.CorpseRenderer
+    @Inject(method = {PLAIN, OUTSIDE}, at = @At("RETURN"))
+    ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/mixin/SkeletonModelMixin.java:23: warning: Cannot find target method "setupAnim(Lnet/minecraft/world/entity/Mob;FFFFF)V" for @Inject.method="setupAnim(Lnet/minecraft/world/entity/Mob;FFFFF)V" in net.minecraft.client.model.SkeletonModel
+    @Inject(method = "setupAnim(Lnet/minecraft/world/entity/Mob;FFFFF)V", at = @At("RETURN"))
+    ^
+Note: Writing refmap to /home/runner/work/My-Mod-Thingy/My-Mod-Thingy/build/tmp/compileJava/compileJava-refmap.json
+Note: Writing refmap to /home/runner/work/My-Mod-Thingy/My-Mod-Thingy/build/tmp/compileJava/compileJava-refmap.json
+Note: Writing searge composite mappings to /home/runner/work/My-Mod-Thingy/My-Mod-Thingy/build/tmp/compileJava/compileJava-mappings.tsrg
+Note: Writing refmap to /home/runner/work/My-Mod-Thingy/My-Mod-Thingy/build/tmp/compileJava/compileJava-refmap.json
+Note: Writing refmap to /home/runner/work/My-Mod-Thingy/My-Mod-Thingy/build/tmp/compileJava/compileJava-refmap.json
+Note: Writing searge composite mappings to /home/runner/work/My-Mod-Thingy/My-Mod-Thingy/build/tmp/compileJava/compileJava-mappings.tsrg
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/zombie/ZombieLegs.java:239: warning: [removal] Size in EntityEvent has been deprecated and marked for removal
+    public static void onSize(EntityEvent.Size event) {
+                                         ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/zombie/ZombieLegs.java:239: warning: [removal] Size in EntityEvent has been deprecated and marked for removal
+    public static void onSize(EntityEvent.Size event) {
+                                         ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/zombie/ZombieLegs.java:239: warning: [removal] Size in EntityEvent has been deprecated and marked for removal
+    public static void onSize(EntityEvent.Size event) {
+                                         ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/Network.java:43: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+            new ResourceLocation(InjuryAdaptation.MOD_ID, "main"),
+            ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/compat/Mauling.java:39: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+    private static final net.minecraft.resources.ResourceLocation REACHER = new net.minecraft.resources.ResourceLocation("deeperslate", "reacher");
+                                                                            ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/mind/Fear.java:42: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+    private static final TagKey<EntityType<?>> TERRIFYING = TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation(InjuryAdaptation.MOD_ID, "terrifying"));
+                                                                                                  ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/Registry.java:67: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+            () -> net.minecraft.sounds.SoundEvent.createVariableRangeEvent(new net.minecraft.resources.ResourceLocation(InjuryAdaptation.MOD_ID, "flatline")));
+                                                                           ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/fnp/Ammo.java:49: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+        Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(MOD_ID, name));
+                                                   ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/fnp/Ammo.java:55: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+        return item(item) != null && ForgeRegistries.ENTITY_TYPES.containsKey(new ResourceLocation(MOD_ID, projectile));
+                                                                              ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/fnp/Ammo.java:59: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+        SoundEvent sound = ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation(MOD_ID, name));
+                                                                 ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/fnp/Ammo.java:66: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+        ResourceLocation id = new ResourceLocation(MOD_ID, projectile);
+                              ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/temperature/Insulation.java:41: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+        return TagKey.create(Registries.ITEM, new ResourceLocation(namespace, path));
+                                              ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/temperature/HeatSources.java:42: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+        return TagKey.create(Registries.BLOCK, new ResourceLocation(namespace, path));
+                                               ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/client/RopeRenderer.java:20: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+    private static final ResourceLocation TEXTURE = new ResourceLocation(InjuryAdaptation.MOD_ID, "textures/entity/rope.png");
+                                                    ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/client/sound/PlayerSound.java:28: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+    static final ResourceLocation ID = new ResourceLocation(InjuryAdaptation.MOD_ID, "player_sound");
+                                       ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/client/HotbarStatic.java:41: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+        for (int i = 0; i < LEVELS; i++) NOISE[i] = new ResourceLocation(InjuryAdaptation.MOD_ID, "textures/gui/noise_" + i + ".png");
+                                                    ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/client/ProstheticModel.java:109: warning: [removal] ResourceLocation(String) in ResourceLocation has been deprecated and marked for removal
+        return new net.minecraft.resources.ResourceLocation("textures/block/destroy_stage_" + stage + ".png");
+               ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/client/ClientEvents.java:68: warning: [removal] get() in ModLoadingContext has been deprecated and marked for removal
+            ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
+                             ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/client/MindOverlay.java:23: warning: [removal] ResourceLocation(String) in ResourceLocation has been deprecated and marked for removal
+    private static final ResourceLocation VIGNETTE = new ResourceLocation("textures/misc/vignette.png");
+                                                     ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/client/ZombieLook.java:33: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+    private static final ResourceLocation BLOOD = new ResourceLocation(InjuryAdaptation.MOD_ID, "textures/entity/leg_blood.png");
+                                                  ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/client/ZombieLook.java:34: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+    private static final ResourceLocation STUMP = new ResourceLocation(InjuryAdaptation.MOD_ID, "textures/entity/stump.png");
+                                                  ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/client/WorkingHandButton.java:18: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+            new ResourceLocation("prototype_pain", "textures/gui/button.png");
+            ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/client/HeartSection.java:30: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+    private static final ResourceLocation BOX = new ResourceLocation("prototype_pain", "textures/gui/info_box.png");
+                                                ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/client/GunPoses.java:32: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+    private static final ResourceLocation RELOADING = new ResourceLocation(Ammo.MOD_ID, "reloading_animation_render");
+                                                      ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/client/DevTest.java:56: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+    static final Block DS(String n) { return ForgeRegistries.BLOCKS.getValue(new ResourceLocation("deeperslate", n)); }
+                                                                             ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/client/DevTest.java:59: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+    static ItemStack use(String item, Limb l) { ItemStack i = new ItemStack(ForgeRegistries.ITEMS.getValue(new ResourceLocation("prototype_pain", item))); i.getItem().onCraftedBy(i, sp().level(), sp()); return ((net.adinvas.prototype_pain.item.ISimpleMedicalUsable) i.getItem()).onMedicalUse(l, sp(), sp(), i); }
+                                                                                                           ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/client/DevTest.java:202: warning: [removal] ResourceLocation(String) in ResourceLocation has been deprecated and marked for removal
+        sync(() -> log("recipe " + sp().getServer().getRecipeManager().byKey(new net.minecraft.resources.ResourceLocation("injury_adaptation:defibrillator")).isPresent())); run(() -> mc.setScreen(new net.adinvas.prototype_pain.client.gui.HealthScreen(mc.player.getUUID()))); pause(10); shot("menu_ok"); run(() -> mc.screen.onClose());
+                                                                             ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/client/DevTest.java:269: warning: [removal] ResourceLocation(String) in ResourceLocation has been deprecated and marked for removal
+    static Entity mob(String type, double x, double z, float hp) { Entity[] r = new Entity[1]; var t = ForgeRegistries.ENTITY_TYPES.getValue(new ResourceLocation(type)); var m = (Mob) t.create(sp().serverLevel()); m.moveTo(x, 200, z, 180, 0); m.setYHeadRot(180); m.setNoAi(true); m.setPersistenceRequired(); m.setHealth(m.getMaxHealth() * hp); sp().serverLevel().addFreshEntity(m); return m; }
+                                                                                                                                             ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/client/DevTest.java:278: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+        sync(() -> { Map<Integer, Integer> size = new TreeMap<>(); Map<String, Integer> what = new TreeMap<>(); for (int k = 0; k < 2000; k++) { var f = com.deeperslate.hazard.CrateBlock.supplies(sp().getRandom()); size.merge(f.size(), 1, Integer::sum); for (var i : f) what.merge(ForgeRegistries.ITEMS.getKey(i.getItem()).getPath() + (i.getItem().toString().contains("vial") || i.is(ForgeRegistries.ITEMS.getValue(new ResourceLocation("prototype_pain", "saline"))) ? "" + i.getTag() : ""), 1, Integer::sum); } log("SUPPLIES sizes " + size + " " + what); });
+                                                                                                                                                                                                                                                                                                                                                                                                                               ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/client/DevTest.java:325: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+    static void vials() { run(() -> { for (String n : new String[] {"morphine_vial", "naloxone_vial", "opium_vial", "saline", "alcohol", "antiseptic", "painkillers", "antibiotics", "relief_cream", "syringe", "ceftriaxone"}) { var i = new ItemStack(ForgeRegistries.ITEMS.getValue(new ResourceLocation("prototype_pain", n))); if (i.isEmpty()) { log("VIAL " + n + " not there"); continue; } String before = tip(i).toString(); StringBuilder b = new StringBuilder(); for (var m : i.getItem().getClass().getMethods()) if (m.getName().equals("setupDefault")) { b.append(m); try { Object r = m.invoke(i.getItem(), i); b.append(" ok -> " + r); if (r instanceof ItemStack q) i = q; } catch (Throwable t) { b.append(" " + t + " " + t.getCause()); } } log("VIAL " + n + " before " + before + " | " + b + " | after " + tip(i) + " tag " + i.save(new net.minecraft.nbt.CompoundTag())); } }); sync(() -> { for (int k = 0; k < 6; k++) for (var i : com.deeperslate.hazard.CrateBlock.supplies(sp().getRandom())) log("CRATE GIVES " + i + " " + i.save(new net.minecraft.nbt.CompoundTag())); }); }
+                                                                                                                                                                                                                                                                                       ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/client/DevTest.java:359: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+        sync(() -> { ruin = null; var l = sp().serverLevel(); var reg = l.registryAccess().registryOrThrow(Registries.STRUCTURE); var h = reg.getHolderOrThrow(net.minecraft.resources.ResourceKey.create(Registries.STRUCTURE, new ResourceLocation("deeperslate", kind))); long t = System.currentTimeMillis(); var r = l.getChunkSource().getGenerator().findNearestMapStructure(l, net.minecraft.core.HolderSet.direct(h), new BlockPos(0, 0, 0), 12, false);
+                                                                                                                                                                                                                                ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/client/HeartMoodle.java:49: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+        ResourceLocation icon = new ResourceLocation(InjuryAdaptation.MOD_ID, "textures/gui/moodles/heart_" + (cold ? "cold_" : "") + picture + ".png");
+                                ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/client/WoundStatic.java:36: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+                noise[i] = new ResourceLocation(InjuryAdaptation.MOD_ID, "textures/gui/" + name + i + ".png");
+                           ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/InjuryAdaptation.java:19: warning: [removal] get() in ModLoadingContext has been deprecated and marked for removal
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+                         ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/InjuryAdaptation.java:22: warning: [removal] get() in ModLoadingContext has been deprecated and marked for removal
+                ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, SoundConfig.SPEC));
+                                 ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/InjuryAdaptation.java:23: warning: [removal] get() in FMLJavaModLoadingContext has been deprecated and marked for removal
+        Registry.register(FMLJavaModLoadingContext.get().getModEventBus());
+                                                  ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/InjuryAdaptation.java:24: warning: [removal] get() in FMLJavaModLoadingContext has been deprecated and marked for removal
+        FMLJavaModLoadingContext.get().getModEventBus().addListener(this::commonSetup);
+                                ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/burnt/BurntSmoke.java:43: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+            ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(ADDITIONS, "smoke_inhalation"));
+                                                       ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/burnt/BurntSmoke.java:44: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+    private static final TagKey<Block> ON_FIRE = TagKey.create(Registries.BLOCK, new ResourceLocation(BASE, "on_fire"));
+                                                                                 ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/burnt/BurntSmoke.java:46: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+            TagKey.create(Registries.ITEM, new ResourceLocation(ADDITIONS, "breathing_equipment"));
+                                           ^
+/home/runner/work/My-Mod-Thingy/My-Mod-Thingy/src/main/java/com/injuryadaptation/burnt/BurntSmoke.java:48: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+            TagKey.create(Registries.ITEM, new ResourceLocation("forge", "breathing_equipment"));
+                                           ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+44 warnings
+
+> Task :addMixinsToJar
+> Task :processResources
+> Task :classes
+> Task :jar
+> Task :configureReobfTaskForReobfJar
+> Task :reobfJar
+> Task :configureReobfTaskForReobfJarJar
+> Task :addMixinsToJarJar
+> Task :jarJar SKIPPED
+> Task :reobfJarJar SKIPPED
+> Task :addMixinsToShadowJar
+> Task :shadowJar
+> Task :configureReobfTaskForReobfShadowJar
+> Task :reobfShadowJar
+> Task :assemble
+> Task :compileTestJava NO-SOURCE
+> Task :processTestResources NO-SOURCE
+> Task :testClasses UP-TO-DATE
+> Task :test NO-SOURCE
+> Task :check UP-TO-DATE
+> Task :build
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798846865833.json
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.8/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 49s
+15 actionable tasks: 15 executed
+exit 0
