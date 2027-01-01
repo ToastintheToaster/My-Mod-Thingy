@@ -680,9 +680,8 @@ public class Reacher extends Monster {
         playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.6F, 0.6F);
         playSound(SoundEvents.SPIDER_HURT, 1.6F, 0.55F);
         letGo(0, false);
-        caught.setDeltaMovement(flight);
+        caught.setDeltaMovement(Anatomy.fling(caught, flight) ? Vec3.ZERO : flight);
         caught.hurtMarked = true;
-        Anatomy.fling(caught, flight);
         thrown = caught;
         thrownFrom = caught.position();
         thrownSpeed = flight.horizontalDistance();

@@ -28,6 +28,12 @@ public final class Carcass {
     private static final double DRAG = 0.975;
     /** Dead spiders pull their legs in. */
     private static final double CURLED = 1.7;
+    private static final double FOLDED = 1.15;
+    private static final double APART = 0.5;
+    private static final int CURLS_FOR = 50;
+    private static final int RESTS_AFTER = 110;
+    /** Slower than this, friction holds it. */
+    private static final double STICKS = 0.045;
     private static final float[] ATTACHED = {0.25F, 0.6F, 0.92F};
 
     private final Vec3[] now = new Vec3[POINTS];
@@ -36,6 +42,8 @@ public final class Carcass {
     private final double backToChest;
     private final double backToHips;
     private int quiet;
+    private int age;
+    private boolean resting;
 
     Carcass(Reacher reacher, Legs legs) {
         Vec3 centre = reacher.centre();
@@ -69,7 +77,14 @@ public final class Carcass {
     }
 
     void tick(Reacher reacher) {
-        if (quiet > 30 && reacher.tickCount % 20 != 0) {
+        age++;
+        if (resting) {
+            // Never moves again, unless the ground goes.
+            if (reacher.tickCount % 10 != 0 || isSupported(reacher)) return;
+            resting = false;
+            age = quiet = 0;
+        } else if ((quiet > 12 || age > RESTS_AFTER) && isSupported(reacher)) {
+            resting = true;
             System.arraycopy(now, 0, old, 0, POINTS);
             return;
         }
@@ -96,13 +111,39 @@ public final class Carcass {
                 rod(KNEE + i, FOOT + i, Legs.LOWER, 0.4);
                 Vec3 out = now[FOOT + i].subtract(joint);
                 double far = out.length();
-                if (far > CURLED && pass == 0) now[FOOT + i] = now[FOOT + i].subtract(out.scale(0.02 * (far - CURLED) / far));
+                if (far > CURLED && pass == 0 && age < CURLS_FOR) {
+                    // Pulls at the body just as much as at the foot, or it would drag itself over the ground.
+                    Vec3 pull = out.scale(0.02 * (far - CURLED) / far);
+                    now[FOOT + i] = now[FOOT + i].subtract(pull);
+                    now[CHEST] = now[CHEST].add(pull.scale(0.3 * (1 - part)));
+                    now[HIPS] = now[HIPS].add(pull.scale(0.3 * part));
+                }
+                // Folded, but not into its own belly
+                if (far < FOLDED) now[FOOT + i] = now[FOOT + i].add(out.scale(0.3 * (FOLDED - far) / Math.max(0.05, far)));
+                for (int j = 0; j < i; j++) {
+                    apart(KNEE + i, KNEE + j);
+                    apart(FOOT + i, FOOT + j);
+                }
             }
             for (int i = 0; i < POINTS; i++) collide(reacher, i, before[i]);
         }
         double moved = 0;
         for (int i = 0; i < POINTS; i++) moved = Math.max(moved, now[i].distanceToSqr(before[i]));
         quiet = moved < 0.0004 ? quiet + 1 : 0;
+    }
+
+    private void apart(int a, int b) {
+        Vec3 between = now[b].subtract(now[a]);
+        double far = between.length();
+        if (far > APART || far < 1.0E-4) return;
+        Vec3 push = between.scale(0.25 * (APART - far) / far);
+        now[a] = now[a].subtract(push);
+        now[b] = now[b].add(push);
+    }
+
+    private boolean isSupported(Reacher reacher) {
+        Vec3 middle = now[CHEST].lerp(now[HIPS], 0.5);
+        return reacher.level().clip(new ClipContext(middle, middle.add(0, -0.9, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, reacher)).getType() == HitResult.Type.BLOCK;
     }
 
     /** Share is how much of the correction the first one takes. */
@@ -137,7 +178,7 @@ public final class Carcass {
         // Friction
         Vec3 motion = now[point].subtract(old[point]);
         Vec3 along = motion.subtract(normal.scale(motion.dot(normal)));
-        old[point] = now[point].subtract(along.scale(0.6));
+        old[point] = along.length() < STICKS ? now[point] : now[point].subtract(along.scale(0.6));
     }
 
     private Vec3 at(int point, float partial) {
@@ -177,6 +218,10 @@ public final class Carcass {
 
     public Vec3 foot(int leg, float partial) {
         return at(FOOT + leg, partial);
+    }
+
+    public boolean isResting() {
+        return resting;
     }
 
     /** How low the whole thing lies, for shadows and tests. */

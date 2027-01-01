@@ -265,8 +265,8 @@ public final class Mauling {
         Ragdolls.standUp(player);
     }
 
-    public static void fling(ServerPlayer player, Vec3 flight) {
-        Ragdolls.fling(player, flight, 45);
+    public static boolean fling(ServerPlayer player, Vec3 flight) {
+        return Ragdolls.fling(player, flight, 45);
     }
 
     private static void behead(ServerPlayer player) {

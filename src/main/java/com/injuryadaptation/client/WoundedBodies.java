@@ -7,6 +7,7 @@ import com.raiiiden.ragdollified.RagdollTransform;
 import com.raiiiden.ragdollified.client.ClientDetachedLimb;
 import com.raiiiden.ragdollified.client.ClientRagdoll;
 import com.raiiiden.ragdollified.client.ClientRagdollRenderer;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -26,6 +27,8 @@ public final class WoundedBodies {
     /** What dead players looked like. They wake up clean again, their old bodies don't. */
     private static final Map<ClientRagdoll, Look> DEAD = new WeakHashMap<>();
     private static final Map<ClientDetachedLimb, Look> LOOSE = new WeakHashMap<>();
+    /** How each player looked when they last died. */
+    private static final Map<UUID, Look> LAST = new HashMap<>();
     private static Object id;
     private static Look look;
     private static boolean dead;
@@ -70,8 +73,18 @@ public final class WoundedBodies {
         UUID owner = ragdoll.getPlayerUUID();
         Player player = level == null || owner == null ? null : level.getPlayerByUUID(owner);
         Look known = WoundSkin.lookOf(owner);
-        if (known != null && player != null && !player.isAlive() && ragdoll.getTicksExisted() < 40) DEAD.put(ragdoll, known);
-        return DEAD.get(ragdoll);
+        if (known != null && player != null && !player.isAlive() && ragdoll.getTicksExisted() < 40) {
+            DEAD.put(ragdoll, known);
+            LAST.put(owner, known);
+        }
+        Look dead = DEAD.get(ragdoll);
+        if (dead != null || owner == null || !LAST.containsKey(owner)) return dead;
+        // Ragdollified may swap the body for another one once its owner is back. Theirs would be where they are.
+        var torso = ragdoll.getTorsoPosition();
+        boolean elsewhere = player == null || player.isAlive() && player.distanceToSqr(torso.x, torso.y, torso.z) > 9;
+        if (!elsewhere) return null;
+        DEAD.put(ragdoll, LAST.get(owner));
+        return LAST.get(owner);
     }
 
     public static void beginCorpse(int entityId) {
