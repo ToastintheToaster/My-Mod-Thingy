@@ -28,7 +28,7 @@ new chunks get the full depth. Superflat worlds are not converted.
   you it pulls at a limb (out of its joint, then broken, then gone), chews on your face, beats you against the rock, hurls
   you across the cave, or leaves you somewhere to die. From further away it rises, roars and charges: step aside (a wall behind you stops
   it hard) or raise a shield, or it pins you down and mauls you. Wait long enough and it takes your head. Mash jump, hit it, or shoot it: one shot is often enough. Hard hits make
-  it stagger. The injuries need Injury Adaptation 0.16.0; without it they are plain damage. They live in all the deep caves, mostly the frozen ones.
+  it stagger. The injuries need Injury Adaptation 0.17.0; without it they are plain damage. They live in all the deep caves, mostly the frozen ones.
 - **Ancient wood:** old timber frames in narrow tunnels. Ancient logs and planks work like any other wood.
 - **Traps:** jaw traps (use them repeatedly to pry them open, or to set them again), tripline charges (jump over the line, or cut it with
   shears) and swinging logs (they come down when someone walks underneath). All can be crafted.

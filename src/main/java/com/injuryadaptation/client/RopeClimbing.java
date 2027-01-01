@@ -52,6 +52,9 @@ public final class RopeClimbing {
     private static boolean taken;
     private static int cooldown;
     private static boolean jumpHeld;
+    /** The one just let go of isn't grabbed again in the same fall, only by using it. */
+    @Nullable private static RopeEntity left;
+    private static int held;
     private static int rustle;
 
     private RopeClimbing() {}
@@ -85,6 +88,7 @@ public final class RopeClimbing {
         Input input = event.getInput();
         boolean jumped = input.jumping && !jumpHeld;
         jumpHeld = input.jumping;
+        if (left != null && (player.onGround() || player.isInWater() || !left.isAlive())) left = null;
         if (rope == null) {
             if (cooldown > 0 || player.onGround() || input.shiftKeyDown || !canHold(player)) return;
             grab(player);
@@ -101,7 +105,7 @@ public final class RopeClimbing {
         Vec3 hands = player.position().add(0, HANDS, 0);
         for (RopeEntity near : Ropes.in(player.level())) {
             float spot = near.body.closest(hands, REACH);
-            if (spot < 0.4F) continue;
+            if (spot < 0.4F || near == left) continue;
             hold(player, near, spot);
             return;
         }
@@ -138,6 +142,8 @@ public final class RopeClimbing {
         rope = near;
         along = spot;
         standing = null;
+        left = null;
+        held = 0;
         Vec3 out = player.position().subtract(near.body.along(spot)).multiply(1, 0, 1);
         if (out.lengthSqr() > 0.01) side = out.normalize();
         // The rope takes over the speed the player came with.
@@ -206,6 +212,27 @@ public final class RopeClimbing {
         return best;
     }
 
+    /** Floor to step on to from anywhere on the rope: nearly level with the feet, and in front of the player. */
+    @Nullable
+    private static Vec3 landing(LocalPlayer player, Vec3 look) {
+        Vec3 feet = player.position();
+        for (double turn : new double[] {0, 0.4, -0.4, 0.8, -0.8}) {
+            Vec3 way = look.yRot((float) turn);
+            for (double out = 0.6; out < 2.1; out += 0.25) {
+                Vec3 at = feet.add(way.scale(out));
+                for (int y = Mth.floor(feet.y + 1.3); y >= Mth.floor(feet.y - 1.2); y--) {
+                    BlockPos ground = BlockPos.containing(at.x, y, at.z);
+                    VoxelShape shape = player.level().getBlockState(ground).getCollisionShape(player.level(), ground);
+                    if (shape.isEmpty()) continue;
+                    Vec3 top = new Vec3(at.x, y + shape.max(Direction.Axis.Y), at.z);
+                    if (top.y < feet.y + 1.35 && top.y > feet.y - 1.25 && fits(player, top)) return top;
+                    break;
+                }
+            }
+        }
+        return null;
+    }
+
     private static void still(Input input) {
         input.forwardImpulse = input.leftImpulse = 0;
         input.up = input.down = input.left = input.right = input.jumping = false;
@@ -246,10 +273,18 @@ public final class RopeClimbing {
             pullUp(player, input);
             return;
         }
+        held++;
         if (jumped) {
+            // On to solid ground if there is some within a step or two the way they look, otherwise a proper leap.
+            standing = landing(player, look);
+            if (standing != null) {
+                pulling = 40;
+                pullUp(player, input);
+                return;
+            }
             Vec3 swing = rope.body.speed(along);
             letGo(12);
-            player.setDeltaMovement(swing.x * 1.3 + look.x * 0.28, 0.42, swing.z * 1.3 + look.z * 0.28);
+            player.setDeltaMovement(swing.x * 1.3 + look.x * 0.42, 0.44, swing.z * 1.3 + look.z * 0.42);
             input.jumping = false;
             return;
         }
@@ -257,7 +292,9 @@ public final class RopeClimbing {
         if (input.up) along -= 0.04F + 0.1F * strength;
         if (input.down) along += 0.22F;
         along = Mth.clamp(along, HIGHEST, Math.max(0.6F, rope.body.length() - 0.1F));
-        if (input.down && player.onGround() && along > 1) {
+        // With the feet on the floor any way but up is simply walking off.
+        boolean floor = held > 6 && !player.level().noCollision(player, player.getBoundingBox().move(0, -0.12, 0));
+        if (floor && (input.down || input.left || input.right)) {
             letGo(10);
             return;
         }
@@ -322,6 +359,11 @@ public final class RopeClimbing {
     @SubscribeEvent
     public static void onHud(RenderGuiEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
+        if (rope != null && held < 100 && mc.player != null && !mc.options.hideGui && mc.screen == null) {
+            int fade = Math.min(255, (100 - held) * 12);
+            if (fade > 8) event.getGuiGraphics().drawCenteredString(mc.font, Component.translatable("message.injury_adaptation.rope.off", mc.options.keyJump.getTranslatedKeyMessage(),
+                    mc.options.keyShift.getTranslatedKeyMessage()), event.getGuiGraphics().guiWidth() / 2, event.getGuiGraphics().guiHeight() / 2 + 24, fade << 24 | 0xFFFFFF);
+        }
         if (mc.player == null || mc.options.hideGui || mc.screen != null || rope != null || !mc.player.isShiftKeyDown()) return;
         if (taking == 0 && Ropes.hookAimedAt(mc.player) == null) return;
         var graphics = event.getGuiGraphics();
@@ -336,7 +378,10 @@ public final class RopeClimbing {
     }
 
     private static void letGo(int ticks) {
-        if (rope != null) Network.sendHold(-1);
+        if (rope != null) {
+            Network.sendHold(-1);
+            left = rope;
+        }
         rope = null;
         standing = null;
         cooldown = ticks;

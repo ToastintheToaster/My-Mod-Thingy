@@ -104,6 +104,11 @@ public final class ProstheticModel {
         return LayerDefinition.create(mesh, textureSize, textureSize).bakeRoot().getChild("part");
     }
 
+    /** The game's own cracks from mining, from 0 to 9. */
+    public static net.minecraft.resources.ResourceLocation crackTexture(int stage) {
+        return new net.minecraft.resources.ResourceLocation("textures/block/destroy_stage_" + stage + ".png");
+    }
+
     public static TextureAtlasSprite sprite(ItemStack stack) {
         return Minecraft.getInstance().getBlockRenderer().getBlockModelShaper()
                 .getParticleIcon(((ProstheticItem) stack.getItem()).material(stack).defaultBlockState());
@@ -112,7 +117,10 @@ public final class ProstheticModel {
     public static void render(ItemStack stack, Shape shape, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         VertexConsumer consumer = sprite(stack)
                 .wrap(buffers.getBuffer(RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS)));
-        PARTS.get(((ProstheticItem) stack.getItem()).tier()).get(shape).render(pose, consumer, light, overlay);
+        ModelPart part = PARTS.get(((ProstheticItem) stack.getItem()).tier()).get(shape);
+        part.render(pose, consumer, light, overlay);
+        int cracks = ProstheticItem.cracks(stack);
+        if (cracks >= 0) part.render(pose, buffers.getBuffer(RenderType.entityTranslucent(crackTexture(cracks))), light, overlay);
     }
 
     private ProstheticModel() {}

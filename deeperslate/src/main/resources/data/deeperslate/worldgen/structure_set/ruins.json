@@ -1,16 +1,8 @@
 {
  "structures": [
   {
-   "structure": "deeperslate:field_hospital",
-   "weight": 3
-  },
-  {
    "structure": "deeperslate:mine_camp",
    "weight": 4
-  },
-  {
-   "structure": "deeperslate:outpost",
-   "weight": 2
   },
   {
    "structure": "deeperslate:ice_shaft",

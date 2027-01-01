@@ -30,6 +30,14 @@ public final class Config {
     public static final ForgeConfigSpec.IntValue IRON_STRENGTH;
     public static final ForgeConfigSpec.IntValue NETHERITE_STRENGTH;
 
+    public static final ForgeConfigSpec.BooleanValue PROSTHETIC_WEAR;
+    public static final ForgeConfigSpec.DoubleValue UNSTEADY_AIM;
+    public static final ForgeConfigSpec.BooleanValue STARTER_BANDAGE;
+    public static final ForgeConfigSpec.BooleanValue ZOMBIE_LEGS;
+    public static final ForgeConfigSpec.DoubleValue ZOMBIE_LEG_CHANCE;
+    public static final ForgeConfigSpec.DoubleValue CRAWLER_CHANCE;
+    public static final ForgeConfigSpec.BooleanValue ZOMBIES_BREAK_IN;
+
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
         MIN_ARM_SPEED = b
@@ -101,6 +109,27 @@ public final class Config {
         FIBRILLATION_BLOOD = b
                 .comment("Liters of blood at which the heart starts to fibrillate. Healthy is 5.")
                 .defineInRange("fibrillationBlood", 3.0, 0.0, 5.0);
+        PROSTHETIC_WEAR = b
+                .comment("Prosthetics get damaged by hits, and fall off when they break.")
+                .define("prostheticsBreak", true);
+        UNSTEADY_AIM = b
+                .comment("How badly injured arms and hands affect aiming with guns, bows and anything thrown. 0 turns it off.")
+                .defineInRange("unsteadyAim", 1.0, 0.0, 5.0);
+        STARTER_BANDAGE = b
+                .comment("New players start with one bandage.")
+                .define("starterBandage", true);
+        ZOMBIE_LEGS = b
+                .comment("Hits to a zombie's legs can make it limp or crawl.")
+                .define("zombieLegInjuries", true);
+        ZOMBIE_LEG_CHANCE = b
+                .comment("How easily that happens. 2 is twice as often.")
+                .defineInRange("zombieLegInjuryRate", 1.0, 0.0, 20.0);
+        CRAWLER_CHANCE = b
+                .comment("Chance for a new zombie, husk, drowned or zombie villager to have no legs.")
+                .defineInRange("crawlingZombieChance", 0.08, 0.0, 1.0);
+        ZOMBIES_BREAK_IN = b
+                .comment("Two or more zombies break any door except iron ones, and they see and break through glass except tinted glass.")
+                .define("zombiesBreakIn", true);
         SPEC = b.build();
     }
 

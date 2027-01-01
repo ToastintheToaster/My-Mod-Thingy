@@ -21,6 +21,11 @@ public abstract class HumanoidArmorLayerMixin {
             target = "Lnet/minecraft/client/renderer/entity/layers/HumanoidArmorLayer;setPartVisibility(Lnet/minecraft/client/model/HumanoidModel;Lnet/minecraft/world/entity/EquipmentSlot;)V"))
     private void injuryAdaptation$hideMissing(PoseStack pose, MultiBufferSource buffers, LivingEntity entity,
             EquipmentSlot slot, int light, HumanoidModel<?> model, CallbackInfo ci) {
+        int legs = com.injuryadaptation.zombie.ZombieLegs.of(entity);
+        if (legs != 0 && (slot == EquipmentSlot.LEGS || slot == EquipmentSlot.FEET)) {
+            if ((legs & com.injuryadaptation.zombie.ZombieLegs.LOST_RIGHT) != 0) model.rightLeg.visible = false;
+            if ((legs & com.injuryadaptation.zombie.ZombieLegs.LOST_LEFT) != 0) model.leftLeg.visible = false;
+        }
         if (!(entity instanceof Player player)) return;
         if (slot == EquipmentSlot.CHEST) {
             if (Prosthetics.isMissing(player, Limb.RIGHT_ARM)) model.rightArm.visible = false;

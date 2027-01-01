@@ -54,8 +54,18 @@ public final class CommonEvents {
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             WorkingHand.load(player);
+            giveBandage(player);
             Network.sendHandToAll(player);
         }
+    }
+
+    /** Once for every player, and not again after dying. */
+    private static void giveBandage(ServerPlayer player) {
+        net.minecraft.nbt.CompoundTag kept = player.getPersistentData().getCompound(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG);
+        if (!Config.STARTER_BANDAGE.get() || kept.getBoolean("InjuryAdaptationBandage")) return;
+        kept.putBoolean("InjuryAdaptationBandage", true);
+        player.getPersistentData().put(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG, kept);
+        player.getInventory().placeItemBackInInventory(new net.minecraft.world.item.ItemStack(net.adinvas.prototype_pain.item.ModItems.Dressing.get()));
     }
 
     // The client rebuilds its player on respawn and dimension change, so it has to be told again.

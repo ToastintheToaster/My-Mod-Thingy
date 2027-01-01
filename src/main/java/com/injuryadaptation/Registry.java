@@ -51,6 +51,9 @@ public final class Registry {
     public static final RegistryObject<DefibrillatorItem> DEFIBRILLATOR = ITEMS.register("defibrillator",
             () -> new DefibrillatorItem(new Item.Properties().durability(DefibrillatorItem.CHARGES).setNoRepair()));
 
+    public static final RegistryObject<com.injuryadaptation.wounds.FacialReconstructorItem> FACIAL_RECONSTRUCTOR = ITEMS.register("facial_reconstructor",
+            () -> new com.injuryadaptation.wounds.FacialReconstructorItem(new Item.Properties().stacksTo(1)));
+
     public static final RegistryObject<com.injuryadaptation.fnp.ArmedPillagerEgg> ARMED_PILLAGER_EGG = ITEMS.register("armed_pillager_spawn_egg",
             () -> new com.injuryadaptation.fnp.ArmedPillagerEgg(new Item.Properties()));
 
@@ -79,6 +82,7 @@ public final class Registry {
             event.accept(NETHERITE);
             event.accept(ROPE);
             event.accept(DEFIBRILLATOR);
+            event.accept(FACIAL_RECONSTRUCTOR);
         }
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) com.injuryadaptation.fnp.ArmedPillagerEgg.all().forEach(event::accept);
     }

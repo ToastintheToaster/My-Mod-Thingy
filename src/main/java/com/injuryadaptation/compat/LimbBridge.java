@@ -1,6 +1,7 @@
 package com.injuryadaptation.compat;
 
 import com.injuryadaptation.prosthetic.Prosthetics;
+import com.injuryadaptation.zombie.ZombieLegs;
 import com.raiiiden.ragdollified.RagdollPart;
 import com.raiiiden.ragdollified.api.RagdollifiedServerApi;
 import java.util.Map;
@@ -35,6 +36,10 @@ final class LimbBridge {
 
     /** A fitted prosthetic keeps the limb. */
     private static int missingParts(LivingEntity entity) {
+        int legs = ZombieLegs.of(entity);
+        if (legs != 0) {
+            return ((legs & ZombieLegs.LOST_LEFT) != 0 ? RagdollPart.LEFT_LEG.bit() : 0) | ((legs & ZombieLegs.LOST_RIGHT) != 0 ? RagdollPart.RIGHT_LEG.bit() : 0);
+        }
         if (!(entity instanceof Player player)) return 0;
         int mask = 0;
         for (Map.Entry<Limb, RagdollPart> entry : PARTS.entrySet()) {
@@ -44,6 +49,12 @@ final class LimbBridge {
         }
         if (HEAD != null && Mauling.isBeheaded(player)) mask |= HEAD.bit();
         return mask;
+    }
+
+    static void dropLeg(LivingEntity zombie, boolean right) {
+        if (!RagdollifiedServerApi.supportsAmputation(zombie)) return;
+        RagdollifiedServerApi.spawnDetachedLimb(zombie, right ? RagdollPart.RIGHT_LEG : RagdollPart.LEFT_LEG,
+                new Vec3(zombie.getRandom().nextGaussian(), 1.5, zombie.getRandom().nextGaussian()), LIES_FOR_TICKS);
     }
 
     static void drop(Player player, Limb limb) {

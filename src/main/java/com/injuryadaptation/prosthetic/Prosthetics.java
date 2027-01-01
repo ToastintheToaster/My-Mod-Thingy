@@ -98,6 +98,60 @@ public final class Prosthetics {
         });
     }
 
+    private static final float REPAIRS = 20;
+    /** Share of the damage that reaches each kind. */
+    private static float wearOf(ProstheticTier tier) {
+        return switch (tier) {
+            case WOOD -> 1.5F;
+            case IRON -> 0.75F;
+            case NETHERITE -> 0.35F;
+        };
+    }
+
+    /** Server side: what would have hurt the muscle damages the prosthetic instead. True if there is one. */
+    public static boolean wear(Player wearer, Limb limb, float damage) {
+        Holder body = data(wearer).orElse(null);
+        ItemStack stack = body == null ? ItemStack.EMPTY : covering(body, limb);
+        if (!(stack.getItem() instanceof ProstheticItem item)) return false;
+        if (damage <= 0 || wearer.level().isClientSide || !com.injuryadaptation.Config.PROSTHETIC_WEAR.get()) return true;
+        float left = ProstheticItem.condition(stack) - damage * wearOf(item.tier());
+        ((PlayerHealthData) body).isReducedDirty = true;
+        if (left * item.tier().strength() / 100 > 0.5F) {
+            ProstheticItem.setCondition(stack, left);
+            return true;
+        }
+        // It comes off, and still works just about enough to be put back on.
+        ProstheticItem.setCondition(stack, 100 / item.tier().strength());
+        body.injuryAdaptation$prosthetics().remove(slotFor(body, limb));
+        net.minecraft.world.entity.item.ItemEntity dropped = new net.minecraft.world.entity.item.ItemEntity(wearer.level(), wearer.getX(), wearer.getY() + 0.7, wearer.getZ(), stack);
+        dropped.setDefaultPickUpDelay();
+        wearer.level().addFreshEntity(dropped);
+        wearer.level().playSound(null, wearer.blockPosition(), item.tier() == ProstheticTier.WOOD ? SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR : SoundEvents.ITEM_BREAK,
+                wearer.getSoundSource(), 0.8F, 1.1F);
+        wearer.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.injury_adaptation.prosthetic.broke", stack.getHoverName()), true);
+        return true;
+    }
+
+    /** One piece of what it is made of, or empty. */
+    public static ItemStack findMaterial(Player player, ItemStack prosthetic) {
+        if (!(prosthetic.getItem() instanceof ProstheticItem item)) return ItemStack.EMPTY;
+        Inventory inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) if (item.isRepairedWith(inventory.getItem(i))) return inventory.getItem(i);
+        return ItemStack.EMPTY;
+    }
+
+    /** Server side, after the cracks have been patched. */
+    public static void repair(net.minecraft.server.level.ServerPlayer player, Player wearer, @Nullable Limb limb, net.minecraft.world.InteractionHand hand) {
+        ItemStack stack = limb == null ? player.getItemInHand(hand) : covering(wearer, limb);
+        if (!(stack.getItem() instanceof ProstheticItem item) || ProstheticItem.condition(stack) >= ProstheticItem.WHOLE) return;
+        ItemStack material = findMaterial(player, stack);
+        if (material.isEmpty()) return;
+        if (!player.isCreative()) material.shrink(1);
+        ProstheticItem.setCondition(stack, item.tier() == ProstheticTier.NETHERITE ? 100 : ProstheticItem.condition(stack) + REPAIRS);
+        if (limb != null) wearer.getCapability(PlayerHealthProvider.PLAYER_HEALTH_DATA).ifPresent(health -> health.isReducedDirty = true);
+        player.level().playSound(null, wearer.blockPosition(), item.tier() == ProstheticTier.WOOD ? SoundEvents.WOOD_PLACE : SoundEvents.SMITHING_TABLE_USE, wearer.getSoundSource(), 0.8F, 1.1F);
+    }
+
     /** Hands back prosthetics whose limb regrew, or whose arm or leg was lost above them. */
     public static void returnLoose(Player wearer) {
         data(wearer).ifPresent(d -> {

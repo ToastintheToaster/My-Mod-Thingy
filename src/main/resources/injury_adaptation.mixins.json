@@ -10,6 +10,8 @@
     "PillagerMixin",
     "PlayerMixin",
     "ServerGamePacketListenerMixin",
+    "ZombieMixin",
+    "SensingMixin",
     "pain.BandageMixin",
     "pain.CPRPacketAccessor",
     "pain.CPRPacketMixin",
@@ -23,6 +25,7 @@
     "pain.IcePackItemMixin"
   ],
   "client": [
+    "LivingEntityRendererMixin",
     "GuiMixin",
     "SoundEngineMixin",
     "HumanoidModelMixin",

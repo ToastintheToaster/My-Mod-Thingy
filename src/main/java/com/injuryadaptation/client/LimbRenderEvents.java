@@ -53,6 +53,7 @@ public final class LimbRenderEvents {
     public static final class ModBus {
         @SubscribeEvent
         public static void onAddLayers(EntityRenderersEvent.AddLayers event) {
+            for (var type : net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES) addZombieLayer(event, type);
             for (String skin : event.getSkins()) {
                 LivingEntityRenderer<?, ?> found = event.getSkin(skin);
                 if (found instanceof PlayerRenderer renderer) {
@@ -71,6 +72,17 @@ public final class LimbRenderEvents {
         @SubscribeEvent
         public static void onParticles(net.minecraftforge.client.event.RegisterParticleProvidersEvent event) {
             event.registerSpriteSet(Registry.BLOOD_DROP.get(), BloodDrop.Provider::new);
+        }
+
+        /** Other mods' zombies too, as far as they are drawn with a humanoid model. */
+        @SuppressWarnings({"unchecked", "rawtypes"})
+        private static void addZombieLayer(EntityRenderersEvent.AddLayers event, net.minecraft.world.entity.EntityType type) {
+            try {
+                if (event.getRenderer(type) instanceof LivingEntityRenderer renderer && !(renderer instanceof PlayerRenderer)
+                        && renderer.getModel() instanceof net.minecraft.client.model.HumanoidModel) renderer.addLayer(new ZombieLook.Layer(renderer));
+            } catch (RuntimeException e) {
+                // Not a renderer for living things after all.
+            }
         }
 
         private ModBus() {}

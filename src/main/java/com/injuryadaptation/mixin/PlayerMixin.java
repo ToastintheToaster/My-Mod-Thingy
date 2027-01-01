@@ -1,5 +1,8 @@
 package com.injuryadaptation.mixin;
 
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import net.minecraft.world.entity.Pose;
+import com.injuryadaptation.Crawl;
 import com.injuryadaptation.WorkingHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
@@ -14,7 +17,28 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Player.class)
-public abstract class PlayerMixin implements WorkingHand.Holder {
+public abstract class PlayerMixin implements WorkingHand.Holder, Crawl.Holder {
+    @Unique
+    private boolean injuryAdaptation$crawls;
+
+    @Override
+    public boolean injuryAdaptation$crawls() {
+        return injuryAdaptation$crawls;
+    }
+
+    @Override
+    public void injuryAdaptation$setCrawls(boolean crawls) {
+        injuryAdaptation$crawls = crawls;
+    }
+
+    @Inject(method = "updatePlayerPose", at = @At("HEAD"), cancellable = true)
+    private void injuryAdaptation$crawl(CallbackInfo ci) {
+        Player self = (Player) (Object) this;
+        if (!injuryAdaptation$crawls || !Crawl.isPossible(self)) return;
+        self.setPose(Pose.SWIMMING);
+        ci.cancel();
+    }
+
     @Unique
     private boolean injuryAdaptation$switched;
 
