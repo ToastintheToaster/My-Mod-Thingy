@@ -510,7 +510,7 @@ public class DevTest {
     }
     static void deep() {
         run(() -> { mc.getWindow().setWindowed(960, 540); mc.options.renderDistance().set(5); mc.options.hideGui = false; });
-        if (System.getenv("PARCOOL") != null) parcool(); if (MODE.equals("all")) { cmd("gamemode creative"); cmd("tp @s 0.5 201 -10.5 0 0"); go(0, 201, -10, 3); pause(40); cmd("fill -14 199 -14 14 199 14 smooth_stone"); cmd("tp @s 0.5 200 0.5"); pause(40); pause(60); cmd("difficulty normal"); more(); lets(); thPack(); drift(); }
+        if (System.getenv("PARCOOL") != null) parcool(); if (MODE.equals("all")) { cmd("gamemode creative"); cmd("tp @s 0.5 201 -10.5 0 0"); go(0, 201, -10, 3); pause(40); cmd("fill -14 199 -14 14 199 14 smooth_stone"); cmd("tp @s 0.5 200 0.5"); pause(40); pause(60); cmd("difficulty normal"); hall(); run(() -> { for (String n : new String[] {"deeperslate:reacher", "minecraft:zombie"}) log("FAIL? enabled " + n + " " + com.raiiiden.ragdollified.config.RagdollifiedConfig.isRagdollEnabledFor(n, false) + " " + com.raiiiden.ragdollified.config.RagdollifiedConfig.isRagdollEnabledFor(n, false, "minecraft:overworld")); }); more(); moves(); }
     }
     static void loadLoad() {}
     static net.minecraft.world.entity.decoration.ArmorStand cam;
