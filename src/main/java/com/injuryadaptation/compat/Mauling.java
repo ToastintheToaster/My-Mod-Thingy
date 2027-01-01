@@ -26,7 +26,7 @@ public final class Mauling {
     /** In the answer of {@link #state}, after one bit for each limb that is still there. */
     private static final int OUT_COLD = 16;
     /** Compared to the worst bleeding that Prototype: Pain gives a single wound. */
-    private static final float GUSHING = 1.3F;
+    private static final float GUSHING = 3.6F;
     private static final Set<Player> BEHEADED = Collections.newSetFromMap(new WeakHashMap<>());
 
     private Mauling() {}
@@ -91,7 +91,7 @@ public final class Mauling {
         }
         boolean left = health.isLeftEyeBlind();
         boolean right = health.isRightEyeBlind();
-        wound(health, Limb.HEAD, 20, 14, stage == 4 ? GUSHING : 0.3F);
+        wound(health, Limb.HEAD, 20, 14, 0.3F);
         if (stage == 1) {
             if (random.nextBoolean()) health.setLimbDislocation(Limb.HEAD, Math.max(health.getLimbDislocated(Limb.HEAD), 70));
             else health.setLimbFracture(Limb.HEAD, Math.max(health.getLimbFracture(Limb.HEAD), 55));
@@ -102,7 +102,7 @@ public final class Mauling {
             player.level().playSound(null, player.blockPosition(), SoundEvents.SLIME_BLOCK_BREAK, player.getSoundSource(), 1, 1.4F);
         } else {
             health.setMouthRemoved(true);
-            health.setLimbBleedRate(Limb.HEAD, Math.max(health.getLimbBleedRate(Limb.HEAD), health.getMAX_BLEED_RATE() * GUSHING));
+            health.setLimbBleedRate(Limb.HEAD, Math.max(health.getLimbBleedRate(Limb.HEAD), health.getMAX_BLEED_RATE() * GUSHING * 0.7F));
             player.level().playSound(null, player.blockPosition(), ModSounds.AMPUTATION.get(), player.getSoundSource(), 1, 1.1F);
             crack(player);
         }

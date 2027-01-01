@@ -70,7 +70,10 @@ public final class Fear {
             return;
         }
         float nerve = nerve(health);
-        float target = Mth.clamp(dangers(player) * nerve * Config.FEAR.get().floatValue(), 0, 100);
+        Dangers dangers = dangers(player);
+        // Nothing but sleep helps against the worst ones.
+        float steeled = PainBridge.isUnconscious(player) ? nerve : Math.max(nerve, 0.85F);
+        float target = Mth.clamp((dangers.ordinary * nerve + dangers.terror * steeled) * Config.FEAR.get().floatValue(), 0, 100);
         float fear = of(health);
         // Nobody stays frightened while out cold.
         float falls = PainBridge.isUnconscious(player) ? 25 : FALLS + (1 - nerve) * 5;
@@ -84,8 +87,10 @@ public final class Fear {
         health.setAdrenaline(Math.max(health.getAdrenaline(), worst ? 30 : 22));
     }
 
+    private record Dangers(float ordinary, float terror) {}
+
     /** Only two things count: how many enemies are close, and how much damage they could do. */
-    private static float dangers(ServerPlayer player) {
+    private static Dangers dangers(ServerPlayer player) {
         float crowd = 0;
         float threat = 0;
         float worst = 0;
@@ -103,7 +108,7 @@ public final class Fear {
             crowd += (hunting ? EACH_HUNTER : EACH) * close;
             threat += Math.max(0, harm(near) - ORDINARY_HARM) * 2.2F * close;
         }
-        return Math.max(worst, 0) + Math.min(90, crowd) + Math.min(80, threat);
+        return new Dangers(Math.min(90, crowd) + Math.min(80, threat), worst);
     }
 
     private static boolean isEnemy(ServerPlayer player, LivingEntity entity) {

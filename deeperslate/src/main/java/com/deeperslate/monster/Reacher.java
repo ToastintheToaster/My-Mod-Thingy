@@ -593,6 +593,10 @@ public class Reacher extends Monster {
             nearest = distance;
             wall = hit.getLocation();
         }
+        if (wall != null) return true;
+        // Out in the open the ground has to do.
+        var ground = level().clip(new ClipContext(from, from.add(0, -3, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        if (ground.getType() == HitResult.Type.BLOCK) wall = ground.getLocation();
         return wall != null;
     }
 
@@ -603,8 +607,8 @@ public class Reacher extends Monster {
             takeLimb(Math.max(1, Anatomy.limbs(caught)));
             return;
         }
-        face(wall);
         Vec3 way = wall.subtract(centre()).multiply(1, 0, 1);
+        if (way.lengthSqr() > 0.3) face(wall);
         double distance = way.length();
         boolean windingUp = work() < 0.62F;
         if (distance > 0.1) setDeltaMovement(way.scale((windingUp ? distance < 3.6 ? -0.16 : 0.05 : distance > 1.5 ? 0.62 : 0.1) / distance).add(0, windingUp ? 0.03 : 0, 0));
@@ -620,7 +624,7 @@ public class Reacher extends Monster {
         level().broadcastEntityEvent(this, SLAMMED);
         playSound(SoundEvents.ANVIL_LAND, 0.35F, 0.5F);
         playSound(SoundEvents.DEEPSLATE_BREAK, 2, 0.6F);
-        BlockState rock = level().getBlockState(BlockPos.containing(wall.add(way.normalize().scale(0.1))));
+        BlockState rock = level().getBlockState(BlockPos.containing(wall.add(way.normalize().scale(0.1)).add(0, way.lengthSqr() < 0.3 ? -0.1 : 0, 0)));
         if (!rock.isAir()) ((ServerLevel) level()).sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, rock), wall.x, wall.y + 0.3, wall.z, 30, 0.3, 0.4, 0.3, 0.1);
         Boolean out = Anatomy.slam(caught, count);
         if (out == null) plainDamage(caught, 5);

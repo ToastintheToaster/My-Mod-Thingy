@@ -5,21 +5,27 @@ import com.deeperslate.Network;
 import com.deeperslate.monster.Legs;
 import com.deeperslate.monster.Reacher;
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderGuiEvent;
+import net.minecraftforge.client.event.RenderGuiOverlayEvent;
 import net.minecraftforge.client.event.RenderHandEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.client.event.RenderPlayerEvent;
+import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -30,6 +36,7 @@ import org.jetbrains.annotations.Nullable;
 @Mod.EventBusSubscriber(modid = Deeperslate.ID, value = Dist.CLIENT)
 public final class Held {
     private static final int FACES_FOR = 1100;
+    private static final Set<String> GUNS = Set.of("flintnpowder", "tacz", "pointblank", "cgm", "scguns", "vic");
     private static long heldSince;
     private static long lastFrame;
     private static float facing;
@@ -128,16 +135,24 @@ public final class Held {
         PoseStack pose = event.getPoseStack();
         var buffers = mc.renderBuffers().bufferSource();
         var dispatcher = mc.getEntityRenderDispatcher();
-        ItemStack helmet = player.getInventory().armor.get(3);
+        Inventory inventory = player.getInventory();
+        ItemStack helmet = inventory.armor.get(3);
+        ItemStack held = inventory.items.get(inventory.selected);
+        ItemStack other = inventory.offhand.get(0);
         drawingSelf = true;
-        player.getInventory().armor.set(3, ItemStack.EMPTY);
+        // These would fill the whole view.
+        inventory.armor.set(3, ItemStack.EMPTY);
+        inventory.items.set(inventory.selected, ItemStack.EMPTY);
+        inventory.offhand.set(0, ItemStack.EMPTY);
         dispatcher.setRenderShadow(false);
         try {
             dispatcher.render(player, at.x, at.y, at.z, player.yBodyRot, partial, pose, buffers, dispatcher.getPackedLightCoords(player, partial));
             buffers.endBatch();
         } finally {
             dispatcher.setRenderShadow(true);
-            player.getInventory().armor.set(3, helmet);
+            inventory.armor.set(3, helmet);
+            inventory.items.set(inventory.selected, held);
+            inventory.offhand.set(0, other);
             drawingSelf = false;
         }
     }
@@ -149,10 +164,20 @@ public final class Held {
         model.head.visible = model.hat.visible = false;
     }
 
-    /** Empty hands are seen on the body instead. */
+    /** The hands are seen on the body instead, unless there is something to shoot with in them. */
     @SubscribeEvent
     public static void onHand(RenderHandEvent event) {
-        if (holder() != null && event.getItemStack().isEmpty()) event.setCanceled(true);
+        if (holder() != null && !shoots(event.getItemStack())) event.setCanceled(true);
+    }
+
+    private static boolean shoots(ItemStack stack) {
+        return stack.getItem() instanceof ProjectileWeaponItem || GUNS.contains(BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace());
+    }
+
+    /** The game takes it for a horse and would show its health in place of the hunger bar. */
+    @SubscribeEvent
+    public static void onOverlay(RenderGuiOverlayEvent.Pre event) {
+        if (event.getOverlay() == VanillaGuiOverlay.MOUNT_HEALTH.type() && holder() != null) event.setCanceled(true);
     }
 
     /** Arms and legs of someone who is held. */
@@ -178,6 +203,13 @@ public final class Held {
             boolean arm = reacher.limb() < 2;
             boolean left = reacher.limb() % 2 == 0;
             ModelPart part = arm ? left ? model.leftArm : model.rightArm : left ? model.leftLeg : model.rightLeg;
+            if (!arm) {
+                // Out of the way, so that they see what happens to the leg
+                model.rightArm.xRot = -0.35F + 0.2F * Mth.sin(fast);
+                model.leftArm.xRot = -0.35F + 0.2F * Mth.sin(fast + 2.4F);
+                model.rightArm.zRot = 0.75F;
+                model.leftArm.zRot = -0.75F;
+            }
             float pull = reacher.pull();
             float shiver = (0.02F + 0.06F * pull) * Mth.sin(time * 2.7F);
             part.xRot = (arm ? -1.58F : -1.5F) - 0.12F * pull + shiver;

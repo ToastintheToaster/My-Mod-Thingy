@@ -71,8 +71,10 @@ public class ReacherRenderer extends EntityRenderer<Reacher> {
         root.addOrReplaceChild("neck", CubeListBuilder.create().texOffs(0, 38).addBox(-1.5F, -1.5F, 0, 3, 3, 16), PartPose.ZERO);
         PartDefinition head = root.addOrReplaceChild("head", CubeListBuilder.create().texOffs(16, 38).addBox(-3, -0.5F, -1, 6, 4, 6), PartPose.ZERO);
         // No eyes. The face opens to both sides.
-        head.addOrReplaceChild("left_jaw", CubeListBuilder.create().texOffs(40, 38).addBox(0, -3.5F, 0, 3, 5, 7), PartPose.offset(0, 0, 0));
-        head.addOrReplaceChild("right_jaw", CubeListBuilder.create().texOffs(40, 50).addBox(-3, -3.5F, 0, 3, 5, 7), PartPose.offset(0, 0, 0));
+        head.addOrReplaceChild("left_jaw", CubeListBuilder.create().texOffs(40, 38).addBox(0, -3.5F, 0, 3, 5, 7)
+                .texOffs(34, 0).addBox(-1, -3.2F, 1.5F, 1, 1, 1).texOffs(34, 0).addBox(-1.4F, -1.2F, 3.5F, 2, 1, 1).texOffs(34, 0).addBox(-1.4F, -3, 5.6F, 2, 1, 1).texOffs(34, 0).addBox(-1.2F, 0.2F, 5.8F, 2, 1, 1), PartPose.ZERO);
+        head.addOrReplaceChild("right_jaw", CubeListBuilder.create().texOffs(40, 50).addBox(-3, -3.5F, 0, 3, 5, 7)
+                .texOffs(34, 0).addBox(0, -0.4F, 1.5F, 1, 1, 1).texOffs(34, 0).addBox(-0.6F, -2.4F, 3.5F, 2, 1, 1).texOffs(34, 0).addBox(-0.6F, -1.6F, 5.6F, 2, 1, 1).texOffs(34, 0).addBox(-0.8F, -3.4F, 5.8F, 2, 1, 1), PartPose.ZERO);
         root.addOrReplaceChild("upper", CubeListBuilder.create().texOffs(0, 46).addBox(-1.25F, -1.25F, 0, 2.5F, 2.5F, 16), PartPose.ZERO);
         root.addOrReplaceChild("lower", CubeListBuilder.create().texOffs(20, 46).addBox(-0.8F, -0.8F, 0, 1.6F, 1.6F, 16)
                 .texOffs(0, 46).addBox(-1.4F, -1.4F, -1.2F, 2.8F, 2.8F, 2.4F), PartPose.ZERO);
