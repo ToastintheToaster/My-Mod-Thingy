@@ -25,9 +25,10 @@ new chunks get the full depth. Superflat worlds are not converted.
   three of Prototype: Pain's supplies. Without that mod they hold a few ordinary things.
 - **The Reacher:** rare, blind and fast. It climbs floors, walls and ceilings on six legs and hunts by sound: running carries 28 blocks,
   walking 14, sneaking 3. When it raises its arms it is about to grab; step back, hide behind something or hold up a shield. Once it has
-  you it pulls at a limb (out of its joint, then broken, then gone), chews on your face, or beats you against the rock and leaves you
-  somewhere to die. Wait long enough and it takes your head. Mash jump, hit it, or shoot it: one shot is often enough. Hard hits make
-  it stagger. The injuries need Injury Adaptation 0.15.0; without it they are plain damage. They live in all the deep caves, mostly the frozen ones.
+  you it pulls at a limb (out of its joint, then broken, then gone), chews on your face, beats you against the rock, hurls
+  you across the cave, or leaves you somewhere to die. From further away it rises, roars and charges: step aside (a wall behind you stops
+  it hard) or raise a shield, or it pins you down and mauls you. Wait long enough and it takes your head. Mash jump, hit it, or shoot it: one shot is often enough. Hard hits make
+  it stagger. The injuries need Injury Adaptation 0.16.0; without it they are plain damage. They live in all the deep caves, mostly the frozen ones.
 - **Ancient wood:** old timber frames in narrow tunnels. Ancient logs and planks work like any other wood.
 - **Traps:** jaw traps (use them repeatedly to pry them open, or to set them again), tripline charges (jump over the line, or cut it with
   shears) and swinging logs (they come down when someone walks underneath). All can be crafted.

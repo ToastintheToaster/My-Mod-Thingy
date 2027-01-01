@@ -76,7 +76,8 @@ Everything builds into a single file: `injury_adaptation-0.16.0.jar`.
 - **Your own sounds:** the note button in the health menu. MP3 or OGG, kept in `config/injury_adaptation/sounds`. Sounds for bleeding
   play along with all others. Minecraft's own music fades out meanwhile, and during strong pain (`Options` in the health menu).
 - **Ragdollified + Ragdollified Reactions (optional):** heavy hits (15 s cooldown), falls, explosions and passing out
-  make you go limp. Ragdolls lack missing limbs, and cut-off arms and legs drop to the ground.
+  make you go limp. Ragdolls lack missing limbs, and torn-off parts drop to the ground and bleed. Bodies stay where they
+  fell instead of being pushed along by players near them (**Bodies Stay Put** in the options).
 - **Resource packs on ragdolls:** with Entity Texture and Entity Model Features, dead and limp mobs keep the pack's model and its
   layers, such as the wounds of Torturable Healthbars.
 - **Deeperslate (optional, in `deeperslate/`):** its frozen layer cools the body.
