@@ -326,6 +326,9 @@ public class DevTest {
     static void newstuff() { vials(); crates(); falls(); bows(); eggs(); music(); pack(); }
 
     static String hurtLimbs() { StringBuilder b = new StringBuilder(); for (Limb l : Limb.values()) if (data().getLimbSkinHealth(l) < 99 || data().getLimbMuscleHealth(l) < 99 || data().getLimbFracture(l) > 0) b.append(String.format("%s skin %.0f muscle %.0f fracture %.0f; ", l, data().getLimbSkinHealth(l), data().getLimbMuscleHealth(l), data().getLimbFracture(l))); return b.toString(); }
+    static int inside, outside, lowest, heldTicks; static boolean wasHeld;
+    @SubscribeEvent public static void walls(TickEvent.ServerTickEvent e) { if (e.phase != TickEvent.Phase.END || mc.getSingleplayerServer() == null || mc.getSingleplayerServer().getPlayerList().getPlayers().isEmpty()) return; var p = sp(); boolean h = p.getVehicle() instanceof com.deeperslate.monster.Reacher; if (h) heldTicks++; if ((h || wasHeld) && !p.level().noCollision(p, p.getBoundingBox().deflate(.05))) { inside++; if (inside < 6) log("INSIDE " + p.position() + " held " + h); } if ((h || wasHeld) && (Math.abs(p.getX()) > 14 || Math.abs(p.getZ()) > 14.01)) outside++; wasHeld = h; }
+    static void grabs() { hall(); cmd("setblock 3 200 3 stone"); cmd("fill -6 200 -6 -4 203 -4 stone"); cmd("fill 5 200 -8 6 202 8 stone"); for (int k = 0; k < 6; k++) { int q = k; cmd("gamemode creative"); cmd("kill @e[type=!player,distance=..60]"); heal(); cmd("tp @s " + (q % 2 == 0 ? "11" : "-11") + " 200 " + (q * 4 - 10) + " 0 0"); cmd("gamemode survival"); summon(q % 2 == 0 ? 11 : -11, 200.4, q * 4 - 6, true); for (int j = 0; j < 16; j++) { pause(18); run(() -> mc.player.swing(InteractionHand.MAIN_HAND)); } sync(() -> log("GRABS " + q + " held " + heldTicks + " in wall " + inside + " outside " + outside + " at " + sp().position())); } cmd("gamemode creative"); cmd("kill @e[type=!player,distance=..60]"); heal(); }
     static void shocks() { cmd("clear @s"); cmd("gamemode survival"); heal(); cmd("give @s injury_adaptation:defibrillator"); pause(10); sync(() -> com.injuryadaptation.heart.Heart.setFibrillation(data(), 0.5F)); pause(20); hs("SHOCK before");
         sync(() -> { try { var m = com.injuryadaptation.heart.Shocks.class.getDeclaredMethod("shock", net.minecraft.server.level.ServerPlayer.class, net.minecraft.world.entity.player.Player.class, PlayerHealthData.class, ItemStack.class); m.setAccessible(true); m.invoke(null, sp(), sp(), data(), sp().getInventory().getItem(0)); } catch (Exception x) { log("FAIL " + x); } }); for (int k = 0; k < 4; k++) { pause(40); hs("SHOCK after " + (k + 1) * 2 + " s"); } heal(); }
     static boolean odd(Entity e) { return e instanceof com.deeperslate.monster.Reacher || e instanceof net.minecraft.world.entity.monster.Zombie || e instanceof net.minecraft.world.entity.monster.Stray; }
@@ -406,7 +409,7 @@ public class DevTest {
     }
     static void deep() {
         run(() -> { mc.getWindow().setWindowed(960, 540); mc.options.renderDistance().set(5); mc.options.hideGui = false; });
-        if (System.getenv("PARCOOL") != null) parcool(); if (MODE.equals("all")) { monster(); shocks(); }
+        if (System.getenv("PARCOOL") != null) parcool(); if (MODE.equals("all")) { monster(); grabs(); traps(); ruins(); circulation(); }
     }
     static void loadLoad() {}
     static net.minecraft.world.entity.decoration.ArmorStand cam;
