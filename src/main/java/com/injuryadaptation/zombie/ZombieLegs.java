@@ -120,7 +120,7 @@ public final class ZombieLegs {
         speed.removeModifier(SLOW);
         int lost = Integer.bitCount(legs & LOST_BOTH);
         int limps = Integer.bitCount(legs & (LIMPS_LEFT | LIMPS_RIGHT));
-        double less = lost == 2 ? 0.66 : lost == 1 ? 0.55 : limps == 2 ? 0.48 : limps == 1 ? 0.32 : 0;
+        double less = lost == 2 ? 0.5 : lost == 1 ? 0.42 : limps == 2 ? 0.36 : limps == 1 ? 0.25 : 0;
         if (less > 0) speed.addTransientModifier(new AttributeModifier(SLOW, "Injured legs", -less, AttributeModifier.Operation.MULTIPLY_TOTAL));
     }
 
