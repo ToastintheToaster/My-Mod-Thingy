@@ -21,7 +21,9 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
 
-/** What Deeperslate's Reacher does to the body it holds. That mod finds these methods by name, so they must keep their shape. */
+/**
+ * What Deeperslate's Reacher does to the body it holds. The injuries hurt as much as they always do; nothing here adds pain. That mod finds these methods by name, so they must keep their shape.
+ */
 public final class Mauling {
     private static final Limb[] LIMBS = {Limb.LEFT_ARM, Limb.RIGHT_ARM, Limb.LEFT_LEG, Limb.RIGHT_LEG};
     /** In the answer of {@link #state}, after one bit for each limb that is still there. */
@@ -104,7 +106,6 @@ public final class Mauling {
         wound(health, limb, first ? 22 : 30, first ? 26 : 34, first ? 0.15F : 0.45F);
         if (first) health.setLimbDislocation(limb, Math.max(health.getLimbDislocated(limb), 70));
         else health.setLimbFracture(limb, Math.max(health.getLimbFracture(limb), 80));
-        health.applyPain(limb, first ? 60 : 90);
         shock(player, health, first ? 80 : 95);
         crack(player);
         spray(player, first ? 6 : 16);
@@ -147,7 +148,6 @@ public final class Mauling {
             player.level().playSound(null, player.blockPosition(), ModSounds.AMPUTATION.get(), player.getSoundSource(), 1, 1.1F);
             crack(player);
         }
-        health.applyPain(Limb.HEAD, 70);
         shock(player, health, 95);
         spray(player, stage == 4 ? 30 : 12);
         return false;
@@ -163,7 +163,6 @@ public final class Mauling {
             if (health.isAmputated(limb)) continue;
             boolean vital = limb == Limb.HEAD || limb == Limb.CHEST;
             wound(health, limb, 12, vital ? 12 : 26, 0.12F);
-            health.applyPain(limb, 45);
             if (random.nextFloat() < (vital ? 0.3F : 0.55F)) health.setLimbFracture(limb, Math.max(health.getLimbFracture(limb), 65));
             else if (!vital && random.nextFloat() < 0.4F) health.setLimbDislocation(limb, Math.max(health.getLimbDislocated(limb), 60));
         }

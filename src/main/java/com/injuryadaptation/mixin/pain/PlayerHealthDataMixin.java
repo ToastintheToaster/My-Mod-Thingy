@@ -99,6 +99,9 @@ public abstract class PlayerHealthDataMixin implements Prosthetics.Holder, Wound
     @Unique
     private boolean injuryAdaptation$blasted;
 
+    @Unique
+    private boolean injuryAdaptation$carried;
+
     @Override
     public float injuryAdaptation$fibrillation() {
         return injuryAdaptation$fibrillation;
@@ -142,6 +145,7 @@ public abstract class PlayerHealthDataMixin implements Prosthetics.Holder, Wound
     // The last stand brings the heart back along with everything else.
     @Inject(method = "tickUpdate", at = @At("HEAD"))
     private void injuryAdaptation$lastStand(ServerPlayer player, CallbackInfo ci) {
+        injuryAdaptation$carried = player.isPassenger();
         injuryAdaptation$brain = brainHealth;
         if (lastStandAnim == 1 && !LastStand) injuryAdaptation$fibrillation = 0;
     }
@@ -271,6 +275,12 @@ public abstract class PlayerHealthDataMixin implements Prosthetics.Holder, Wound
     @Inject(method = {"applyMuscleDamage", "applyBleedDamage"}, at = @At("HEAD"), cancellable = true)
     private void injuryAdaptation$noDamage(Limb limb, float value, Player player, CallbackInfo ci) {
         if (injuryAdaptation$fitted(limb)) ci.cancel();
+    }
+
+    /** Movement keys and jumping count as walking on broken legs, but not for someone who rides or is held by something. */
+    @Inject(method = "onLegUse", at = @At("HEAD"), cancellable = true)
+    private void injuryAdaptation$offTheGround(CallbackInfo ci) {
+        if (injuryAdaptation$carried) ci.cancel();
     }
 
     @Inject(method = "setLimbShrapnell", at = @At("HEAD"), cancellable = true)
