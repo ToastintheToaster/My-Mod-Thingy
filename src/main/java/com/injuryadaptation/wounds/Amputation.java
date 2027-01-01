@@ -105,6 +105,11 @@ public final class Amputation {
     }
 
     private static void sever(Player target, PlayerHealthData health, Limb limb) {
+        tearOff(target, health, limb, 0.4F);
+    }
+
+    /** Takes a limb off. Bleeding is compared to the worst that Prototype: Pain gives a single wound. */
+    public static void tearOff(Player target, PlayerHealthData health, Limb limb, float bleeding) {
         health.dismember(limb);
         Ragdolls.dropLimb(target, limb);
         Wounds.clear(health, limb);
@@ -112,7 +117,7 @@ public final class Amputation {
             // An arm also touches its hand, which just went with it.
             if (Prosthetics.parent(stump) == limb) continue;
             health.setLimbSkinHealth(stump, Math.min(health.getLimbSkinHealth(stump), 60));
-            health.setLimbBleedRate(stump, Math.max(health.getLimbBleedRate(stump), health.getMAX_BLEED_RATE() * 0.4F));
+            health.setLimbBleedRate(stump, Math.max(health.getLimbBleedRate(stump), health.getMAX_BLEED_RATE() * bleeding));
             health.setLimbPain(stump, Math.max(health.getLimbPain(stump), 100));
         }
         health.setAdrenaline(Math.max(health.getAdrenaline(), 125));

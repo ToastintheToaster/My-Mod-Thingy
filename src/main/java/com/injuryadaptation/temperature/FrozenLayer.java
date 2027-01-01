@@ -12,9 +12,8 @@ import net.minecraftforge.fml.ModList;
 public final class FrozenLayer {
     private static final float COLD = 18.0F;
     private static final MethodHandle CHILL = find("chill");
-    /** Both only from Deeperslate 0.5.0 on. */
+    /** Only from Deeperslate 0.5.0 on. */
     private static final MethodHandle STORM = find("storm");
-    private static final MethodHandle DREAD = find("dread");
     /** Degrees a minute that the worst blizzard takes from an unprotected body. */
     private static final float STORM_COLD = 4.5F;
     private static final float COLDEST_BODY = 24.0F;
@@ -51,17 +50,9 @@ public final class FrozenLayer {
         }
     }
 
-    public static boolean isDeep(Player player) {
-        return ask(CHILL, player) > 0;
-    }
-
     /** How hard a blizzard blows on something, 0 to 1. Server side. */
     public static float storm(Entity entity) {
         return ask(STORM, entity);
-    }
-
-    public static float dread(Player player) {
-        return ask(DREAD, player);
     }
 
     /** Body temperature after another tick in the wind. Clothes slow it down, a fire nearby stops it. */

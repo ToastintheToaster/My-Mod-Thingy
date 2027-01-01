@@ -21,8 +21,8 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Bad reception on the hotbar: the frame around a held item turns red and noisy with the hand that holds it, and
- * everything drowns in static as consciousness fades.
+ * Bad reception on the hotbar: the frame around a held item turns red and noisy with the hand that holds it, and a thin
+ * veil of static lies over everything at the bottom of the screen as consciousness fades. It never hides what is below.
  */
 @Mod.EventBusSubscriber(modid = InjuryAdaptation.MOD_ID, value = Dist.CLIENT)
 public final class HotbarStatic {
@@ -40,6 +40,12 @@ public final class HotbarStatic {
     static {
         for (int i = 0; i < LEVELS; i++) NOISE[i] = new ResourceLocation(InjuryAdaptation.MOD_ID, "textures/gui/noise_" + i + ".png");
     }
+
+    /** How see-through it is, at its worst. */
+    private static final float VEIL = 0.34F;
+    private static final float FRAME = 0.3F;
+    /** Even then, most of the picture stays. */
+    private static final float MOST = 0.6F;
 
     private static int scramble;
 
@@ -111,33 +117,41 @@ public final class HotbarStatic {
         graphics.pose().pushPose();
         graphics.pose().translate(0, 0, ABOVE_ITEMS);
         RenderSystem.disableDepthTest();
-        noise(graphics, middle - 91, bottom - 22, 182, 22, fading, 37, light, light, light, 1);
-        if (!player.getInventory().offhand.get(0).isEmpty()) noise(graphics, offhandLeft(middle), bottom - 22, 22, 22, fading, 41, light, light, light, 1);
+        float amount = fading * MOST;
+        float veil = VEIL * (0.35F + 0.65F * fading);
+        noise(graphics, middle - 91, bottom - 22, 182, 22, amount, 37, light, light, light, veil);
+        if (!player.getInventory().offhand.get(0).isEmpty()) noise(graphics, offhandLeft(middle), bottom - 22, 22, 22, amount, 41, light, light, light, veil);
+        if (mc.gameMode != null && mc.gameMode.canHurtPlayer()) {
+            // Experience, then oxygen and pain on the left and hunger on the right.
+            if (mc.gameMode.hasExperience()) noise(graphics, middle - 91, bottom - 29, 182, 5, amount, 43, light, light, light, veil);
+            noise(graphics, middle - 91, bottom - 40, 81, 10, amount, 47, light, light, light, veil);
+            noise(graphics, middle + 10, bottom - 40, 81, 10, amount, 53, light, light, light, veil);
+        }
         RenderSystem.enableDepthTest();
         graphics.pose().popPose();
     }
 
     private static void frame(GuiGraphics graphics, int x, int y, int width, int height, float damage, int salt) {
         if (damage < 0.04F) return;
-        int tint = (int) (60 + 175 * damage) << 24 | 0xC01010;
+        int tint = (int) (20 + 62 * damage) << 24 | 0xC01010;
         int[][] sides = {{x, y, width, THICK}, {x, y + height - THICK, width, THICK},
                 {x, y + THICK, THICK, height - 2 * THICK}, {x + width - THICK, y + THICK, THICK, height - 2 * THICK}};
         for (int i = 0; i < sides.length; i++) {
             int[] side = sides[i];
             graphics.fill(side[0], side[1], side[0] + side[2], side[1] + side[3], tint);
-            noise(graphics, side[0], side[1], side[2], side[3], damage, salt + i, 1, 0.2F, 0.16F, 1);
+            noise(graphics, side[0], side[1], side[2], side[3], damage * MOST, salt + i, 1, 0.2F, 0.16F, FRAME);
             // Dark specks, so that it reads as static and not only as red.
-            noise(graphics, side[0], side[1], side[2], side[3], damage * 0.55F, salt + i + 90, 0.12F, 0, 0, 1);
+            noise(graphics, side[0], side[1], side[2], side[3], damage * 0.35F, salt + i + 90, 0.12F, 0, 0, FRAME);
         }
         // Badly hurt hands also lose the picture inside the frame a little.
-        if (damage > 0.5F) noise(graphics, x + THICK, y + THICK, width - 2 * THICK, height - 2 * THICK, (damage - 0.5F) * 0.5F, salt + 7, 0.9F, 0.15F, 0.1F, 0.8F);
+        if (damage > 0.5F) noise(graphics, x + THICK, y + THICK, width - 2 * THICK, height - 2 * THICK, (damage - 0.5F) * 0.4F, salt + 7, 0.9F, 0.15F, 0.1F, FRAME * 0.7F);
     }
 
     /** Covers about as much of the area as the amount says, somewhere else in the noise every few moments. */
     private static void noise(GuiGraphics graphics, int x, int y, int width, int height, float amount, int salt,
             float red, float green, float blue, float alpha) {
         int level = Mth.clamp(Mth.ceil(amount * LEVELS) - 1, 0, LEVELS - 1);
-        long frame = Util.getMillis() / (long) Mth.lerp(amount, 150, 45);
+        long frame = Util.getMillis() / (long) Mth.lerp(amount, 170, 80);
         int u = Math.abs(Mth.murmurHash3Mixer((int) (frame * 31 + salt)) % SIZE);
         int v = Math.abs(Mth.murmurHash3Mixer((int) (frame * 31 + salt + 7)) % SIZE);
         RenderSystem.enableBlend();

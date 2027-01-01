@@ -49,7 +49,6 @@ public final class Adrenaline {
         if (source.getEntity() != null || surprise) state.lastFight = player.tickCount;
         Wounds.health(player).ifPresent(health -> {
             if (surprise) rush(health, 55 + amount * 4);
-            Fear.startle(health, Math.min(25, amount * (surprise ? 3 : 1.5F)));
         });
     }
 
@@ -79,7 +78,6 @@ public final class Adrenaline {
                 } else {
                     rush(health, 100 - (float) distance * 2);
                 }
-                Fear.startle(health, 40 * (float) (1 - distance / FELT_WITHIN));
             });
         }
     }
