@@ -48,7 +48,7 @@ jobs:
             export DEV_MODE=$1; cp $2 run/mods/ragdollified.jar; cp $3 run/mods/zarith.jar; rm -rf run/testdone run/testlog.txt run/saves
             (cd run && timeout 700 $HMC_JAVA -Dhmc.xvfb.check=true -jar ../headlessmc.jar launch --offline forge 1.20.1 > ../out/client-$1.txt 2>&1; echo "exit $?" >> ../out/client-$1.txt) &
             for i in $(seq 1 138); do sleep 5; if [ -f run/testdone ] || grep -qE "^exit|Game crashed" out/client-$1.txt; then break; fi; done
-            sleep 8; pkill -f forge || true; sleep 4; cp run/testlog.txt out/none/$1.txt || true; cp run/logs/latest.log out/latest-$1.log || true; mkdir -p out/config-$1; cp run/config/ragdollified* out/config-$1/ || true
+            sleep 8; pkill -9 java || true; sleep 4; cp run/testlog.txt out/none/$1.txt || true; cp run/logs/latest.log out/latest-$1.log || true; mkdir -p out/config-$1; cp run/config/ragdollified* out/config-$1/ || true
           }
           game touchOld old-r.jar old-z.jar
           rm -f run/config/ragdollified*
