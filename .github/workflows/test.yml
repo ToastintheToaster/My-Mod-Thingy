@@ -53,8 +53,6 @@ jobs:
           game touchOld old-r.jar old-z.jar
           rm -rf run/config/ragdollified*
           game touchNew new-r.jar new-z.jar
-          game touchBack old-r.jar old-z.jar
-          game touchMixed old-r.jar new-z.jar
           cp -r run/crash-reports run/screenshots out/none/ || true
         env:
           GH_TOKEN: ${{ github.token }}

@@ -482,6 +482,21 @@ public class DevTest {
         }
         run(() -> com.injuryadaptation.client.sound.SoundConfig.STILL_BODIES.set(true));
     }
+    static void still(boolean on) { run(() -> com.injuryadaptation.client.sound.SoundConfig.STILL_BODIES.set(on)); }
+    static void sword(String who, double x, double z, int n) { for (int i = 0; i < n; i++) cmd("summon " + who + " " + (x + i * .4) + " 201 " + z + " {Silent:1b,Health:4f}"); }
+    static void rough() {
+        run(() -> { for (var m : net.minecraftforge.fml.ModList.get().getMods()) if (m.getModId().matches("ragdoll.*|zarith|injury_adaptation")) log("MOD " + m.getModId() + " " + m.getVersion()); for (Class<?> c : new Class<?>[] {com.raiiiden.ragdollified.client.ClientRagdoll.class}) for (var m : c.getDeclaredMethods()) if (m.getName().contains("injuryAdaptation")) log("HOOK " + m.getName()); });
+        cmd("gamemode creative"); go(0, 201, 0, 3); cmd("gamerule doMobLoot false"); cmd("difficulty normal"); cmd("time set 18000"); cmd("clear @s");
+        for (boolean on : new boolean[] {false, true}) { String s = on ? "LIMITER ON" : "limiter off"; still(on); cmd("kill @e[type=!player,distance=..60]"); cmd("fill -14 195 -14 14 212 14 air"); cmd("fill -14 195 -14 14 199 14 deeperslate:deeperslate"); cmd("gamemode creative"); cmd("tp @s 0.5 203 -9 0 30"); run(() -> mc.player.getAbilities().flying = true);
+            sync(() -> { var r = net.minecraft.util.RandomSource.create(5); var l = sp().level(); BlockState[] kinds = {Blocks.COBBLED_DEEPSLATE_SLAB.defaultBlockState(), Blocks.COBBLED_DEEPSLATE_STAIRS.defaultBlockState(), Blocks.COBBLED_DEEPSLATE_WALL.defaultBlockState(), Blocks.POINTED_DRIPSTONE.defaultBlockState(), DS("deeperslate").defaultBlockState(), DS("deeperslate_spike").defaultBlockState(), Blocks.SNOW.defaultBlockState()}; for (int x = -6; x <= 6; x++) for (int z = -5; z <= 9; z++) if (r.nextInt(3) != 0) l.setBlock(new BlockPos(x, 200, z), kinds[r.nextInt(kinds.length)], 3); else if (r.nextInt(4) == 0) l.setBlock(new BlockPos(x, 199, z), Blocks.AIR.defaultBlockState(), 3); });
+            clearBodies(); pause(10); for (int i = 0; i < 9; i++) cmd("summon " + (new String[] {"zombie", "skeleton", "cow", "pig", "creeper", "spider", "villager", "stray", "husk"})[i] + " " + (-4 + i % 3 * 4) + " 201.5 " + (-3 + i / 3 * 4) + " {Silent:1b,Health:4f}"); pause(20);
+            window(s + " rough ground, hit dead", () -> sync(() -> { for (var e : sp().serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp().getBoundingBox().inflate(40))) { e.setDeltaMovement(.3, .2, .3); e.invulnerableTime = 0; e.hurt(sp().damageSources().playerAttack(sp()), 30); } }), 30); window(s + " rough ground, 1.5 to 4 s", () -> {}, 50); window(s + " rough ground, 4 to 9 s", () -> {}, 100); window(s + " rough ground, 9 to 15 s", () -> {}, 120); shot(MODE + on + "_rough");
+            clearBodies(); window(s + " pile of 14", () -> { for (int i = 0; i < 14; i++) cmd("summon zombie 0.5 " + (201 + i * .2) + " 1.5 {Silent:1b,Health:4f,NoAI:1b}"); pause(5); cmd("kill @e[type=zombie]"); }, 50); window(s + " pile, 3 to 8 s", () -> {}, 100); window(s + " pile, 8 to 13 s", () -> {}, 100); shot(MODE + on + "_pile");
+            clearBodies(); cmd("fill -14 200 -14 14 206 14 air"); cmd("fill -14 199 -14 14 199 14 smooth_stone"); cmd("tp @s 0.5 200 -4 0 50"); run(() -> mc.player.getAbilities().flying = false); cmd("summon zombie 0.5 200 -2.2 {NoAI:1b}"); pause(10); cmd("kill @e[type=zombie]"); pause(90); cmd("gamemode survival"); for (int h = 0; h < 4; h++) { int q = h; window(s + " punch " + h, () -> run(() -> { double best = 99; net.minecraft.world.phys.Vec3 at = null; for (var r : com.raiiiden.ragdollified.client.ClientRagdollManager.getAll()) { var t = r.getTorsoPosition(); var v = new net.minecraft.world.phys.Vec3(t.x, t.y, t.z); if (v.distanceTo(mc.player.getEyePosition()) < best) { best = v.distanceTo(mc.player.getEyePosition()); at = v; } } if (at == null) return; var d = at.subtract(mc.player.getEyePosition()); mc.player.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z))); mc.player.setXRot((float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance()))); mc.hitResult = null; log("PUNCH at " + best); net.minecraftforge.client.ForgeHooksClient.onMouseButtonPre(0, 1, 0); }), 30); } cmd("gamemode creative");
+            clearBodies(); cmd("gamemode survival"); heal(); cmd("tp @s 0.5 200 -8"); starts = 0; for (int k = 0; k < 40; k++) { int q = k; sync(() -> data().setContiousness(q % 2 == 0 ? 6 : 13)); pause(6); run(() -> { boolean l = limp(); if (l && !wasLimp) starts++; wasLimp = l; }); } run(() -> log("EDGE " + s + " went limp " + starts + " times in 14 s")); heal(); pause(60); cmd("gamemode creative"); }
+        still(true);
+    }
+    static int starts; static boolean wasLimp;
     static boolean tracking; static final Map<Integer, double[]> TRACK = new TreeMap<>(); static final Map<Integer, net.minecraft.world.phys.Vec3[]> LASTAT = new HashMap<>();
     @SubscribeEvent public static void track(TickEvent.ClientTickEvent e) { if (e.phase != TickEvent.Phase.END || !tracking || mc.level == null) return; try { for (var r : com.raiiiden.ragdollified.client.ClientRagdollManager.getAll()) { var parts = com.raiiiden.ragdollified.RagdollPart.values(); var last = LASTAT.computeIfAbsent(r.getOriginalEntityId(), k -> new net.minecraft.world.phys.Vec3[parts.length]); double[] t = TRACK.computeIfAbsent(r.getOriginalEntityId(), k -> new double[6]); for (int i = 0; i < parts.length; i++) { var x = r.getTransform(parts[i]); if (x == null) continue; var at = new net.minecraft.world.phys.Vec3(x.position.x, x.position.y, x.position.z); if (last[i] != null) { double d = at.distanceTo(last[i]); t[1] = Math.max(t[1], d * 20); if (d * 20 > 3) t[2]++; if (d * 20 > 0.05 && i == 0) t[3]++; if (i == 0) t[4] += d; } last[i] = at; if (i == 0) t[5] = Math.max(t[5], at.y); } } } catch (Throwable x) { log("TRACK " + x); tracking = false; } }
     static void trackFrom(String n) { run(() -> { TRACK.clear(); LASTAT.clear(); tracking = true; }); }
@@ -544,7 +559,7 @@ public class DevTest {
     }
     static void deep() {
         run(() -> { mc.getWindow().setWindowed(960, 540); mc.options.renderDistance().set(5); mc.options.hideGui = false; });
-        if (System.getenv("PARCOOL") != null) parcool(); if (MODE.equals("all")) { cmd("gamemode creative"); cmd("tp @s 0.5 201 -10.5 0 0"); go(0, 201, -10, 3); pause(40); cmd("fill -14 199 -14 14 199 14 smooth_stone"); cmd("tp @s 0.5 200 0.5"); pause(40); pause(60); cmd("difficulty normal"); touching(); }
+        if (System.getenv("PARCOOL") != null) parcool(); if (MODE.equals("all")) { cmd("gamemode creative"); cmd("tp @s 0.5 201 -10.5 0 0"); go(0, 201, -10, 3); pause(40); cmd("fill -14 199 -14 14 199 14 smooth_stone"); cmd("tp @s 0.5 200 0.5"); pause(40); pause(60); cmd("difficulty normal"); rough(); }
     }
     static void loadLoad() {}
     static net.minecraft.world.entity.decoration.ArmorStand cam;
@@ -564,7 +579,7 @@ public class DevTest {
     static void plan() {
         run(() -> { mc.options.pauseOnLostFocus = false; mc.options.renderDistance().set(5); mc.options.tutorialStep = net.minecraft.client.tutorial.TutorialSteps.NONE; mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE); });
         cmd("gamerule doDaylightCycle false"); cmd("gamerule doMobSpawning false"); cmd("gamerule randomTickSpeed 0"); cmd("time set 6000"); pause(60);
-        if (MODE.startsWith("touch")) touch(); else if (DEEP) deep(); else flat();
+        if (MODE.startsWith("touch")) rough(); else if (DEEP) deep(); else flat();
         run(() -> { log("DONE"); try { Files.writeString(Path.of("testdone"), "x"); } catch (Exception e) {} mc.stop(); });
     }
 
