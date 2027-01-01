@@ -23,6 +23,15 @@ new chunks get the full depth. Superflat worlds are not converted.
 - **Dangerous ground:** about a sixth of the bottom layer has most of the gas and thin ice.
 - **Supply crates:** in low, narrow passages. Four critical hits with an axe (jump and strike on the way down) break one, for one to
   three of Prototype: Pain's supplies. Without that mod they hold a few ordinary things.
+- **The Reacher:** rare, blind and fast. It climbs floors, walls and ceilings on six legs and hunts by sound: running carries 28 blocks, walking
+  14, sneaking 3. When it raises its arms it is about to grab; step back, hide behind something or hold up a shield. Held, keep pressing jump, or hit it.
+- **The Hush:** sounds die, then torches and fires go out (lanterns don't). A line above the hotbar shows your own noise. When it is full, a
+  Reacher comes. After one and a half minutes at most the lights return.
+- **Traps:** jaw traps (use them repeatedly to pry them open, or to set them again), tripline charges (jump over the line, or cut it with
+  shears) and swinging logs (they come down when someone walks underneath). All can be crafted.
+- **Ruins:** field hospital, mine camp, outpost, ice shaft, Reacher's lair and vault, always next to a cave. About one in every 7 by 7 chunks.
+  `/locate structure deeperslate:vault` and so on.
+- **Commands** for trying things out: `/deeperslate hush`, `blizzard`, `cave_in`, `calm` (ends the Hush).
 - **Structures:** dark oak mineshafts, monster rooms, geodes and fossils also generate in the bottom layer. Minecraft's own
   mineshafts and strongholds can lie at any depth.
 
@@ -33,6 +42,7 @@ New blocks and structures only appear in newly generated chunks.
 - `caveIns`, `unstableAreaCaveInMinutes` (40), `unstableAreaExplosionChance` (0.05), `fallingRockDamage`
 - `blizzardMinutes` (25)
 - `gasAndThinIce` (1.0, 0 for none, new chunks only)
+- `hushMinutes` (35), `reacherSpawnWeight` (7), 0 for never
 - `supplyCrates` (1.0, 0 for none, new chunks only)
 - `screenShake` (client config)
 

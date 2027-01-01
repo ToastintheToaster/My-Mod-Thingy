@@ -2,6 +2,7 @@ package com.injuryadaptation;
 
 import com.injuryadaptation.burnt.BurntSmoke;
 import com.injuryadaptation.compat.CaveGas;
+import com.injuryadaptation.compat.JawTraps;
 import com.injuryadaptation.compat.Ragdolls;
 import com.injuryadaptation.body.Bodies;
 import com.injuryadaptation.heart.Shocks;
@@ -162,6 +163,10 @@ public final class CommonEvents {
     /** Smoke already takes the player's oxygen, so BURNT's own choking damage would count it twice. */
     @SubscribeEvent
     public static void onAttack(LivingAttackEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && JawTraps.bite(player, event.getSource(), event.getAmount())) {
+            event.setCanceled(true);
+            return;
+        }
         if (event.getEntity() instanceof ServerPlayer && event.getSource().is(BurntSmoke.SMOKE_DAMAGE)
                 && Config.SMOKE_BLOCKS_BREATHING.get()) {
             event.setCanceled(true);

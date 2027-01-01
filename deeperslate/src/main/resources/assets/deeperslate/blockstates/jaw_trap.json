@@ -1,0 +1,22 @@
+{
+ "variants": {
+  "jaws=open,snowy=false": {
+   "model": "deeperslate:block/jaw_trap"
+  },
+  "jaws=open,snowy=true": {
+   "model": "deeperslate:block/jaw_trap_snowy"
+  },
+  "jaws=biting,snowy=false": {
+   "model": "deeperslate:block/jaw_trap_shut"
+  },
+  "jaws=biting,snowy=true": {
+   "model": "deeperslate:block/jaw_trap_shut_snowy"
+  },
+  "jaws=shut,snowy=false": {
+   "model": "deeperslate:block/jaw_trap_shut"
+  },
+  "jaws=shut,snowy=true": {
+   "model": "deeperslate:block/jaw_trap_shut_snowy"
+  }
+ }
+}

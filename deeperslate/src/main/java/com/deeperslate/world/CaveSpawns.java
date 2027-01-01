@@ -1,5 +1,6 @@
 package com.deeperslate.world;
 
+import com.deeperslate.Config;
 import com.deeperslate.Deeperslate;
 import java.util.ArrayList;
 import java.util.List;
@@ -43,6 +44,7 @@ public final class CaveSpawns {
                     new SpawnerData(EntityType.ZOMBIE_VILLAGER, 5, 1, 1),
                     new SpawnerData(EntityType.CREEPER, 45, 1, 3),
                     new SpawnerData(EntityType.ENDERMAN, 10, 1, 2)));
+            if (Config.REACHERS.get() > 0) cold.add(new SpawnerData(Deeperslate.REACHER.get(), Config.REACHERS.get(), 1, 1));
             addCultists(cold, 1);
         }
         return cold;

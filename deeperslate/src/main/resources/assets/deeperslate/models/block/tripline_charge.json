@@ -1,0 +1,131 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "side": "deeperslate:block/tripline_side",
+  "top": "deeperslate:block/tripline_top",
+  "particle": "deeperslate:block/tripline_side",
+  "i": "deeperslate:block/old_iron"
+ },
+ "elements": [
+  {
+   "from": [
+    4.5,
+    0,
+    9
+   ],
+   "to": [
+    11.5,
+    8,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#side",
+     "uv": [
+      2,
+      0,
+      14,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#side",
+     "uv": [
+      2,
+      0,
+      14,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#side",
+     "uv": [
+      2,
+      0,
+      14,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#side",
+     "uv": [
+      2,
+      0,
+      14,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#top"
+    },
+    "down": {
+     "texture": "#top"
+    }
+   }
+  },
+  {
+   "from": [
+    7.3,
+    3.8,
+    7.5
+   ],
+   "to": [
+    8.7,
+    5.2,
+    9.2
+   ],
+   "faces": {
+    "north": {
+     "texture": "#i"
+    },
+    "south": {
+     "texture": "#i"
+    },
+    "east": {
+     "texture": "#i"
+    },
+    "west": {
+     "texture": "#i"
+    },
+    "up": {
+     "texture": "#i"
+    },
+    "down": {
+     "texture": "#i"
+    }
+   }
+  },
+  {
+   "from": [
+    7.6,
+    8,
+    12
+   ],
+   "to": [
+    8.4,
+    9.6,
+    12.8
+   ],
+   "faces": {
+    "north": {
+     "texture": "#i"
+    },
+    "south": {
+     "texture": "#i"
+    },
+    "east": {
+     "texture": "#i"
+    },
+    "west": {
+     "texture": "#i"
+    },
+    "up": {
+     "texture": "#i"
+    },
+    "down": {
+     "texture": "#i"
+    }
+   }
+  }
+ ]
+}

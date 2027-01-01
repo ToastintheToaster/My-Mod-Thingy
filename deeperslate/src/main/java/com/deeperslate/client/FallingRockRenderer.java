@@ -42,6 +42,14 @@ public class FallingRockRenderer extends EntityRenderer<FallingRock> {
         @SubscribeEvent
         static void onRegister(EntityRenderersEvent.RegisterRenderers event) {
             event.registerEntityRenderer(Deeperslate.FALLING_ROCK.get(), FallingRockRenderer::new);
+            event.registerEntityRenderer(Deeperslate.REACHER.get(), ReacherRenderer::new);
+            event.registerBlockEntityRenderer(Deeperslate.TRIPLINE_ENTITY.get(), context -> new TriplineRenderer());
+            event.registerBlockEntityRenderer(Deeperslate.SWINGING_LOG_ENTITY.get(), context -> new SwingingLogRenderer());
+        }
+
+        @SubscribeEvent
+        static void onLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+            event.registerLayerDefinition(ReacherRenderer.LAYER, ReacherRenderer::model);
         }
     }
 }

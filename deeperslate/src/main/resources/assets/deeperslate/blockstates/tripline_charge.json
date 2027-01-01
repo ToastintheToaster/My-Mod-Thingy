@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "deeperslate:block/tripline_charge"
+  },
+  "facing=east": {
+   "model": "deeperslate:block/tripline_charge",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "deeperslate:block/tripline_charge",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "deeperslate:block/tripline_charge",
+   "y": 270
+  }
+ }
+}
