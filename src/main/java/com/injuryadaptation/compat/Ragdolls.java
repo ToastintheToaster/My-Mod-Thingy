@@ -35,6 +35,7 @@ public final class Ragdolls {
         Vec3 launch = Vec3.ZERO;
         int lastLimp = Integer.MIN_VALUE / 2;
         Vec3 lastPosition;
+        boolean out;
     }
 
     private static final Map<Player, State> STATES = new WeakHashMap<>();
@@ -161,15 +162,18 @@ public final class Ragdolls {
             state = new State();
             STATES.put(player, state);
         }
+        // Hovering at the edge of consciousness would throw them down again every second.
+        state.out = unconscious || state.out && player.isAlive() && !player.isCreative() && PainBridge.isDrowsy(player);
         boolean limp = ReactionsBridge.isRagdolled(player);
         if (limp) state.lastLimp = player.tickCount;
         tumble(player, state);
         // Conscious and pressed the get-up key: let them.
         if (state.ours && !limp && !unconscious) {
+            state.out = false;
             state.ours = false;
             state.limpUntil = 0;
         }
-        boolean wanted = player.isAlive() && !player.isSpectator() && !player.isPassenger() && (unconscious || player.tickCount < state.limpUntil);
+        boolean wanted = player.isAlive() && !player.isSpectator() && !player.isPassenger() && (state.out || player.tickCount < state.limpUntil);
         if (wanted && !limp && player.tickCount >= state.nextTry && !player.isSleeping()) {
             ReactionsBridge.start(player, state.launch);
             state.launch = Vec3.ZERO;
