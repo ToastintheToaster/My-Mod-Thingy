@@ -22,9 +22,9 @@ public final class JawTraps {
             boolean left = player.getRandom().nextBoolean();
             Limb limb = player.getRandom().nextInt(3) == 0 ? left ? Limb.LEFT_FOOT : Limb.RIGHT_FOOT : left ? Limb.LEFT_LEG : Limb.RIGHT_LEG;
             if (health.isAmputated(limb) || !Prosthetics.covering((Prosthetics.Holder) health, limb).isEmpty()) return true;
-            health.applySkinDamage(limb, damage * 6);
-            health.applyMuscleDamage(limb, damage * 3.5F, player);
-            health.applyBleedDamage(limb, damage * 2, player);
+            health.applySkinDamage(limb, damage * 1.2F);
+            health.applyMuscleDamage(limb, damage * 0.9F, player);
+            health.applyBleedDamage(limb, damage, player);
             health.applyPain(limb, 45);
             if (player.getRandom().nextFloat() < BREAKS) health.setLimbFracture(limb, Math.max(health.getLimbFracture(limb), 55));
             health.isReducedDirty = true;
