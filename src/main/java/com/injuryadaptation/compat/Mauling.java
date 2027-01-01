@@ -81,7 +81,8 @@ public final class Mauling {
                 return;
             }
             health.setAdrenaline(0);
-            health.setContiousness(Math.min(health.getContiousness(), 4));
+            // Well below 4: each time it rises past that, Prototype: Pain closes every screen, even the chat.
+            health.setContiousness(Math.min(health.getContiousness(), 2));
         });
     }
 

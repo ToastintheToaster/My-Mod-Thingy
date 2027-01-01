@@ -84,7 +84,7 @@ public class Reacher extends Monster {
     private static final int SMASH_TICKS = 24;
     private static final int CARRY_TICKS = 320;
     private static final int THROW_TICKS = 34;
-    private static final double THROWN_AT = 1.45;
+    private static final double THROWN_AT = 1.1;
     private static final int MAUL_TICKS = 24;
     private static final int MAULS = 7;
     /** It rises and roars first. That is the moment to step aside or to raise a shield. */

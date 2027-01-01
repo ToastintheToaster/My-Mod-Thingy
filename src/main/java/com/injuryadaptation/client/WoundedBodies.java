@@ -63,8 +63,14 @@ public final class WoundedBodies {
         }
     }
 
+    /** Every tick, since nobody may be looking at the body before its owner is back on their feet. */
     @Nullable
-    static Look lookOf(ClientRagdoll ragdoll) {
+    static Look watch(ClientRagdoll ragdoll) {
+        var level = Minecraft.getInstance().level;
+        UUID owner = ragdoll.getPlayerUUID();
+        Player player = level == null || owner == null ? null : level.getPlayerByUUID(owner);
+        Look known = WoundSkin.lookOf(owner);
+        if (known != null && player != null && !player.isAlive() && ragdoll.getTicksExisted() < 40) DEAD.put(ragdoll, known);
         return DEAD.get(ragdoll);
     }
 

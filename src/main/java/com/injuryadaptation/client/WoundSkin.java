@@ -218,8 +218,11 @@ public final class WoundSkin {
             edge = limb == Limb.HEAD ? h - 1 - y : y;
         } else if (limb == Limb.CHEST) {
             if (look.isRaw(Look.HEAD)) edge = y - (isBetween(x, d, w, 2) ? 1.5F : -0.5F);
-            if (look.isRaw(Look.RIGHT_ARM) && x < d && y < 5) edge = Math.min(edge, Math.abs(y - 1.5F) - 1.5F);
-            if (look.isRaw(Look.LEFT_ARM) && x >= d + w && x < 2 * d + w && y < 5) edge = Math.min(edge, Math.abs(y - 1.5F) - 1.5F);
+            // From the side where the arm was, around to the front and the back
+            int toRight = x < d ? 0 : x < d + w ? x - d + 1 : x < 2 * d + w ? 99 : around(d, w) - x;
+            int toLeft = x < d ? 99 : x < d + w ? d + w - x : x < 2 * d + w ? 0 : x - 2 * d - w + 1;
+            if (look.isRaw(Look.RIGHT_ARM)) edge = Math.min(edge, toRight + Math.max(0, y - 4));
+            if (look.isRaw(Look.LEFT_ARM)) edge = Math.min(edge, toLeft + Math.max(0, y - 4));
             // Right is where x is small on the front, and the other way round on the back.
             boolean right = x < d + w / 2 || x >= 2 * d + w + w / 2;
             if (look.isRaw(right ? Look.RIGHT_LEG : Look.LEFT_LEG)) edge = Math.min(edge, h - 1 - y);
@@ -231,6 +234,10 @@ public final class WoundSkin {
         // And soaked below that
         float wet = 1 - ragged / 6;
         return hash(x, 3, seed + 2) < wet ? over(color, grain > 0.6F ? 0x8E1212 : 0x6A0A0B, 0.55F + 0.4F * wet) : color;
+    }
+
+    private static int around(int d, int w) {
+        return 2 * (d + w);
     }
 
     private static boolean isBetween(int x, int from, int width, int margin) {

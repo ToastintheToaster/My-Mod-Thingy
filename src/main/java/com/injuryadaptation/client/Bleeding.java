@@ -10,6 +10,7 @@ import com.raiiiden.ragdollified.client.ClientRagdoll;
 import com.raiiiden.ragdollified.client.ClientRagdollManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.Particle;
 import net.minecraft.util.RandomSource;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -27,9 +28,9 @@ final class Bleeding {
         if (level == null || mc.isPaused()) return;
         for (ClientRagdoll body : ClientRagdollManager.getAll()) {
             int age = body.getTicksExisted();
-            if (!body.isPlayer() || age > RUNS) continue;
-            Look look = WoundedBodies.lookOf(body);
-            if (look == null) continue;
+            if (!body.isPlayer()) continue;
+            Look look = WoundedBodies.watch(body);
+            if (look == null || age > RUNS) continue;
             RagdollTransform torso = body.getTransform(RagdollPart.TORSO);
             if (torso == null) continue;
             if (look.isRaw(Look.HEAD)) pour(level, torso, 0, 0.38F, 0, age, 1);
@@ -55,7 +56,12 @@ final class Bleeding {
         Vector3f at = new Quaternionf(part.rotation.x, part.rotation.y, part.rotation.z, part.rotation.w).transform(new Vector3f(x, y, z))
                 .add(part.position.x, part.position.y, part.position.z);
         for (int i = 0; i < drops; i++) {
-            level.addParticle(Registry.BLOOD_DROP.get(), at.x + random.nextGaussian() * 0.07, at.y + random.nextGaussian() * 0.05, at.z + random.nextGaussian() * 0.07, 0, 0, 0);
+            Particle drop = Minecraft.getInstance().particleEngine.createParticle(Registry.BLOOD_DROP.get(), at.x + random.nextGaussian() * 0.09,
+                    at.y + random.nextGaussian() * 0.05, at.z + random.nextGaussian() * 0.09, 0, 0, 0);
+            if (drop == null || random.nextInt(3) != 0) continue;
+            // Some of it stays there as a puddle.
+            drop.setLifetime(900 + random.nextInt(600));
+            drop.scale(2 + random.nextFloat() * 1.6F);
         }
     }
 }
