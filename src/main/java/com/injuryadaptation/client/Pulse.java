@@ -8,6 +8,8 @@ import org.jetbrains.annotations.Nullable;
 
 /** Turns a heart rate into single beats. */
 final class Pulse {
+    /** The most the shown rate changes in one tick, 10 beats per minute in a second. */
+    private static final float STEADY = 0.5F;
     private float progress;
     private float rate;
     private int beats;
@@ -25,7 +27,7 @@ final class Pulse {
         }
         // News from the server comes in steps. This climbs and falls evenly between them.
         float gap = health.getBPM() - rate;
-        rate = rate <= 0 ? health.getBPM() : Mth.approach(rate, health.getBPM(), Math.max(0.2F, Math.abs(gap) * 0.06F));
+        rate = rate <= 0 ? health.getBPM() : Mth.approach(rate, health.getBPM(), Mth.clamp(Math.abs(gap) * 0.06F, 0.15F, STEADY));
         // Fibrillation makes some beats come early and others late.
         float uneven = fibrillation <= 0 ? 1 : 1 + 0.75F * Mth.sin(player.tickCount * 0.31F) * Math.min(1, fibrillation * 5);
         progress += rate / 1200 * uneven;
