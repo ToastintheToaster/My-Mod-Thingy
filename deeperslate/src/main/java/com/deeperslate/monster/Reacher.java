@@ -451,8 +451,27 @@ public class Reacher extends Monster {
     @Override
     protected void positionRider(Entity rider, MoveFunction move) {
         if (!hasPassenger(rider)) return;
-        Vec3 ahead = Vec3.directionFromRotation(0, yBodyRot).scale(1.35);
-        move.accept(rider, getX() + ahead.x, getY() + 0.35 - rider.getBbHeight() * 0.35, getZ() + ahead.z);
+        Vec3 spot = roomFor(rider);
+        move.accept(rider, spot.x, spot.y, spot.z);
+    }
+
+    /** In front of its face, or closer where the rock leaves no room for that. Nobody is ever pushed into a wall. */
+    private Vec3 roomFor(Entity rider) {
+        Vec3 ahead = Vec3.directionFromRotation(0, yBodyRot);
+        float tall = rider.getBbHeight();
+        double[] heights = {0.35 - tall * 0.35, 0.02, getBbHeight() - tall - 0.02};
+        for (double reach = 1.35; reach > -0.1; reach -= 0.27) {
+            for (double height : heights) {
+                Vec3 spot = position().add(ahead.x * reach, height, ahead.z * reach);
+                if (level().noCollision(rider, rider.getDimensions(rider.getPose()).makeBoundingBox(spot).deflate(0.01))) return spot;
+            }
+        }
+        return position();
+    }
+
+    @Override
+    public Vec3 getDismountLocationForPassenger(LivingEntity rider) {
+        return roomFor(rider);
     }
 
     @Override
