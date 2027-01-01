@@ -28,11 +28,6 @@ public final class SnuffedTorches {
         boolean steel = stack.is(Items.FLINT_AND_STEEL);
         if (!steel && !stack.is(Items.TORCH) && !stack.is(Items.SOUL_TORCH) && !stack.is(Items.FIRE_CHARGE)) return InteractionResult.PASS;
         if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
-        if (Hush.isSilent(server, pos)) {
-            // The flame dies at once.
-            level.playSound(null, pos, SoundEvents.CANDLE_EXTINGUISH, SoundSource.BLOCKS, 1, 0.8F);
-            return InteractionResult.CONSUME;
-        }
         if (!SnuffedLights.of(server).relight(server, pos)) level.setBlock(pos, lit, Block.UPDATE_ALL);
         level.playSound(null, pos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1, 1);
         if (steel) stack.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));

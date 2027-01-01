@@ -1,6 +1,7 @@
 package com.deeperslate.monster;
 
 import com.deeperslate.Deeperslate;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -8,6 +9,8 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /**
  * The Reacher's legs. None of this is a recorded animation: every foot looks for its own hold on whatever is near, floor, wall
@@ -41,6 +44,17 @@ public final class Legs {
     /** Which way is up for the body: away from where most feet stand. */
     public Vec3 up = new Vec3(0, 1, 0);
     public Vec3 oldUp = up;
+    /** The back of its head, in the world, and which way it points. The neck stretches to get there. */
+    public Vec3 head = Vec3.ZERO;
+    public Vec3 oldHead = Vec3.ZERO;
+    public Vec3 look = new Vec3(0, 0, 1);
+    public Vec3 oldLook = look;
+    /** How far the front of the body is raised, and how far it has sunk down while staggering. */
+    public float rear;
+    public float oldRear;
+    public float sag;
+    public float oldSag;
+    private static final double LONGEST_NECK = 1.25;
     private boolean placed;
 
     public Legs() {
@@ -58,6 +72,62 @@ public final class Legs {
         return new Vec3(Math.sin(angle), 0, Math.cos(angle));
     }
 
+    /** Turns the body's own space, z ahead and y up, into the world. */
+    public static Quaternionf frame(Vec3 up, float yaw, float rear) {
+        return new Quaternionf().rotationTo(0, 1, 0, (float) up.x, (float) up.y, (float) up.z).rotateY((float) Math.toRadians(-yaw)).rotateX(-rear);
+    }
+
+    public static Vec3 neck(Quaternionf frame) {
+        return new Vec3(frame.transform(new Vector3f(0, 0.06F, 0.53F)));
+    }
+
+    /** From the one it holds towards it. */
+    public static Vec3 facing(Reacher body) {
+        return Vec3.directionFromRotation(0, body.yBodyRot).scale(-1);
+    }
+
+    private void moveHead(Reacher body, Vec3 centre) {
+        oldHead = head;
+        oldLook = look;
+        oldRear = rear;
+        oldSag = sag;
+        Entity caught = body.isHolding() ? body.getFirstPassenger() : null;
+        rear = Mth.lerp(0.2F, rear, caught != null ? 0.55F : body.isReaching() ? 0.35F : 0);
+        sag = Mth.lerp(0.35F, sag, body.isStaggered() ? 1 : 0);
+        Quaternionf frame = frame(up, body.yBodyRot, rear);
+        Vec3 neck = centre.add(neck(frame));
+        float time = body.tickCount;
+        Vec3 goal;
+        Vec3 towards;
+        if (caught == null) {
+            float idle = body.isHunting() ? 0.3F : 1;
+            Vector3f ahead = frame.transform(new Vector3f(0.55F * idle * Mth.sin(time * 0.045F) * Mth.sin(time * 0.013F), 0.15F * Mth.sin(time * 0.07F), 1));
+            towards = new Vec3(ahead).normalize();
+            if (sag > 0.1F) towards = towards.add(Math.sin(time * 1.3) * 0.5 * sag, -0.5 * sag, Math.cos(time * 1.1) * 0.5 * sag).normalize();
+            goal = neck.add(towards.scale(0.3));
+        } else {
+            Vec3 facing = facing(body);
+            Vec3 face = caught.position().add(0, caught.getBbHeight() * 0.88, 0);
+            double distance = switch (body.attack()) {
+                // Slowly closer, then all at once.
+                case CHEW -> Mth.lerp(body.work() * body.work(), 1.15, 0.62) - 0.35 * body.jolt;
+                case TEAR -> 1.1 - 0.15 * body.pull();
+                default -> 1.05;
+            };
+            double low = body.attack() == Reacher.Attack.CHEW ? 0.06 : body.attack() == Reacher.Attack.CARRY ? 0.6 : 0.3;
+            Vec3 tremble = new Vec3(Math.sin(time * 1.9), Math.sin(time * 2.3 + 1), Math.cos(time * 1.7)).scale(0.02 + 0.05 * body.pull());
+            goal = face.add(facing.scale(distance)).add(0, -low, 0).add(tremble);
+            towards = face.subtract(goal).normalize();
+        }
+        Vec3 reach = goal.subtract(neck);
+        if (reach.length() > LONGEST_NECK) goal = neck.add(reach.normalize().scale(LONGEST_NECK));
+        boolean far = head.distanceToSqr(goal) > 9;
+        head = far ? goal : head.lerp(goal, body.jolt > 0.3F ? 0.75 : 0.4);
+        look = look.lerp(towards, 0.4);
+        if (look.lengthSqr() < 0.01) look = towards;
+        if (far) oldHead = head;
+    }
+
     void tick(Reacher body) {
         Vec3 centre = body.centre();
         Vec3 moving = new Vec3(body.getX() - body.xo, body.getY() - body.yo, body.getZ() - body.zo);
@@ -70,6 +140,16 @@ public final class Legs {
                 continue;
             }
             Hold hold = find(body, centre, way(body, i), moving);
+            if (body.isStaggered()) {
+                // Scrambling for a hold that isn't there
+                var random = body.getRandom();
+                if (leg.step < 0 && random.nextInt(5) == 0) {
+                    leg.step = 0;
+                    leg.from = leg.foot;
+                    leg.to = hold.at.add((random.nextDouble() - 0.5) * 2, random.nextDouble() * 0.3, (random.nextDouble() - 0.5) * 2);
+                    leg.holds = true;
+                }
+            }
             if (!placed) {
                 leg.foot = leg.oldFoot = hold.at;
                 leg.away = hold.away;
@@ -104,8 +184,10 @@ public final class Legs {
         oldUp = up;
         Vec3 goal = average.lengthSqr() < 0.01 ? new Vec3(0, 1, 0) : average.normalize();
         up = up.lerp(goal, 0.14);
+        if (body.isStaggered()) up = up.add(Math.sin(body.tickCount * 0.9) * 0.09, 0, Math.cos(body.tickCount * 0.7) * 0.09);
         if (up.lengthSqr() < 0.02) up = new Vec3(0.3, 0.5, 0.2);
         up = up.normalize();
+        moveHead(body, centre);
     }
 
     /** Like a real crawler: three legs hold while the other three may step. */
@@ -125,7 +207,12 @@ public final class Legs {
         Vec3 goal;
         if (body.isHolding() && body.getFirstPassenger() != null) {
             Entity caught = body.getFirstPassenger();
-            goal = caught.position().add(0, caught.getBbHeight() * 0.62, 0).add(across.scale(caught.getBbWidth() * 0.5));
+            Vec3 facing = facing(body);
+            // Its left claw is on the player's right.
+            boolean pulls = body.attack() == Reacher.Attack.TEAR && body.limb() % 2 != side;
+            goal = pulls ? Reacher.limbEnd(caught, facing, body.limb(), body.pull())
+                    : caught.position().add(0, caught.getBbHeight() * (body.attack() == Reacher.Attack.CHEW ? 0.74 : 0.66), 0)
+                            .add(across.scale(caught.getBbWidth() * 0.55)).add(facing.scale(0.1));
         } else {
             double raised = Math.min(1, body.reachingFor() / 8.0);
             goal = centre.add(ahead.scale(1.2 + 0.5 * raised)).add(0, 0.4 + 1.3 * raised, 0).add(across.scale(1.1));
@@ -168,6 +255,8 @@ public final class Legs {
         float volume = body.isHunting() ? 0.5F : 0.28F;
         body.level().playLocalSound(leg.foot.x, leg.foot.y, leg.foot.z, Deeperslate.REACHER_STEP.get(), SoundSource.HOSTILE, volume,
                 0.8F + body.getRandom().nextFloat() * 0.45F, false);
+        if (body.getRandom().nextInt(3) == 0) body.level().playLocalSound(leg.foot.x, leg.foot.y, leg.foot.z, SoundEvents.SPIDER_STEP, SoundSource.HOSTILE, volume,
+                0.6F + body.getRandom().nextFloat() * 0.2F, false);
     }
 
     /** The joint between the hip and the foot, bent away from the surface. */

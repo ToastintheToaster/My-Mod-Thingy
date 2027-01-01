@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.saveddata.SavedData;
 import org.jetbrains.annotations.Nullable;
 
-/** Torches and fires that the Hush put out, so that they burn again afterwards, even if the game was closed in between. */
+/** Torches and fires that the Hush of version 0.7.0 put out. It is gone; this only lights them again in worlds from then. */
 public class SnuffedLights extends SavedData {
     private static final String NAME = "deeperslate_snuffed";
     private final Map<BlockPos, BlockState> lights = new HashMap<>();
@@ -55,11 +55,6 @@ public class SnuffedLights extends SavedData {
         return tag;
     }
 
-    /** Lanterns are closed and keep burning. */
-    public static boolean goesOut(BlockState state) {
-        return state.getLightEmission() > 0 && out(state) != null;
-    }
-
     @Nullable
     private static BlockState out(BlockState state) {
         if (state.is(Blocks.TORCH) || state.is(Blocks.SOUL_TORCH)) return Deeperslate.SNUFFED_TORCH.get().defaultBlockState();
@@ -69,21 +64,6 @@ public class SnuffedLights extends SavedData {
         if (state.getBlock() instanceof CampfireBlock || state.getBlock() instanceof AbstractCandleBlock) return state.setValue(BlockStateProperties.LIT, false);
         if (state.is(Blocks.FIRE) || state.is(Blocks.SOUL_FIRE)) return Blocks.AIR.defaultBlockState();
         return null;
-    }
-
-    public boolean snuff(ServerLevel level, BlockPos pos) {
-        BlockState state = level.getBlockState(pos);
-        if (!goesOut(state)) return false;
-        BlockState dark = out(state);
-        // Fire stays out for good.
-        if (!dark.isAir()) {
-            lights.put(pos.immutable(), state);
-            setDirty();
-        }
-        level.setBlock(pos, dark, Block.UPDATE_ALL);
-        level.playSound(null, pos, SoundEvents.CANDLE_EXTINGUISH, SoundSource.BLOCKS, 1, 0.7F + level.random.nextFloat() * 0.3F);
-        level.sendParticles(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5, 5, 0.05, 0.1, 0.05, 0.01);
-        return true;
     }
 
     /** What the light at this spot looked like before, if it is one of these. Lighting it by hand uses this too. */
@@ -100,11 +80,11 @@ public class SnuffedLights extends SavedData {
     }
 
     /** A few at a time, and only where the world is loaded. The others wait until someone comes back. */
-    void restoreSome(ServerLevel level) {
+    public void restoreSome(ServerLevel level) {
         if (lights.isEmpty()) return;
         int left = 3;
         for (BlockPos pos : List.copyOf(lights.keySet())) {
-            if (Hush.isSilent(level, pos) || !level.isLoaded(pos)) continue;
+            if (!level.isLoaded(pos)) continue;
             relight(level, pos);
             if (--left == 0) return;
         }

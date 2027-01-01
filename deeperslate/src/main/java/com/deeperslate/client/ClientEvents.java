@@ -23,7 +23,6 @@ public final class ClientEvents {
     static final float FOG_END = 56;
     private static final float GAS_FOG_END = 14;
     private static final float BLIZZARD_FOG_END = 13;
-    private static final float HUSH_FOG_END = 17;
     private static float chill;
     private static float gas;
 
@@ -66,7 +65,6 @@ public final class ClientEvents {
         if (event.getCamera().getFluidInCamera() != FogType.NONE) return;
         tint(event, chill, 0.10F, 0.15F, 0.21F);
         tint(event, BlizzardEffects.whiteout(), 0.40F, 0.46F, 0.53F);
-        tint(event, HushEffects.darkness(), 0.012F, 0.014F, 0.02F);
         tint(event, gas, 0.27F, 0.30F, 0.12F);
     }
 
@@ -82,7 +80,6 @@ public final class ClientEvents {
         if (event.getCamera().getFluidInCamera() != FogType.NONE) return;
         close(event, chill, 6, FOG_END);
         close(event, BlizzardEffects.whiteout(), 0, BLIZZARD_FOG_END);
-        close(event, HushEffects.darkness(), 2, HUSH_FOG_END);
         close(event, gas, 0, GAS_FOG_END);
     }
 

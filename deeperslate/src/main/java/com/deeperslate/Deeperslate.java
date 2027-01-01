@@ -22,6 +22,7 @@ import com.deeperslate.world.HazardFeature;
 import com.deeperslate.world.Ruin;
 import com.deeperslate.world.RuinPiece;
 import com.deeperslate.world.SpikeFeature;
+import com.deeperslate.world.TimberFeature;
 import com.deeperslate.world.VeinFeature;
 import java.util.ArrayList;
 import java.util.List;
@@ -96,6 +97,9 @@ public class Deeperslate {
                     .pushReaction(PushReaction.DESTROY).isValidSpawn((s, l, p, e) -> false).isRedstoneConductor((s, l, p) -> false)));
     public static final RegistryObject<CrateFeature> CRATES = FEATURES.register("crates", CrateFeature::new);
     public static final RegistryObject<Feature<NoneFeatureConfiguration>> HAZARDS = FEATURES.register("hazards", HazardFeature::new);
+    public static final RegistryObject<Block> ANCIENT_LOG = block("ancient_log", () -> new RotatedPillarBlock(wood()));
+    public static final RegistryObject<Block> ANCIENT_PLANKS = block("ancient_planks", () -> new Block(wood()));
+    public static final RegistryObject<Feature<NoneFeatureConfiguration>> TIMBER = FEATURES.register("timber", TimberFeature::new);
     public static final RegistryObject<Block> COBBLED;
     public static final RegistryObject<Feature<NoneFeatureConfiguration>> VEIN = FEATURES.register("vein", VeinFeature::new);
     public static final RegistryObject<Feature<NoneFeatureConfiguration>> SPIKES = FEATURES.register("spikes", SpikeFeature::new);
@@ -128,6 +132,7 @@ public class Deeperslate {
     public static final RegistryObject<SoundEvent> REACHER_CLICK = sound("reacher_click");
     public static final RegistryObject<SoundEvent> REACHER_STEP = sound("reacher_step");
     public static final RegistryObject<SoundEvent> REACHER_HURT = sound("reacher_hurt");
+    /** Silent now, kept because worlds remember it. */
     public static final RegistryObject<SoundEvent> HUSH = sound("hush");
     public static final RegistryObject<SoundEvent> JAWS_SNAP = sound("jaws_snap");
     public static final RegistryObject<SoundEvent> LOG_CREAK = sound("log_creak");
@@ -183,6 +188,10 @@ public class Deeperslate {
 
     private static RegistryObject<SoundEvent> sound(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(ID, name)));
+    }
+
+    private static BlockBehaviour.Properties wood() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).strength(2.0F, 3.0F).sound(SoundType.WOOD).ignitedByLava();
     }
 
     private static BlockBehaviour.Properties snuffed() {

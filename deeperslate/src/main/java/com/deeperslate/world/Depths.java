@@ -2,7 +2,6 @@ package com.deeperslate.world;
 
 import com.deeperslate.hazard.Blizzards;
 import com.deeperslate.hazard.CaveIns;
-import com.deeperslate.hazard.Hush;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
@@ -44,10 +43,10 @@ public final class Depths {
         return Blizzards.blowingOn(entity);
     }
 
-    /** How frightening the surroundings are, 0 to 1: a cave-in or a blizzard. Injury Adaptation calls this from 0.8.0 on. */
+    /** How frightening the surroundings are, 0 to 1: a cave-in or a blizzard. Injury Adaptation called this from 0.8.0 to 0.14.0. */
     public static float dread(Entity entity) {
         if (!(entity.level() instanceof ServerLevel level)) return 0;
-        return Math.max(CaveIns.isNear(level, entity.blockPosition()) ? 1 : 0, Math.max(Blizzards.strength(level) * chill(entity) * 0.5F, Hush.strength(level, entity.blockPosition()) * 0.8F));
+        return Math.max(CaveIns.isNear(level, entity.blockPosition()) ? 1 : 0, Blizzards.strength(level) * chill(entity) * 0.5F);
     }
 
     // Superflat worlds also start at the lowest height, but have no layers.
