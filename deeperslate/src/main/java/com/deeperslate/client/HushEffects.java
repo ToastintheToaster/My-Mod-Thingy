@@ -10,6 +10,7 @@ import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.client.event.sound.PlaySoundEvent;
@@ -27,6 +28,7 @@ public final class HushEffects {
     private static float shownNoise;
     private static float strength;
     private static Hum hum;
+    private static int heldFor;
     private static boolean wasJumping;
 
     private HushEffects() {}
@@ -59,6 +61,21 @@ public final class HushEffects {
             mc.getSoundManager().play(hum);
         }
         struggle(mc);
+        faceIt(mc);
+    }
+
+    /** It pulls its prey up to its face. After that first moment the player can look around again. */
+    private static void faceIt(Minecraft mc) {
+        if (!(mc.player.getVehicle() instanceof Reacher reacher)) {
+            heldFor = 0;
+            return;
+        }
+        if (heldFor++ > 16) return;
+        Vec3 to = reacher.centre().subtract(mc.player.getEyePosition());
+        float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
+        float pitch = (float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance()));
+        mc.player.setYRot(mc.player.getYRot() + Mth.wrapDegrees(yaw - mc.player.getYRot()) * 0.35F);
+        mc.player.setXRot(mc.player.getXRot() + (pitch - mc.player.getXRot()) * 0.35F);
     }
 
     /** Every new press of the jump key counts while a Reacher holds the player. */
