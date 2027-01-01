@@ -120,9 +120,12 @@ public class BreakInGoal extends Goal {
             if (way.lengthSqr() < 0.3 || there.normalize().dot(way.normalize()) < 0.1 || way.lengthSqr() < there.lengthSqr()) continue;
             return state.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos.immutable();
         }
-        for (double height : new double[] {zombie.getEyeHeight(), 0.4}) {
+        // With a sill in front, the pane above the head has to go too before anything fits through.
+        Vec3 front = zombie.position().add(way.normalize().scale(0.8));
+        boolean sill = !level.getBlockState(BlockPos.containing(front.x, zombie.getY() + 0.1, front.z)).getCollisionShape(level, BlockPos.containing(front.x, zombie.getY() + 0.1, front.z)).isEmpty();
+        for (double height : sill ? new double[] {zombie.getEyeHeight(), 1.4, 2.4} : new double[] {zombie.getEyeHeight(), 0.4}) {
             Vec3 from = zombie.position().add(0, height, 0);
-            Vec3 to = target.position().add(0, Math.min(height, target.getBbHeight() * 0.9), 0).subtract(from);
+            Vec3 to = new Vec3(target.getX(), height > 2 ? from.y : target.getY() + Math.min(height, target.getBbHeight() * 0.9), target.getZ()).subtract(from);
             BlockHitResult hit = level.clip(new ClipContext(from, from.add(to.normalize().scale(Math.min(1.7, to.length()))),
                     ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, zombie));
             if (hit.getType() == HitResult.Type.BLOCK && isGlass(level.getBlockState(hit.getBlockPos()))) return hit.getBlockPos().immutable();
@@ -168,6 +171,74 @@ public class BreakInGoal extends Goal {
         if (door) level.playSound(null, at, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, zombie.getSoundSource(), 1, 1);
         level.destroyBlock(at, false, zombie);
         at = null;
+    }
+
+    /** Seen through a window without a way around: walks up to the window instead of along the wall. */
+    public static class ToWindow extends Goal {
+        private final Zombie zombie;
+        @Nullable private Vec3 before;
+        private int again;
+        private int left;
+
+        public ToWindow(Zombie zombie) {
+            this.zombie = zombie;
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (--again > 0) return false;
+            again = 15 + zombie.getRandom().nextInt(10);
+            LivingEntity target = zombie.getTarget();
+            if (target == null || !Config.ZOMBIES_BREAK_IN.get() || !zombie.onGround() || !ForgeEventFactory.getMobGriefingEvent(zombie.level(), zombie)) return false;
+            before = window(target);
+            if (before == null) return false;
+            var around = zombie.getNavigation().createPath(target, 0);
+            return around == null || !around.canReach();
+        }
+
+        /** In front of the first glass between the two, null if there is none or something else is in the way. */
+        @Nullable
+        private Vec3 window(LivingEntity target) {
+            Vec3 eyes = zombie.getEyePosition();
+            BlockHitResult hit = zombie.level().clip(new ClipContext(eyes, target.getEyePosition(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, zombie));
+            if (hit.getType() != HitResult.Type.BLOCK || !isGlass(zombie.level().getBlockState(hit.getBlockPos())) || !seesThroughGlass(zombie, target)) return null;
+            Vec3 back = eyes.subtract(hit.getLocation()).multiply(1, 0, 1);
+            if (back.lengthSqr() < 1.0E-4) return null;
+            Vec3 spot = hit.getLocation().add(back.normalize().scale(0.6));
+            return new Vec3(spot.x, zombie.getY(), spot.z);
+        }
+
+        @Override
+        public void start() {
+            left = 160;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return --left > 0 && zombie.getTarget() != null && before != null && (left % 10 != 0 || window(zombie.getTarget()) != null);
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            LivingEntity target = zombie.getTarget();
+            if (before == null || target == null) return;
+            zombie.getLookControl().setLookAt(target, 30, 30);
+            // The last bit straight on: paths end in the middle of a block.
+            if (zombie.position().subtract(before).horizontalDistanceSqr() < 2.5) zombie.getMoveControl().setWantedPosition(before.x, zombie.getY(), before.z, 1);
+            else if (left % 10 == 9) zombie.getNavigation().moveTo(before.x, before.y, before.z, 1);
+        }
+
+        @Override
+        public void stop() {
+            zombie.getNavigation().stop();
+            before = null;
+        }
     }
 
     private static void show(Level level, BlockPos pos, int stage) {
