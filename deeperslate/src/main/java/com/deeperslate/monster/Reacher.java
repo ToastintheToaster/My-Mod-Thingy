@@ -814,9 +814,20 @@ public class Reacher extends Monster {
         reacher.hurt(reacher.damageSources().mobProjectile(shot, shooter), damage);
     }
 
+    /** Dead things hold nobody. */
+    @Override
+    public void die(DamageSource source) {
+        if (!level().isClientSide) {
+            become(State.LISTENING);
+            ejectPassengers();
+        }
+        super.die(source);
+    }
+
     /** It doesn't vanish: the body stays where it fell for a while. */
     @Override
     protected void tickDeath() {
+        if (!level().isClientSide && isVehicle()) ejectPassengers();
         if (++deathTime < LIES_FOR || level().isClientSide || isRemoved()) return;
         level().broadcastEntityEvent(this, (byte) 60);
         remove(RemovalReason.KILLED);

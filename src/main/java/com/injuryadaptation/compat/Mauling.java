@@ -22,7 +22,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
 
 /**
- * What Deeperslate's Reacher does to the body it holds. The injuries hurt as much as they always do; nothing here adds pain. That mod finds these methods by name, so they must keep their shape.
+ * What Deeperslate's Reacher does to the body it holds. The injuries hurt as much as they always do; nothing here
+ * adds pain. That mod finds these methods by name, so they must keep their shape.
  */
 public final class Mauling {
     private static final Limb[] LIMBS = {Limb.LEFT_ARM, Limb.RIGHT_ARM, Limb.LEFT_LEG, Limb.RIGHT_LEG};
