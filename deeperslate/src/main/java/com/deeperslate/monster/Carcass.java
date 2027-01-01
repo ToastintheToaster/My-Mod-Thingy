@@ -31,7 +31,8 @@ public final class Carcass {
     private static final double FOLDED = 1.15;
     private static final double APART = 0.5;
     private static final int CURLS_FOR = 50;
-    private static final int RESTS_AFTER = 110;
+    private static final int RESTS_AFTER = 150;
+    private static final double STANDS = 0.7;
     /** Slower than this, friction holds it. */
     private static final double STICKS = 0.045;
     private static final float[] ATTACHED = {0.25F, 0.6F, 0.92F};
@@ -51,11 +52,14 @@ public final class Carcass {
         now[CHEST] = centre.add(turned(frame, 0, 0, 0.35));
         now[HIPS] = centre.add(turned(frame, 0, 0, -0.55));
         now[BACK] = centre.add(turned(frame, 0, 0.4, -0.1));
-        now[HEAD] = legs.head;
+        // One that died before anybody saw it has never moved its legs or its head.
+        now[HEAD] = legs.head.distanceTo(centre) < 2.4 ? legs.head : centre.add(turned(frame, 0, 0.1, 1.1));
         Vec3 push = new Vec3(reacher.getX() - reacher.xo, reacher.getY() - reacher.yo, reacher.getZ() - reacher.zo).add(reacher.getDeltaMovement().scale(0.5));
         for (int i = 0; i < Legs.COUNT; i++) {
             Vec3 joint = centre.add(new Vec3(frame.transform(Legs.hip(i).toVector3f())));
             Vec3 foot = legs.legs[i].foot;
+            Vec3 out = joint.subtract(centre).multiply(1, 0, 1).normalize();
+            if (foot.distanceTo(joint) > Legs.UPPER + Legs.LOWER + 0.3) foot = joint.add(out.scale(1.8)).add(0, -0.4, 0);
             now[KNEE + i] = Legs.knee(joint, foot, legs.up.add(joint.subtract(centre)));
             now[FOOT + i] = foot;
         }
@@ -83,7 +87,7 @@ public final class Carcass {
             if (reacher.tickCount % 10 != 0 || isSupported(reacher)) return;
             resting = false;
             age = quiet = 0;
-        } else if ((quiet > 12 || age > RESTS_AFTER) && isSupported(reacher)) {
+        } else if ((quiet > 12 && !stands() || age > RESTS_AFTER) && isSupported(reacher)) {
             resting = true;
             System.arraycopy(now, 0, old, 0, POINTS);
             return;
@@ -93,6 +97,14 @@ public final class Carcass {
             Vec3 speed = now[i].subtract(old[i]).scale(DRAG).add(0, -GRAVITY, 0);
             old[i] = now[i];
             now[i] = now[i].add(speed);
+        }
+        // Nothing holds a knee up any more: it tips over, away from the body.
+        for (int i = 0; i < Legs.COUNT; i++) {
+            Vec3 middle = now[CHEST].lerp(now[HIPS], ATTACHED[i / 2]);
+            if (now[KNEE + i].y - middle.y < STANDS) continue;
+            Vec3 side = now[CHEST].subtract(now[HIPS]).multiply(1, 0, 1).normalize();
+            double way = i % 2 == 0 ? 0.05 : -0.05;
+            now[KNEE + i] = now[KNEE + i].add(side.z * way, -0.03, -side.x * way);
         }
         for (int pass = 0; pass < PASSES; pass++) {
             rod(CHEST, HIPS, spine, 0.5);
@@ -130,6 +142,11 @@ public final class Carcass {
         double moved = 0;
         for (int i = 0; i < POINTS; i++) moved = Math.max(moved, now[i].distanceToSqr(before[i]));
         quiet = moved < 0.0004 ? quiet + 1 : 0;
+    }
+
+    private boolean stands() {
+        for (int i = 0; i < Legs.COUNT; i++) if (now[KNEE + i].y - now[CHEST].y > STANDS) return true;
+        return false;
     }
 
     private void apart(int a, int b) {
