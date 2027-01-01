@@ -42,9 +42,20 @@ jobs:
           cp $(ls build/libs/*.jar | grep -v slim) deeperslate/build/libs/*.jar run/mods/; ls -la run/mods >> out/client-none.txt
           printf 'onboardAccessibility:false\npauseOnLostFocus:false\n' > run/options.txt
           $HMC_JAVA -jar headlessmc.jar version install forge 1.20.1 >> out/client-none.txt 2>&1
-          (cd run && timeout 2300 $HMC_JAVA -Dhmc.xvfb.check=true -jar ../headlessmc.jar launch --offline forge 1.20.1 >> ../out/client-none.txt 2>&1; echo "exit $?" >> ../out/client-none.txt) &
-          for i in $(seq 1 460); do sleep 5; if [ -f run/testdone ] || grep -qE "^exit|Game crashed" out/client-none.txt; then break; fi; done
-          sleep 6; cp -r run/crash-reports run/screenshots run/testlog.txt out/none/ || true; find . -name testlog.txt >> out/client-none.txt; cp run/logs/latest.log out/latest.log || true
+          cp run/mods/ragdollified.jar old-r.jar; cp run/mods/zarith.jar old-z.jar
+          curl -sfLo new-r.jar $M/ragdollified-1417732/10795867/ragdollified-1417732-10795867.jar; curl -sfLo new-z.jar $M/zarith-1720181/10795486/zarith-1720181-10795486.jar; ls -la *.jar >> out/client-none.txt
+          game() {
+            export DEV_MODE=$1; cp $2 run/mods/ragdollified.jar; cp $3 run/mods/zarith.jar; rm -rf run/testdone run/testlog.txt run/saves
+            (cd run && timeout 700 $HMC_JAVA -Dhmc.xvfb.check=true -jar ../headlessmc.jar launch --offline forge 1.20.1 > ../out/client-$1.txt 2>&1; echo "exit $?" >> ../out/client-$1.txt) &
+            for i in $(seq 1 138); do sleep 5; if [ -f run/testdone ] || grep -qE "^exit|Game crashed" out/client-$1.txt; then break; fi; done
+            sleep 8; pkill -f forge || true; sleep 4; cp run/testlog.txt out/none/$1.txt || true; cp run/logs/latest.log out/latest-$1.log || true; mkdir -p out/config-$1; cp run/config/ragdollified* out/config-$1/ || true
+          }
+          game touchOld old-r.jar old-z.jar
+          rm -f run/config/ragdollified*
+          game touchNew new-r.jar new-z.jar
+          game touchBack old-r.jar old-z.jar
+          game touchMixed old-r.jar new-z.jar
+          cp -r run/crash-reports run/screenshots out/none/ || true
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Save results
