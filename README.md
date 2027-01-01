@@ -40,6 +40,7 @@ Everything builds into a single file: `injury_adaptation-0.15.0.jar`.
   the hotbar as consciousness fades.
 - **Fear:** Paranoid, Scared, Panicked, Terrified. Two things cause it: how many enemies are close, and how much damage they could do.
   Wardens, Reachers and bosses cause panic by themselves (entity tag `injury_adaptation:terrifying`). Drugs, adrenaline and a failing body dull it.
+  The heart races, the edges of the view throb, and the last two stages give Speed and a little adrenaline.
 - **Your own fear faces:** the `Faces` button in the health menu opens a small paint screen for each stage. You can also add a PNG.
   They are saved in `config/injury_adaptation/faces` and only you see them. Scared and Panicked eyes are purely white by default.
 - **Visible injuries:** wounds, bruises, burns, frostbite and blood show on the body where they are, bleeding players drip blood,
@@ -47,7 +48,7 @@ Everything builds into a single file: `injury_adaptation-0.15.0.jar`.
 - **Bodies:** with Ragdollified, limp bodies keep their wounds, blood and bandages. With Ragdollified Player Corpses so do corpses, and the
   medical check key works on them. They are brain dead, so nothing revives them.
 - **Climbing rope:** two rows of wool, string, wool with an iron ingot on top. 12 uses, 16 blocks a piece. Use throws it, sneak + use lets
-  it down over an edge, using it on a rope adds 16 blocks (up to 64), sneak + use on a rope takes it back. Jump at a rope to grab it, or use it with something else in hand;
+  it down over an edge, using it on a rope adds 16 blocks (up to 64), sneak + hold use on the hook takes it back. Jump at a rope to grab it, or use it with something else in hand;
   forward and back climb, left and right swing, jump leaps off, sneak lets go. Damage can knock you off.
 - **Moodles** tremble softly with their severity; the worst ones float up and down under a flashing red banner.
 - **Ledges:** hold use in the air to hang on to one. Left and right move along it, jump goes up and over, letting go of use drops.
