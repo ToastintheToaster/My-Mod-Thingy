@@ -326,6 +326,11 @@ public class DevTest {
     static void newstuff() { vials(); crates(); falls(); bows(); eggs(); music(); pack(); }
 
     static String hurtLimbs() { StringBuilder b = new StringBuilder(); for (Limb l : Limb.values()) if (data().getLimbSkinHealth(l) < 99 || data().getLimbMuscleHealth(l) < 99 || data().getLimbFracture(l) > 0) b.append(String.format("%s skin %.0f muscle %.0f fracture %.0f; ", l, data().getLimbSkinHealth(l), data().getLimbMuscleHealth(l), data().getLimbFracture(l))); return b.toString(); }
+    static boolean odd(Entity e) { return e instanceof com.deeperslate.monster.Reacher || e instanceof net.minecraft.world.entity.monster.Zombie || e instanceof net.minecraft.world.entity.monster.Stray; }
+    @SubscribeEvent public static void joins(net.minecraftforge.event.entity.EntityJoinLevelEvent e) { if (!e.getLevel().isClientSide && odd(e.getEntity()) && jn++ < 150) log("JOIN " + e.getEntity().getType().toShortString() + " at " + e.getEntity().blockPosition() + " canceled " + e.isCanceled()); }
+    @SubscribeEvent public static void leaves(net.minecraftforge.event.entity.EntityLeaveLevelEvent e) { if (!e.getLevel().isClientSide && odd(e.getEntity()) && jn++ < 300) log("LEAVE " + e.getEntity().getType().toShortString() + " at " + e.getEntity().blockPosition() + " because " + e.getEntity().getRemovalReason() + " health " + ((LivingEntity) e.getEntity()).getHealth() + " peaceful " + e.getLevel().getDifficulty()); }
+    @SubscribeEvent public static void deaths(net.minecraftforge.event.entity.living.LivingDeathEvent e) { if (!e.getEntity().level().isClientSide && (odd(e.getEntity()) || e.getEntity() instanceof net.minecraft.world.entity.player.Player)) log("DEATH " + e.getEntity().getType().toShortString() + " by " + e.getSource().getMsgId() + " sleeping " + e.getEntity().isSleeping()); }
+    static int jn;
     static float lastRate, biggest; static boolean watchRate;
     @SubscribeEvent public static void rates(TickEvent.ClientTickEvent e) { if (e.phase != TickEvent.Phase.END || mc.player == null) return; float r = Heartbeat.PULSE.rate(); if (watchRate && lastRate > 0 && r > 0) biggest = Math.max(biggest, Math.abs(r - lastRate)); lastRate = r; }
     static volatile float held = -1;
@@ -398,7 +403,7 @@ public class DevTest {
     }
     static void deep() {
         run(() -> { mc.getWindow().setWindowed(960, 540); mc.options.renderDistance().set(5); mc.options.hideGui = false; });
-        if (System.getenv("PARCOOL") != null) parcool(); if (MODE.equals("all")) { circulation(); monster(); traps(); hush(); ruins(); }
+        if (System.getenv("PARCOOL") != null) parcool(); if (MODE.equals("all")) { monster(); traps(); hush(); ruins(); circulation(); }
     }
     static void loadLoad() {}
     static net.minecraft.world.entity.decoration.ArmorStand cam;
