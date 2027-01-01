@@ -1,0 +1,7 @@
+{
+ "variants": {
+  "": {
+   "model": "deeperslate:block/snuffed_torch"
+  }
+ }
+}

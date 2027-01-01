@@ -1,17 +1,26 @@
 package com.deeperslate;
 
-import com.deeperslate.hazard.CrateBlock;
-import com.deeperslate.world.CrateFeature;
 import com.deeperslate.client.OreSprites;
+import com.deeperslate.hazard.CrateBlock;
 import com.deeperslate.hazard.FallingRock;
 import com.deeperslate.hazard.GasBlock;
 import com.deeperslate.hazard.HeavyGravelBlock;
+import com.deeperslate.hazard.SnuffedTorches;
 import com.deeperslate.hazard.SpikeBlock;
 import com.deeperslate.hazard.SuspiciousBlock;
 import com.deeperslate.hazard.ThinIceBlock;
+import com.deeperslate.monster.Reacher;
+import com.deeperslate.trap.JawTrapBlock;
+import com.deeperslate.trap.SwingingLogBlock;
+import com.deeperslate.trap.SwingingLogEntity;
+import com.deeperslate.trap.TriplineBlock;
+import com.deeperslate.trap.TriplineEntity;
+import com.deeperslate.world.CrateFeature;
 import com.deeperslate.world.DeepMineshaft;
 import com.deeperslate.world.FrostFeature;
 import com.deeperslate.world.HazardFeature;
+import com.deeperslate.world.Ruin;
+import com.deeperslate.world.RuinPiece;
 import com.deeperslate.world.SpikeFeature;
 import com.deeperslate.world.VeinFeature;
 import java.util.ArrayList;
@@ -19,20 +28,30 @@ import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.common.ForgeSpawnEggItem;
+import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
+import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
@@ -52,6 +71,9 @@ public class Deeperslate {
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, ID);
     private static final DeferredRegister<StructureType<?>> STRUCTURES = DeferredRegister.create(Registries.STRUCTURE_TYPE, ID);
+    private static final DeferredRegister<StructurePieceType> PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, ID);
+    private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, ID);
+    private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, ID);
     private static final List<RegistryObject<Block>> ALL = new ArrayList<>();
 
     public static final RegistryObject<Block> CRATE = block("supply_crate", () -> new CrateBlock(
@@ -81,6 +103,38 @@ public class Deeperslate {
             () -> EntityType.Builder.<FallingRock>of(FallingRock::new, MobCategory.MISC).sized(0.96F, 0.96F).noSave().noSummon()
                     .clientTrackingRange(6).updateInterval(4).build("falling_rock"));
 
+    public static final RegistryObject<EntityType<Reacher>> REACHER = ENTITIES.register("reacher",
+            () -> EntityType.Builder.of(Reacher::new, MobCategory.MONSTER).sized(0.95F, 1.1F).clientTrackingRange(8).updateInterval(2).build("reacher"));
+    public static final RegistryObject<Item> REACHER_EGG = ITEMS.register("reacher_spawn_egg", () -> new ForgeSpawnEggItem(REACHER, 0xB9AFA6, 0x6E1F22, new Item.Properties()));
+
+    public static final RegistryObject<Block> JAW_TRAP = block("jaw_trap", () -> new JawTrapBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F).requiresCorrectToolForDrops().sound(SoundType.CHAIN).noCollission().noOcclusion()
+                    .pushReaction(PushReaction.DESTROY)));
+    public static final RegistryObject<Block> TRIPLINE = block("tripline_charge", () -> new TriplineBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(0.8F).sound(SoundType.WOOD).noCollission().noOcclusion().noLootTable()
+                    .pushReaction(PushReaction.DESTROY)));
+    public static final RegistryObject<Block> SWINGING_LOG = block("swinging_log", () -> new SwingingLogBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(4.0F).requiresCorrectToolForDrops().sound(SoundType.CHAIN).noOcclusion()
+                    .pushReaction(PushReaction.BLOCK)));
+    public static final RegistryObject<Block> SNUFFED_TORCH = BLOCKS.register("snuffed_torch", () -> new SnuffedTorches.Standing(snuffed()));
+    public static final RegistryObject<Block> SNUFFED_WALL_TORCH = BLOCKS.register("snuffed_wall_torch", () -> new SnuffedTorches.OnWall(snuffed()));
+    public static final RegistryObject<BlockEntityType<TriplineEntity>> TRIPLINE_ENTITY = BLOCK_ENTITIES.register("tripline_charge",
+            () -> BlockEntityType.Builder.of(TriplineEntity::new, TRIPLINE.get()).build(null));
+    public static final RegistryObject<BlockEntityType<SwingingLogEntity>> SWINGING_LOG_ENTITY = BLOCK_ENTITIES.register("swinging_log",
+            () -> BlockEntityType.Builder.of(SwingingLogEntity::new, SWINGING_LOG.get()).build(null));
+
+    public static final RegistryObject<SoundEvent> REACHER_SCREAM = sound("reacher_scream");
+    public static final RegistryObject<SoundEvent> REACHER_GRAB = sound("reacher_grab");
+    public static final RegistryObject<SoundEvent> REACHER_CLICK = sound("reacher_click");
+    public static final RegistryObject<SoundEvent> REACHER_STEP = sound("reacher_step");
+    public static final RegistryObject<SoundEvent> REACHER_HURT = sound("reacher_hurt");
+    public static final RegistryObject<SoundEvent> HUSH = sound("hush");
+    public static final RegistryObject<SoundEvent> JAWS_SNAP = sound("jaws_snap");
+    public static final RegistryObject<SoundEvent> LOG_CREAK = sound("log_creak");
+
+    public static final RegistryObject<StructureType<Ruin>> RUIN = STRUCTURES.register("ruin", () -> () -> Ruin.CODEC);
+    public static final RegistryObject<StructurePieceType> RUIN_PIECE = PIECES.register("ruin",
+            () -> (StructurePieceType.ContextlessType) RuinPiece::new);
     public static final RegistryObject<StructureType<DeepMineshaft>> DEEP_MINESHAFT = STRUCTURES.register("deep_mineshaft", () -> () -> DeepMineshaft.CODEC);
 
     static {
@@ -101,7 +155,10 @@ public class Deeperslate {
         ore("emerald", 3, 7);
         TABS.register("main", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.deeperslate"))
                 .icon(() -> DEEPERSLATE.get().asItem().getDefaultInstance())
-                .displayItems((params, out) -> ALL.forEach(b -> out.accept(b.get()))).build());
+                .displayItems((params, out) -> {
+                    ALL.forEach(b -> out.accept(b.get()));
+                    out.accept(REACHER_EGG.get());
+                }).build());
     }
 
     public Deeperslate() {
@@ -113,9 +170,23 @@ public class Deeperslate {
         TABS.register(bus);
         ENTITIES.register(bus);
         STRUCTURES.register(bus);
+        PIECES.register(bus);
+        BLOCK_ENTITIES.register(bus);
+        SOUNDS.register(bus);
+        bus.addListener((EntityAttributeCreationEvent event) -> event.put(REACHER.get(), Reacher.attributes().build()));
+        bus.addListener((SpawnPlacementRegisterEvent event) -> event.register(REACHER.get(), SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Reacher::canSpawn, SpawnPlacementRegisterEvent.Operation.REPLACE));
         Network.register();
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, Config.CLIENT);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.COMMON);
+    }
+
+    private static RegistryObject<SoundEvent> sound(String name) {
+        return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(ID, name)));
+    }
+
+    private static BlockBehaviour.Properties snuffed() {
+        return BlockBehaviour.Properties.of().noCollission().instabreak().sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY);
     }
 
     private static BlockBehaviour.Properties stone(float hardness, SoundType sound) {

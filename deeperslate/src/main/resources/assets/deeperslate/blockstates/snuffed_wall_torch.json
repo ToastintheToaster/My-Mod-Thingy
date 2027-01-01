@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=east": {
+   "model": "deeperslate:block/snuffed_wall_torch"
+  },
+  "facing=south": {
+   "model": "deeperslate:block/snuffed_wall_torch",
+   "y": 90
+  },
+  "facing=west": {
+   "model": "deeperslate:block/snuffed_wall_torch",
+   "y": 180
+  },
+  "facing=north": {
+   "model": "deeperslate:block/snuffed_wall_torch",
+   "y": 270
+  }
+ }
+}

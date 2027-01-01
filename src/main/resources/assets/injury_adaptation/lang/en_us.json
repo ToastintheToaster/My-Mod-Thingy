@@ -111,7 +111,7 @@
   "gui.injury_adaptation.defibrillator.shock": "SHOCK",
   "gui.injury_adaptation.defibrillator.leave": "Esc to put it away",
   "gui.injury_adaptation.heart.fluttering": "Heart Flutter",
-  "gui.injury_adaptation.heart.fluttering.text": "Too little blood or too much heat. Your heart keeps skipping beats.",
+  "gui.injury_adaptation.heart.fluttering.text": "Your heart keeps skipping beats.",
   "gui.injury_adaptation.heart.fibrillating": "Fibrillation",
   "gui.injury_adaptation.heart.fibrillating.text": "Your heart is racing out of rhythm.",
   "gui.injury_adaptation.heart.quivering": "Severe Fibrillation",
@@ -153,5 +153,11 @@
   "message.injury_adaptation.bow.broken": "You can't draw a string with a broken arm",
   "message.injury_adaptation.bow.finger": "A frozen finger snaps off",
   "item.injury_adaptation.armed_pillager_spawn_egg": "Armed Pillager Spawn Egg",
-  "item.injury_adaptation.armed_pillager_spawn_egg.with": "Pillager Spawn Egg (%s)"
+  "item.injury_adaptation.armed_pillager_spawn_egg.with": "Pillager Spawn Egg (%s)",
+  "gui.injury_adaptation.pressure": "Pressure %s/%s",
+  "gui.injury_adaptation.heart.cause.blood": "Cause: too little blood",
+  "gui.injury_adaptation.heart.cause.cold": "Cause: the body is too cold",
+  "gui.injury_adaptation.heart.cause.heat": "Cause: the body is too hot",
+  "gui.injury_adaptation.heart.cause.air": "Cause: no oxygen",
+  "gui.injury_adaptation.heart.cause.none": "It is slowly finding its rhythm again"
 }

@@ -2,7 +2,7 @@
 
 A separate add-on that requires Prototype: Pain (built against 2.7.2). Contains none of its code or art.
 
-Everything builds into a single file: `injury_adaptation-0.13.0.jar`.
+Everything builds into a single file: `injury_adaptation-0.14.0.jar`.
 
 ## Features
 
@@ -60,9 +60,13 @@ Everything builds into a single file: `injury_adaptation-0.13.0.jar`.
 - **Defibrillator:** iron, two gold, copper and a redstone block. Use it on yourself or a player (or drag it onto them in the health menu),
   drag a pad onto each side of the chest and press SHOCK. After five seconds the fibrillation is gone, or starts over if there is
   still too little blood. 8 shocks; sneak + use recharges it with redstone. CPR pushes fibrillation back too, and restarts a stopped heart.
-- **Heart rate and rhythm** in the health menu, between the brain and the chosen limb.
-- **Temperature and the heart:** below 32.5 degrees it slows down, at 27 it stops. From 41 degrees on it fibrillates, which passes within
-  half a minute after cooling down.
+- **Circulation:** the health menu shows heart rate, rhythm and blood pressure between the brain and the chosen limb. Running, fear, pain,
+  adrenaline and blood loss raise the rate, drugs and cold lower it, always gradually. Low pressure makes you faint, and wounds bleed harder
+  the higher it is.
+- **Temperature and the heart:** it slows down below 30 degrees and loses its rhythm below 28, faster the colder it gets. From 42 degrees on
+  it races and loses its rhythm too. Suffocating does the same. Back to normal, that passes within a minute.
+- **Flatline:** you pass out at once, the oxygen is gone within seconds and the brain dies about 75 seconds later, or about three minutes in the
+  cold. A revived heart stays strained for five minutes.
 - **Passed out:** a pixelated circle shows brain health, with a heart monitor inside that beats at your real heart rate and
   flatlines, with a long tone, when your heart stops. It turns red and closes in as the brain dies. Holding the
   give-up key (K) still works.

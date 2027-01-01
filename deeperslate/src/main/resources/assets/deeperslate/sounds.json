@@ -1,0 +1,68 @@
+{
+ "reacher_scream": {
+  "subtitle": "subtitles.deeperslate.reacher_scream",
+  "sounds": [
+   {
+    "name": "deeperslate:reacher_scream",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "reacher_grab": {
+  "subtitle": "subtitles.deeperslate.reacher_grab",
+  "sounds": [
+   {
+    "name": "deeperslate:reacher_grab"
+   }
+  ]
+ },
+ "reacher_click": {
+  "subtitle": "subtitles.deeperslate.reacher_click",
+  "sounds": [
+   {
+    "name": "deeperslate:reacher_click"
+   }
+  ]
+ },
+ "reacher_step": {
+  "subtitle": "subtitles.deeperslate.reacher_step",
+  "sounds": [
+   {
+    "name": "deeperslate:reacher_step"
+   }
+  ]
+ },
+ "reacher_hurt": {
+  "subtitle": "subtitles.deeperslate.reacher_hurt",
+  "sounds": [
+   {
+    "name": "deeperslate:reacher_hurt"
+   }
+  ]
+ },
+ "hush": {
+  "subtitle": "subtitles.deeperslate.hush",
+  "sounds": [
+   {
+    "name": "deeperslate:hush",
+    "stream": true
+   }
+  ]
+ },
+ "jaws_snap": {
+  "subtitle": "subtitles.deeperslate.jaws_snap",
+  "sounds": [
+   {
+    "name": "deeperslate:jaws_snap"
+   }
+  ]
+ },
+ "log_creak": {
+  "subtitle": "subtitles.deeperslate.log_creak",
+  "sounds": [
+   {
+    "name": "deeperslate:log_creak"
+   }
+  ]
+ }
+}
