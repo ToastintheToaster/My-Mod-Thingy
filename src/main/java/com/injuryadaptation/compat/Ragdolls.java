@@ -102,11 +102,12 @@ public final class Ragdolls {
     }
 
     /** Thrown through the air, limp. The speed is in blocks a tick. */
-    static void fling(ServerPlayer player, Vec3 flight, int ticks) {
-        if (!collapse(player, ticks)) return;
+    static boolean fling(ServerPlayer player, Vec3 flight, int ticks) {
+        if (!collapse(player, ticks)) return false;
         State state = STATES.get(player);
         state.launch = flight.scale(20);
         state.nextTry = 0;
+        return true;
     }
 
     /** Ends whatever ragdoll there is, no matter who started it. */

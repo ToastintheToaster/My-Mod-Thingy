@@ -19,7 +19,7 @@ public final class Anatomy {
 
     private static final MethodHandle MAUL = find("maul", boolean.class);
     private static final MethodHandle HOLD = find("hold", void.class);
-    private static final MethodHandle FLING = find("fling", void.class, Vec3.class);
+    private static final MethodHandle FLING = find("fling", boolean.class, Vec3.class);
 
     private Anatomy() {}
 
@@ -99,13 +99,13 @@ public final class Anatomy {
         }
     }
 
-    /** Sends them flying as a ragdoll, where there are any. */
-    public static void fling(LivingEntity victim, Vec3 flight) {
-        if (FLING == null || !(victim instanceof ServerPlayer player)) return;
+    /** Sends them flying as a ragdoll. False where there are none, so that they fly standing up. */
+    public static boolean fling(LivingEntity victim, Vec3 flight) {
+        if (FLING == null || !(victim instanceof ServerPlayer player)) return false;
         try {
-            FLING.invoke(player, flight);
+            return (boolean) FLING.invoke(player, flight);
         } catch (Throwable e) {
-            // Then they fly standing up.
+            return false;
         }
     }
 }
