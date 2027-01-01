@@ -209,6 +209,14 @@ public final class Held {
             model.leftArm.xRot = -1.9F - weak;
             model.rightArm.yRot = -0.55F;
             model.leftArm.yRot = 0.55F;
+            if (drawingSelf) {
+                // Out to the sides, or they would be all there is to see
+                model.rightArm.xRot = -0.9F + weak;
+                model.leftArm.xRot = -0.9F - weak;
+                model.rightArm.yRot = model.leftArm.yRot = 0;
+                model.rightArm.zRot = 0.85F;
+                model.leftArm.zRot = -0.85F;
+            }
             model.rightLeg.xRot = -0.3F + 0.35F * Mth.sin(fast);
             model.leftLeg.xRot = -0.3F + 0.35F * Mth.sin(fast + 3);
             model.head.xRot = -0.25F;

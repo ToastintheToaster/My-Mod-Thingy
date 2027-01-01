@@ -150,6 +150,15 @@ public abstract class PlayerHealthDataMixin implements Prosthetics.Holder, Wound
         if (lastStandAnim == 1 && !LastStand) injuryAdaptation$fibrillation = 0;
     }
 
+    /**
+     * Waking up is meant to throw others out of the player's pockets. It also closed the menu, the chat and everything else
+     * of the one who wakes up, again and again while they are only half awake.
+     */
+    @Redirect(method = "tickUpdate", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;closeContainer()V", remap = true))
+    private void injuryAdaptation$keepScreens(ServerPlayer other) {
+        if (other.containerMenu != other.inventoryMenu) other.closeContainer();
+    }
+
     @Inject(method = "recalculateConsciousness", at = @At("HEAD"))
     private void injuryAdaptation$dizzy(CallbackInfo ci) {
         contiousnessCap = Math.min(contiousnessCap, lifeSupportTimer > 0 ? 100 : Heart.mostConscious((PlayerHealthData) (Object) this));
