@@ -36,6 +36,7 @@ public final class Mauling {
     private static final float ARTERY = 1.5F;
     private static final float JAW = 0.9F;
     private static final float CLOTS = 0.99942F;
+    private static final net.minecraft.resources.ResourceLocation REACHER = new net.minecraft.resources.ResourceLocation("deeperslate", "reacher");
     private static final int OUT_FOR = 20 * 25;
 
     private record Artery(Limb stump, float perTick) {}
@@ -252,6 +253,10 @@ public final class Mauling {
         shock(player, health, 95);
         spray(player, drops);
         return true;
+    }
+
+    public static boolean isHeld(Player player) {
+        return player.getVehicle() != null && REACHER.equals(net.minecraft.world.entity.EntityType.getKey(player.getVehicle().getType()));
     }
 
     /** Every tick while something holds them: nobody is a ragdoll in its grip. */

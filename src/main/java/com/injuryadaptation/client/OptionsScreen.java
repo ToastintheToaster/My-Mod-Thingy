@@ -25,13 +25,14 @@ public class OptionsScreen extends Screen {
             SoundConfig.MOODLES_LEFT.set(!SoundConfig.MOODLES_LEFT.get());
             b.setMessage(placeText());
         }).bounds(width / 2 - 120, y, 240, 20).build());
-        toggle(y + 23, "moodles_move", SoundConfig.MOODLES_MOVE);
-        toggle(y + 46, "ledges", SoundConfig.LEDGES);
-        toggle(y + 69, "injuries", SoundConfig.SHOW_INJURIES);
-        toggle(y + 92, "flash", SoundConfig.WHITE_FLASH);
-        toggle(y + 115, "flatline", SoundConfig.FLATLINE_TONE);
-        toggle(y + 138, "mute_music", SoundConfig.MUTE_MUSIC);
-        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose()).bounds(width / 2 - 60, y + 166, 120, 20).build());
+        toggle(y + 21, "moodles_move", SoundConfig.MOODLES_MOVE);
+        toggle(y + 42, "ledges", SoundConfig.LEDGES);
+        toggle(y + 63, "injuries", SoundConfig.SHOW_INJURIES);
+        toggle(y + 84, "flash", SoundConfig.WHITE_FLASH);
+        toggle(y + 105, "flatline", SoundConfig.FLATLINE_TONE);
+        toggle(y + 126, "mute_music", SoundConfig.MUTE_MUSIC);
+        toggle(y + 147, "still_bodies", SoundConfig.STILL_BODIES);
+        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose()).bounds(width / 2 - 60, y + 171, 120, 20).build());
     }
 
     private static Component placeText() {
