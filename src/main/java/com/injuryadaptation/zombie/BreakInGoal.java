@@ -177,6 +177,8 @@ public class BreakInGoal extends Goal {
     public static class ToWindow extends Goal {
         private final Zombie zombie;
         @Nullable private Vec3 before;
+        @Nullable private Vec3 known;
+        private int until;
         private int again;
         private int left;
 
@@ -188,11 +190,19 @@ public class BreakInGoal extends Goal {
         @Override
         public boolean canUse() {
             if (--again > 0) return false;
-            again = 15 + zombie.getRandom().nextInt(10);
+            again = 2;
             LivingEntity target = zombie.getTarget();
             if (target == null || !Config.ZOMBIES_BREAK_IN.get() || !zombie.onGround() || !ForgeEventFactory.getMobGriefingEvent(zombie.level(), zombie)) return false;
             before = window(target);
+            if (before != null) {
+                known = before;
+                until = zombie.tickCount + 300;
+            } else if (known != null && zombie.tickCount < until && zombie.distanceToSqr(known) < 400) {
+                // Out of sight behind the wall: back to where they were last seen.
+                before = known;
+            }
             if (before == null) return false;
+            again = 15;
             var around = zombie.getNavigation().createPath(target, 0);
             return around == null || !around.canReach();
         }
