@@ -84,7 +84,7 @@ public class Reacher extends Monster {
     private static final int BITES = 5;
     /** Presses of the jump key, if none of them were lost again in the meantime. */
     private static final float STRUGGLES = 30;
-    private static final float TIRES = 0.11F;
+    private static final float TIRES = 0.085F;
     /** This much damage in total while holding someone makes it let go. */
     private static final float LETS_GO = 22;
     /** Point blank, nobody misses by much. */

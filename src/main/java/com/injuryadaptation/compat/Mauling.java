@@ -5,6 +5,7 @@ import com.injuryadaptation.mind.Mind;
 import com.injuryadaptation.wounds.Amputation;
 import com.injuryadaptation.wounds.Wounds;
 import java.util.Collections;
+import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 import net.adinvas.prototype_pain.ModSounds;
@@ -26,13 +27,51 @@ public final class Mauling {
     /** In the answer of {@link #state}, after one bit for each limb that is still there. */
     private static final int OUT_COLD = 16;
     /** Compared to the worst bleeding that Prototype: Pain gives a single wound. */
-    private static final float GUSHING = 3.6F;
+    private static final float GUSHING = 1;
+    /** Litres a minute from a torn artery, on top of what Prototype: Pain allows a wound. Half of it is left after a minute. */
+    private static final float ARTERY = 1.5F;
+    private static final float JAW = 0.9F;
+    private static final float CLOTS = 0.99942F;
+    private static final int OUT_FOR = 20 * 25;
+
+    private record Artery(Limb stump, float perTick) {}
+
+    private static final Map<PlayerHealthData, Artery> ARTERIES = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<Player, Integer> KNOCKED_OUT = new WeakHashMap<>();
     private static final Set<Player> BEHEADED = Collections.newSetFromMap(new WeakHashMap<>());
 
     private Mauling() {}
 
     public static boolean isBeheaded(Player player) {
         return BEHEADED.contains(player) && player.isDeadOrDying();
+    }
+
+    /** Bleeding from arteries, in litres a tick. Bandaging what is left of the limb stops it. */
+    public static float gushing(PlayerHealthData health) {
+        Artery artery = ARTERIES.get(health);
+        if (artery == null || health.getTourniquet(artery.stump)) return 0;
+        return artery.perTick * Mth.clamp(health.getLimbBleedRate(artery.stump) / (health.getMAX_BLEED_RATE() * 0.15F), 0, 1);
+    }
+
+    private static void open(PlayerHealthData health, Limb stump, float perMinute) {
+        Artery before = ARTERIES.get(health);
+        ARTERIES.put(health, new Artery(stump, Math.min(2.4F / 1200, (before == null ? 0 : before.perTick) + perMinute / 1200)));
+    }
+
+    /** Every tick. */
+    public static void tick(ServerPlayer player) {
+        Integer until = KNOCKED_OUT.get(player);
+        if (ARTERIES.isEmpty() && until == null) return;
+        Wounds.health(player).ifPresent(health -> {
+            ARTERIES.computeIfPresent(health, (h, artery) -> !player.isAlive() || artery.perTick < 0.05F / 1200 ? null : new Artery(artery.stump, artery.perTick * CLOTS));
+            if (until == null) return;
+            if (!player.isAlive() || player.isCreative() || player.tickCount > until || until - player.tickCount > OUT_FOR) {
+                KNOCKED_OUT.remove(player);
+                return;
+            }
+            health.setAdrenaline(0);
+            health.setContiousness(Math.min(health.getContiousness(), 4));
+        });
     }
 
     /** Which limbs can be torn off, and whether the player is unconscious. */
@@ -56,6 +95,7 @@ public final class Mauling {
         }
         if (stage >= 3) {
             Amputation.tearOff(player, health, limb, GUSHING);
+            open(health, Limb.CHEST, ARTERY);
             shock(player, health, 110);
             spray(player, 40);
             return true;
@@ -102,7 +142,8 @@ public final class Mauling {
             player.level().playSound(null, player.blockPosition(), SoundEvents.SLIME_BLOCK_BREAK, player.getSoundSource(), 1, 1.4F);
         } else {
             health.setMouthRemoved(true);
-            health.setLimbBleedRate(Limb.HEAD, Math.max(health.getLimbBleedRate(Limb.HEAD), health.getMAX_BLEED_RATE() * GUSHING * 0.7F));
+            health.setLimbBleedRate(Limb.HEAD, Math.max(health.getLimbBleedRate(Limb.HEAD), health.getMAX_BLEED_RATE() * GUSHING));
+            open(health, Limb.HEAD, JAW);
             player.level().playSound(null, player.blockPosition(), ModSounds.AMPUTATION.get(), player.getSoundSource(), 1, 1.1F);
             crack(player);
         }
@@ -133,6 +174,7 @@ public final class Mauling {
         if (count >= 4 || random.nextInt(6) < count) {
             ((Mind) health).injuryAdaptation$knockOut();
             health.setContiousness(0);
+            KNOCKED_OUT.put(player, player.tickCount + OUT_FOR);
         } else {
             health.setContiousness(Math.max(12, health.getContiousness() - 18));
         }
