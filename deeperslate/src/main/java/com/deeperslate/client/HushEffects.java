@@ -29,6 +29,7 @@ public final class HushEffects {
     private static float strength;
     private static Hum hum;
     private static int heldFor;
+    private static float facing;
     private static boolean wasJumping;
 
     private HushEffects() {}
@@ -70,7 +71,10 @@ public final class HushEffects {
             heldFor = 0;
             return;
         }
-        if (heldFor++ > 16) return;
+        // Whoever is held turns along with it, so they don't lose sight of it.
+        if (heldFor > 0) mc.player.setYRot(mc.player.getYRot() + Mth.wrapDegrees(reacher.yBodyRot - facing));
+        facing = reacher.yBodyRot;
+        if (heldFor++ > 24) return;
         Vec3 to = reacher.centre().subtract(mc.player.getEyePosition());
         float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
         float pitch = (float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance()));
