@@ -211,12 +211,18 @@ public class BreakInGoal extends Goal {
 
         @Override
         public void start() {
-            left = 160;
+            left = 200;
         }
 
         @Override
         public boolean canContinueToUse() {
-            return --left > 0 && zombie.getTarget() != null && before != null && (left % 10 != 0 || window(zombie.getTarget()) != null);
+            LivingEntity target = zombie.getTarget();
+            if (--left <= 0 || target == null || before == null) return false;
+            if (left % 10 != 0) return true;
+            // One pane gone is not a way in yet: stays until it can walk through or reach them.
+            if (zombie.distanceToSqr(target) < 4) return false;
+            var around = zombie.getNavigation().createPath(target, 0);
+            return around == null || !around.canReach();
         }
 
         @Override
