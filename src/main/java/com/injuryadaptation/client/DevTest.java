@@ -436,7 +436,7 @@ public class DevTest {
     }
     @SubscribeEvent public static void opening(net.minecraftforge.client.event.ScreenEvent.Opening e) { if (finding) log("OPENING " + e.getNewScreen() + " from " + e.getCurrentScreen() + " by " + java.util.Arrays.stream(new Throwable().getStackTrace()).skip(1).filter(x -> !x.getClassName().contains("eventbus")).limit(9).map(x -> x.getClassName().replaceAll(".*\\.", "") + "." + x.getMethodName()).toList()); }
     static boolean finding;
-    static void pack() { run(() -> { var r = mc.getResourcePackRepository(); r.reload(); var ids = new ArrayList<>(r.getSelectedIds()); ids.add("file/th.zip"); r.setSelected(ids); mc.reloadResourcePacks(); }); steps.add(new Runnable() { public void run() { if (mc.getOverlay() != null) { steps.addFirst(this); wait = 10; } } }); pause(40); }
+    static void thPack() { run(() -> { var r = mc.getResourcePackRepository(); r.reload(); var ids = new ArrayList<>(r.getSelectedIds()); ids.add("file/th.zip"); r.setSelected(ids); mc.reloadResourcePacks(); }); steps.add(new Runnable() { public void run() { if (mc.getOverlay() != null) { steps.addFirst(this); wait = 10; } } }); pause(40); }
     static void drift() {
         cmd("gamemode creative"); go(0, 201, 0, 3); cmd("fill -14 199 -14 14 210 14 air"); cmd("fill -14 199 -14 14 199 14 smooth_stone"); cmd("tp @s 0.5 201.5 -6.5 0 20"); run(() -> { mc.player.getAbilities().flying = true; mc.options.hideGui = true; }); pause(30); String[] k = {"zombie", "cow", "skeleton", "creeper", "pig", "spider"}; for (int i = 0; i < 6; i++) cmd("summon " + k[i] + " " + (-7.5 + 3 * i) + " 200 1.5 {Health:3f}"); pause(20); cmd("kill @e[type=!player,type=!item,distance=..40]"); pause(150); for (int i = 0; i < 4; i++) { shot("drift_" + i); pause(80); } rags("pack end"); run(() -> mc.options.hideGui = false); cmd("kill @e[type=item]");
     }
@@ -506,7 +506,7 @@ public class DevTest {
     }
     static void deep() {
         run(() -> { mc.getWindow().setWindowed(960, 540); mc.options.renderDistance().set(5); mc.options.hideGui = false; });
-        if (System.getenv("PARCOOL") != null) parcool(); if (MODE.equals("all")) { cmd("gamemode creative"); cmd("tp @s 0.5 201 -10.5 0 0"); go(0, 201, -10, 3); pause(40); cmd("fill -14 199 -14 14 199 14 smooth_stone"); cmd("tp @s 0.5 200 0.5"); pause(40); pause(60); cmd("difficulty normal"); run(() -> finding = true); find(); run(() -> finding = false); moves(); pack(); drift(); }
+        if (System.getenv("PARCOOL") != null) parcool(); if (MODE.equals("all")) { cmd("gamemode creative"); cmd("tp @s 0.5 201 -10.5 0 0"); go(0, 201, -10, 3); pause(40); cmd("fill -14 199 -14 14 199 14 smooth_stone"); cmd("tp @s 0.5 200 0.5"); pause(40); pause(60); cmd("difficulty normal"); run(() -> finding = true); find(); run(() -> finding = false); moves(); thPack(); drift(); }
     }
     static void loadLoad() {}
     static net.minecraft.world.entity.decoration.ArmorStand cam;
