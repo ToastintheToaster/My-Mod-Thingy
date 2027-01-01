@@ -9,6 +9,7 @@
   ],
   "client": [
     "StillBodiesMixin",
+    "CalmBodiesMixin",
     "TornLimbMixin",
     "RagdollRendererMixin",
     "ModelSnapshotsMixin",

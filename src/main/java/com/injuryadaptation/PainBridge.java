@@ -18,6 +18,13 @@ public final class PainBridge {
                 .orElse(false);
     }
 
+    /** Not long ago, or not for long. */
+    public static boolean isDrowsy(Player player) {
+        return player.getCapability(PlayerHealthProvider.PLAYER_HEALTH_DATA)
+                .map(health -> health.getContiousness() <= UNCONSCIOUS_AT + 8)
+                .orElse(false);
+    }
+
     /** 0 = destroyed or missing, 1 = healthy. Upper arm and hand count equally. */
     public static float armMuscle(Player player, HumanoidArm arm) {
         boolean left = arm == HumanoidArm.LEFT;
