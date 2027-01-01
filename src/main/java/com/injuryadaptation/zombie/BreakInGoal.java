@@ -230,7 +230,7 @@ public class BreakInGoal extends Goal {
             if (before == null || target == null) return;
             zombie.getLookControl().setLookAt(target, 30, 30);
             // The last bit straight on: paths end in the middle of a block.
-            if (zombie.position().subtract(before).horizontalDistanceSqr() < 2.5) zombie.getMoveControl().setWantedPosition(before.x, zombie.getY(), before.z, 1);
+            if (zombie.position().subtract(before).horizontalDistanceSqr() < 5) zombie.getMoveControl().setWantedPosition(before.x, zombie.getY(), before.z, 1);
             else if (left % 10 == 9) zombie.getNavigation().moveTo(before.x, before.y, before.z, 1);
         }
 

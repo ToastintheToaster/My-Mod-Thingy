@@ -251,7 +251,7 @@ public final class RopeClimbing {
             letGo(15);
             return;
         }
-        double rise = way.y > 0.02 ? Math.min(0.2, way.y + 0.03) : 0;
+        double rise = way.y > 0.001 ? Math.min(0.2, way.y + 0.03) : 0;
         Vec3 over = new Vec3(way.x, 0, way.z);
         double far = over.length();
         // Against the edge until the feet are above it.
