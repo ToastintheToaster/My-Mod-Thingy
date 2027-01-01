@@ -55,6 +55,10 @@ public final class Ragdolls {
         if (ModList.get().isLoaded("ragdollified") && Config.RAGDOLLS.get()) LimbBridge.drop(player, limb);
     }
 
+    static void dropHead(Player player) {
+        if (ModList.get().isLoaded("ragdollified") && Config.RAGDOLLS.get()) LimbBridge.dropHead(player);
+    }
+
     public static void forget(Player player) {
         STATES.remove(player);
     }
@@ -149,7 +153,7 @@ public final class Ragdolls {
             state.ours = false;
             state.limpUntil = 0;
         }
-        boolean wanted = player.isAlive() && !player.isSpectator() && (unconscious || player.tickCount < state.limpUntil);
+        boolean wanted = player.isAlive() && !player.isSpectator() && !player.isPassenger() && (unconscious || player.tickCount < state.limpUntil);
         if (wanted && !limp && player.tickCount >= state.nextTry && !player.isSleeping()) {
             ReactionsBridge.start(player, state.launch);
             state.launch = Vec3.ZERO;

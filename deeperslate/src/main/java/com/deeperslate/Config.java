@@ -16,7 +16,6 @@ public final class Config {
     public static final ForgeConfigSpec.DoubleValue CAVE_IN_DAMAGE;
 
     public static final ForgeConfigSpec.IntValue BLIZZARD_MINUTES;
-    public static final ForgeConfigSpec.IntValue HUSH_MINUTES;
     public static final ForgeConfigSpec.IntValue REACHERS;
     public static final ForgeConfigSpec.DoubleValue HAZARDS;
     public static final ForgeConfigSpec.DoubleValue CRATES;
@@ -39,10 +38,8 @@ public final class Config {
         CAVE_IN_DAMAGE = c.comment("Multiplies the damage of falling rocks.").defineInRange("fallingRockDamage", 1.0, 0.0, 10.0);
         BLIZZARD_MINUTES = c.comment("Minutes spent in the frozen layer, on average, between blizzards. 0 for never.")
                 .defineInRange("blizzardMinutes", 25, 0, 10000);
-        HUSH_MINUTES = c.comment("Minutes spent in the frozen layer, on average, between two times of the Hush. 0 for never.")
-                .defineInRange("hushMinutes", 35, 0, 10000);
-        REACHERS = c.comment("How often Reachers appear by themselves, next to about 600 for all other monsters together. 0 for never.")
-                .defineInRange("reacherSpawnWeight", 7, 0, 1000);
+        REACHERS = c.comment("How often Reachers appear by themselves, next to about 600 for all other monsters together. Above the frozen layer they are four times rarer. 0 for never.")
+                .defineInRange("reachersInCaves", 16, 0, 1000);
         HAZARDS = c.comment("How much gas and thin ice new chunks get, compared to normal. 0 for none.").defineInRange("gasAndThinIce", 1.0, 0.0, 1.0);
         CRATES = c.comment("How many supply crates new chunks get, compared to normal. 0 for none.").defineInRange("supplyCrates", 1.0, 0.0, 1.0);
         COMMON = c.build();

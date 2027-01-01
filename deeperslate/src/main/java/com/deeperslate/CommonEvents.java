@@ -1,12 +1,14 @@
 package com.deeperslate;
 
 import com.deeperslate.hazard.HeavyGravelBlock;
+import com.deeperslate.hazard.SnuffedLights;
 import com.deeperslate.hazard.SpikeBlock;
 import com.deeperslate.world.Depths;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
@@ -46,6 +48,11 @@ public final class CommonEvents {
         if (event.getLevel().isClientSide && !player.isCreative() && tooHard(player, event.getLevel().getBlockState(event.getPos()))) {
             player.displayClientMessage(Component.translatable("message.deeperslate.too_hard"), true);
         }
+    }
+
+    @SubscribeEvent
+    public static void levelTick(TickEvent.LevelTickEvent event) {
+        if (event.phase == TickEvent.Phase.END && event.level instanceof ServerLevel level && level.getGameTime() % 20 == 0) SnuffedLights.of(level).restoreSome(level);
     }
 
     /** Also when another mod, such as MineCollapse, lets it fall. */

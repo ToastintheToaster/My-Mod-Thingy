@@ -1,5 +1,7 @@
 {
  "values": [
-  "deeperslate:tripline_charge"
+  "deeperslate:tripline_charge",
+  "deeperslate:ancient_log",
+  "deeperslate:ancient_planks"
  ]
 }

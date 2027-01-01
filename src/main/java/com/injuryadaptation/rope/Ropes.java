@@ -138,6 +138,35 @@ public final class Ropes {
         return best;
     }
 
+    /** The rope whose hook a player looks at. */
+    @Nullable
+    public static RopeEntity hookAimedAt(Player player) {
+        Vec3 eyes = player.getEyePosition();
+        Vec3 look = player.getLookAngle();
+        RopeEntity best = null;
+        double least = 0.45;
+        for (RopeEntity rope : in(player.level())) {
+            Vec3 to = rope.position().add(0, -0.05, 0).subtract(eyes);
+            double far = to.dot(look);
+            if (far < 0 || far > REACH) continue;
+            double beside = to.subtract(look.scale(far)).length();
+            if (beside < least) {
+                least = beside;
+                best = rope;
+            }
+        }
+        return best;
+    }
+
+    public static void takeBack(ServerPlayer player, RopeEntity rope) {
+        if (!rope.isAlive() || !player.isAlive() || player.isSpectator() || PainBridge.isUnconscious(player)
+                || player.getEyePosition().distanceTo(rope.position()) > REACH + 1.5) return;
+        HELD.values().removeIf(held -> held == rope);
+        RopeItem.giveBack(player, rope.pieces());
+        rope.discard();
+        player.level().playSound(null, rope.getX(), rope.getY(), rope.getZ(), SoundEvents.LEASH_KNOT_BREAK, SoundSource.BLOCKS, 1, 0.9F);
+    }
+
     /** The player's own game says they hold on to this rope now, or let go (null). */
     public static void hold(ServerPlayer player, @Nullable RopeEntity rope) {
         if (rope != null) {

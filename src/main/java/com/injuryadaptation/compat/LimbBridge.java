@@ -16,7 +16,18 @@ final class LimbBridge {
             Limb.LEFT_LEG, RagdollPart.LEFT_LEG, Limb.RIGHT_LEG, RagdollPart.RIGHT_LEG);
     private static final int LIES_FOR_TICKS = 1200;
 
+    private static final RagdollPart HEAD = head();
+
     private LimbBridge() {}
+
+    private static RagdollPart head() {
+        for (RagdollPart part : RagdollPart.values()) if (part.name().equals("HEAD")) return part;
+        return null;
+    }
+
+    static void dropHead(Player player) {
+        if (HEAD != null) RagdollifiedServerApi.spawnDetachedLimb(player, HEAD, new Vec3(player.getRandom().nextGaussian(), 2.5, player.getRandom().nextGaussian()), LIES_FOR_TICKS);
+    }
 
     static void register() {
         RagdollifiedServerApi.addSeveredPartProvider(LimbBridge::missingParts);
@@ -31,6 +42,7 @@ final class LimbBridge {
                 mask |= entry.getValue().bit();
             }
         }
+        if (HEAD != null && Mauling.isBeheaded(player)) mask |= HEAD.bit();
         return mask;
     }
 

@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "building",
+ "ingredients": [
+  {
+   "item": "deeperslate:ancient_log"
+  }
+ ],
+ "result": {
+  "item": "deeperslate:ancient_planks",
+  "count": 4
+ }
+}

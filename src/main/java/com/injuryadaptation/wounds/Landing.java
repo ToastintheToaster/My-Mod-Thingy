@@ -2,7 +2,6 @@ package com.injuryadaptation.wounds;
 
 import com.injuryadaptation.Config;
 import com.injuryadaptation.compat.Ragdolls;
-import com.injuryadaptation.mind.Fear;
 import com.injuryadaptation.rope.Ropes;
 import java.util.EnumSet;
 import java.util.Map;
@@ -140,7 +139,6 @@ public final class Landing {
         state.dealt += share;
         state.top = player.getY();
         hurt(player, health, part, share);
-        Fear.startle(health, Math.min(15, share * 1.5F));
         Ragdolls.stayDown(player, 25 + (int) (share * 4));
     }
 

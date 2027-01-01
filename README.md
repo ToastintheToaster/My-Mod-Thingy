@@ -2,7 +2,7 @@
 
 A separate add-on that requires Prototype: Pain (built against 2.7.2). Contains none of its code or art.
 
-Everything builds into a single file: `injury_adaptation-0.14.0.jar`.
+Everything builds into a single file: `injury_adaptation-0.15.0.jar`.
 
 ## Features
 
@@ -38,8 +38,8 @@ Everything builds into a single file: `injury_adaptation-0.14.0.jar`.
 - **Bows and crossbows:** can't be drawn with a broken arm or hand. With a hand at 100% frostbite the arrow barely flies and a finger breaks.
 - **Hotbar static:** the frames around the held items turn red and noisy with the damage of the hand holding them, and static covers
   the hotbar as consciousness fades.
-- **Fear:** Paranoid, Scared, Panicked, Terrified. Darkness, monsters, danger and pain cause it; drugs, adrenaline and a failing
-  body dull it. The heart races, the edges of the view throb, and the last two stages give Speed and a little adrenaline.
+- **Fear:** Paranoid, Scared, Panicked, Terrified. Two things cause it: how many enemies are close, and how much damage they could do.
+  Wardens, Reachers and bosses cause panic by themselves (entity tag `injury_adaptation:terrifying`). Drugs, adrenaline and a failing body dull it.
 - **Your own fear faces:** the `Faces` button in the health menu opens a small paint screen for each stage. You can also add a PNG.
   They are saved in `config/injury_adaptation/faces` and only you see them. Scared and Panicked eyes are purely white by default.
 - **Visible injuries:** wounds, bruises, burns, frostbite and blood show on the body where they are, bleeding players drip blood,

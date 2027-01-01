@@ -40,15 +40,6 @@
    }
   ]
  },
- "hush": {
-  "subtitle": "subtitles.deeperslate.hush",
-  "sounds": [
-   {
-    "name": "deeperslate:hush",
-    "stream": true
-   }
-  ]
- },
  "jaws_snap": {
   "subtitle": "subtitles.deeperslate.jaws_snap",
   "sounds": [

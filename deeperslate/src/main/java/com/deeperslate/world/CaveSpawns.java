@@ -59,6 +59,7 @@ public final class CaveSpawns {
                     new SpawnerData(EntityType.ZOMBIE_VILLAGER, 5, 1, 1),
                     new SpawnerData(EntityType.CREEPER, 80, 1, 3),
                     new SpawnerData(EntityType.ENDERMAN, 10, 1, 2)));
+            if (Config.REACHERS.get() > 0) deepslate.add(new SpawnerData(Deeperslate.REACHER.get(), Math.max(1, Config.REACHERS.get() / 4), 1, 1));
             addCultists(deepslate, 0.4);
         }
         return deepslate;

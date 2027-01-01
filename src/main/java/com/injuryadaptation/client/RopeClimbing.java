@@ -10,14 +10,19 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.Input;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.MovementInputUpdateEvent;
+import net.minecraftforge.client.event.RenderGuiEvent;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -31,8 +36,20 @@ public final class RopeClimbing {
     private static final double REACH = 0.7;
     private static final float WEAKEST = 0.12F;
     @Nullable private static RopeEntity rope;
-    /** How far down the rope the hands are. Negative while climbing over the edge it hangs from. */
+    /** How far down the rope the hands are. */
     private static float along;
+    private static final float HIGHEST = 0.35F;
+    /** How far the middle of the body may be from the rope, best first. */
+    private static final double[] OUT = {0.36, 0.48, 0.62};
+    private static final int TAKES = 20;
+    /** From the rope to the body. */
+    private static Vec3 side = new Vec3(0, 0, 1);
+    /** Where the feet go at the top. */
+    @Nullable private static Vec3 standing;
+    private static int pulling;
+    /** How long the hook has been worked on. */
+    private static int taking;
+    private static boolean taken;
     private static int cooldown;
     private static boolean jumpHeld;
     private static int rustle;
@@ -95,6 +112,12 @@ public final class RopeClimbing {
     public static void onUse(InputEvent.InteractionKeyMappingTriggered event) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (!event.isUseItem() || player == null) return;
+        if (rope == null && player.isShiftKeyDown() && Ropes.hookAimedAt(player) != null) {
+            // Nothing else happens there while the hook is being taken out.
+            event.setSwingHand(false);
+            event.setCanceled(true);
+            return;
+        }
         if (rope != null) {
             // The rope item can still make it longer.
             if (player.getMainHandItem().is(Registry.ROPE.get()) || player.getOffhandItem().is(Registry.ROPE.get())) return;
@@ -114,23 +137,101 @@ public final class RopeClimbing {
     private static void hold(LocalPlayer player, RopeEntity near, float spot) {
         rope = near;
         along = spot;
+        standing = null;
+        Vec3 out = player.position().subtract(near.body.along(spot)).multiply(1, 0, 1);
+        if (out.lengthSqr() > 0.01) side = out.normalize();
         // The rope takes over the speed the player came with.
         near.body.push(spot, player.getDeltaMovement().multiply(0.7, 0, 0.7));
         player.playSound(SoundEvents.WOOL_STEP, 0.8F, 0.8F);
         Network.sendHold(near.getId());
     }
 
-    /** Ropes hang close to walls, so the body goes to the free side of it. */
-    private static Vec3 clear(LocalPlayer player, Vec3 at) {
-        var size = player.getDimensions(player.getPose());
-        if (player.level().noCollision(player, size.makeBoundingBox(at))) return at;
-        for (double aside = 0.12; aside < 0.6; aside += 0.12) {
-            for (Direction way : Direction.Plane.HORIZONTAL) {
-                Vec3 there = at.add(way.getStepX() * aside, 0, way.getStepZ() * aside);
-                if (player.level().noCollision(player, size.makeBoundingBox(there))) return there;
+    private static boolean fits(LocalPlayer player, Vec3 feet) {
+        return player.level().noCollision(player, player.getDimensions(player.getPose()).makeBoundingBox(feet).deflate(0.015));
+    }
+
+    /**
+     * The body hangs beside the rope, not in it: on the near side if there is room, otherwise wherever the walls leave some.
+     * Null when it can't be at this height at all.
+     */
+    @Nullable
+    private static Vec3 beside(LocalPlayer player, Vec3 feet, Vec3 look) {
+        for (double out : OUT) {
+            Vec3 near = feet.subtract(look.scale(out));
+            if (fits(player, near)) return near;
+        }
+        for (double out : OUT) {
+            Vec3 same = feet.add(side.scale(out));
+            if (fits(player, same)) return same;
+        }
+        Vec3 best = null;
+        double most = -9;
+        for (double out : OUT) {
+            for (int i = 0; i < 16; i++) {
+                Vec3 way = new Vec3(Math.cos(i * Math.PI / 8), 0, Math.sin(i * Math.PI / 8));
+                double like = way.dot(side) - out;
+                if (like <= most || !fits(player, feet.add(way.scale(out)))) continue;
+                most = like;
+                best = feet.add(way.scale(out));
             }
         }
-        return at;
+        return best;
+    }
+
+    /** Somewhere to stand next to the hook, preferably the way the player looks. */
+    @Nullable
+    private static Vec3 ledge(LocalPlayer player, Vec3 look) {
+        Vec3 hook = rope.position();
+        Vec3 best = null;
+        double most = -9;
+        for (int i = 0; i < 8; i++) {
+            Vec3 way = new Vec3(Math.cos(i * Math.PI / 4), 0, Math.sin(i * Math.PI / 4));
+            for (double out = 0.5; out < 1.1; out += 0.25) {
+                double like = way.dot(look) - out;
+                if (like <= most) continue;
+                Vec3 at = hook.add(way.scale(out));
+                for (int y = Mth.floor(hook.y + 1.3); y >= Mth.floor(hook.y - 0.7); y--) {
+                    BlockPos ground = BlockPos.containing(at.x, y, at.z);
+                    VoxelShape shape = player.level().getBlockState(ground).getCollisionShape(player.level(), ground);
+                    if (shape.isEmpty()) continue;
+                    Vec3 top = new Vec3(at.x, y + shape.max(Direction.Axis.Y), at.z);
+                    if (top.y > hook.y - 0.75 && top.y < hook.y + 1.3 && fits(player, top)) {
+                        most = like;
+                        best = top;
+                    }
+                    break;
+                }
+            }
+        }
+        return best;
+    }
+
+    private static void still(Input input) {
+        input.forwardImpulse = input.leftImpulse = 0;
+        input.up = input.down = input.left = input.right = input.jumping = false;
+    }
+
+    /** Over the edge: up first, then on to it. */
+    private static void pullUp(LocalPlayer player, Input input) {
+        Vec3 way = standing.subtract(player.position());
+        if (--pulling <= 0 || way.length() > 3.5) {
+            standing = null;
+            return;
+        }
+        if (way.y <= 0.02 && way.horizontalDistance() < 0.12) {
+            player.setDeltaMovement(Vec3.ZERO);
+            standing = null;
+            letGo(15);
+            return;
+        }
+        double rise = way.y > 0.02 ? Math.min(0.2, way.y + 0.03) : 0;
+        Vec3 over = new Vec3(way.x, 0, way.z);
+        double far = over.length();
+        // Against the edge until the feet are above it.
+        over = far < 0.01 ? Vec3.ZERO : over.scale(Math.min(far, way.y > 0.1 ? 0.02 : 0.2) / far);
+        player.setDeltaMovement(over.x, rise, over.z);
+        player.resetFallDistance();
+        still(input);
     }
 
     private static void climb(LocalPlayer player, Input input, boolean jumped) {
@@ -139,6 +240,10 @@ public final class RopeClimbing {
         if (input.shiftKeyDown) {
             player.setDeltaMovement(rope.body.speed(along));
             letGo(12);
+            return;
+        }
+        if (standing != null) {
+            pullUp(player, input);
             return;
         }
         if (jumped) {
@@ -151,41 +256,88 @@ public final class RopeClimbing {
         float before = along;
         if (input.up) along -= 0.04F + 0.1F * strength;
         if (input.down) along += 0.22F;
-        boolean open = player.level().noCollision(player, player.getDimensions(player.getPose())
-                .makeBoundingBox(rope.position().add(0, 0.15, 0)));
-        along = Mth.clamp(along, open ? -1.75F : 0.5F, Math.max(0.6F, rope.body.length() - 0.1F));
+        along = Mth.clamp(along, HIGHEST, Math.max(0.6F, rope.body.length() - 0.1F));
         if (input.down && player.onGround() && along > 1) {
             letGo(10);
             return;
         }
-        float side = (input.left ? 1 : 0) - (input.right ? 1 : 0);
-        if (side != 0 && along > 1) rope.body.push(along, new Vec3(look.z, 0, -look.x).scale(side * 0.02));
+        if (input.up && along <= HIGHEST + 0.05F) {
+            standing = ledge(player, look);
+            if (standing != null) {
+                pulling = 40;
+                pullUp(player, input);
+                return;
+            }
+        }
+        float swing = (input.left ? 1 : 0) - (input.right ? 1 : 0);
+        if (swing != 0 && along > 1) rope.body.push(along, new Vec3(look.z, 0, -look.x).scale(swing * 0.02));
 
-        Vec3 hands = along >= 0 ? rope.body.along(along) : rope.position().add(0, -along, 0);
-        Vec3 to = clear(player, hands.add(0, -HANDS, 0));
+        Vec3 hold = rope.body.along(along);
+        Vec3 to = beside(player, hold.add(0, -HANDS, 0), look);
+        if (to == null) {
+            // Rock in the way: no further than where there is room.
+            along = before;
+            to = beside(player, rope.body.along(along).add(0, -HANDS, 0), look);
+            if (to == null) to = new Vec3(player.getX(), hold.y - HANDS, player.getZ());
+        }
         Vec3 way = to.subtract(player.position());
         // From the top of a ledge: first past the edge, then down.
         if (way.y < -0.3 && way.horizontalDistance() > 0.05
                 && !player.level().noCollision(player, player.getBoundingBox().move(0, -0.4, 0))) way = new Vec3(way.x, 0, way.z);
+        // Whoever catches on something waits for the body instead of climbing away from it.
+        if (input.up && way.y > 0.5) along = before + 0.05F;
         if (way.length() > 2.8) {
             letGo(15);
             return;
         }
-        if (along <= -1.7F) {
-            letGo(15);
-            player.setDeltaMovement(look.x * 0.22, 0.12, look.z * 0.22);
+        Vec3 out = player.position().subtract(rope.body.along(along)).multiply(1, 0, 1);
+        if (out.lengthSqr() > 0.01) side = out.normalize();
+        player.setDeltaMovement(way.length() > 0.5 ? way.normalize().scale(0.5) : way);
+        player.resetFallDistance();
+        still(input);
+        if (Math.abs(along - before) > 0.01F && ++rustle % 7 == 0) player.playSound(SoundEvents.WOOL_STEP, 0.4F, 0.9F);
+    }
+
+    /** Sneak and hold use on the hook to take the whole rope back. */
+    @SubscribeEvent
+    public static void onTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        boolean holding = player != null && mc.screen == null && mc.options.keyUse.isDown() && player.isShiftKeyDown();
+        if (!holding) taken = false;
+        RopeEntity aimed = holding && !taken && rope == null && !PainBridge.isUnconscious(player) ? Ropes.hookAimedAt(player) : null;
+        if (aimed == null) {
+            taking = 0;
             return;
         }
-        player.setDeltaMovement(way.length() > 0.7 ? way.normalize().scale(0.7) : way);
-        player.resetFallDistance();
-        input.forwardImpulse = input.leftImpulse = 0;
-        input.up = input.down = input.left = input.right = input.jumping = false;
-        if (Math.abs(along - before) > 0.01F && ++rustle % 7 == 0) player.playSound(SoundEvents.WOOL_STEP, 0.4F, 0.9F);
+        if (taking++ % 5 == 0) player.playSound(SoundEvents.CHAIN_STEP, 0.5F, 1.2F);
+        if (taking < TAKES) return;
+        taking = 0;
+        taken = true;
+        Network.sendTakeRope(aimed.getId());
+    }
+
+    @SubscribeEvent
+    public static void onHud(RenderGuiEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.options.hideGui || mc.screen != null || rope != null || !mc.player.isShiftKeyDown()) return;
+        if (taking == 0 && Ropes.hookAimedAt(mc.player) == null) return;
+        var graphics = event.getGuiGraphics();
+        int x = graphics.guiWidth() / 2;
+        int y = graphics.guiHeight() / 2 + 12;
+        if (taking == 0) {
+            graphics.drawCenteredString(mc.font, Component.translatable("message.injury_adaptation.rope.take", mc.options.keyUse.getTranslatedKeyMessage()), x, y, 0xB0FFFFFF);
+            return;
+        }
+        graphics.fill(x - 16, y, x + 16, y + 3, 0x80000000);
+        graphics.fill(x - 15, y + 1, x - 15 + 30 * taking / TAKES, y + 2, 0xE0FFFFFF);
     }
 
     private static void letGo(int ticks) {
         if (rope != null) Network.sendHold(-1);
         rope = null;
+        standing = null;
         cooldown = ticks;
     }
 

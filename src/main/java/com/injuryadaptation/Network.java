@@ -38,7 +38,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class Network {
-    private static final String VERSION = "11";
+    private static final String VERSION = "12";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(InjuryAdaptation.MOD_ID, "main"),
             () -> VERSION, VERSION::equals, VERSION::equals);
@@ -63,6 +63,9 @@ public final class Network {
 
     /** The sender grabs a rope, or lets go with -1. */
     public record Hold(int ropeId) {}
+
+    /** The sender takes a rope back at its hook. */
+    public record TakeRope(int ropeId) {}
 
     /** Knocked off the rope. */
     public record Slip() {}
@@ -221,6 +224,17 @@ public final class Network {
     }
 
     static void registerBodies() {
+        CHANNEL.registerMessage(17, TakeRope.class,
+                (msg, buf) -> buf.writeVarInt(msg.ropeId),
+                buf -> new TakeRope(buf.readVarInt()),
+                (msg, ctx) -> {
+                    ctx.get().enqueueWork(() -> {
+                        ServerPlayer player = ctx.get().getSender();
+                        if (player != null && player.level().getEntity(msg.ropeId) instanceof RopeEntity rope) Ropes.takeBack(player, rope);
+                    });
+                    ctx.get().setPacketHandled(true);
+                },
+                Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(14, CheckBody.class,
                 (msg, buf) -> buf.writeVarInt(msg.entityId),
                 buf -> new CheckBody(buf.readVarInt()),
@@ -285,6 +299,10 @@ public final class Network {
 
     public static void sendHold(int ropeId) {
         CHANNEL.sendToServer(new Hold(ropeId));
+    }
+
+    public static void sendTakeRope(int ropeId) {
+        CHANNEL.sendToServer(new TakeRope(ropeId));
     }
 
     public static void sendSlip(ServerPlayer player) {
