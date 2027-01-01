@@ -130,8 +130,9 @@ public final class Hush {
         if (quiet.age < RISING) return;
         for (ServerPlayer player : level.players()) {
             if (player.isCreative() || player.isSpectator() || !player.isAlive() || !quiet.centre.closerThan(player.blockPosition(), RADIUS)) continue;
-            add(quiet, player, moving(player));
+            add(quiet, player, 0);
             if (quiet.noise.get(player)[0] >= LOUD) answer(level, quiet, player);
+            add(quiet, player, moving(player));
         }
     }
 
